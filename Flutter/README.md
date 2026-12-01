@@ -1,10 +1,10 @@
-# Aegis Flutter App
+# Aegis — Flutter
 
-Flutter mobile application for the Aegis project.
+Flutter application workspace for Aegis.
 
-## Setup
+## Create the platform project files
 
-From this folder, create the Flutter platform scaffold:
+This repository contains the Dart application entry point and feature-first source structure. Generate the native platform folders with the Flutter SDK from this directory:
 
 ```bash
 flutter create . --project-name aegis
@@ -12,14 +12,11 @@ flutter pub get
 flutter run
 ```
 
-Run these commands from inside `Flutter/`, not from the repository root.
-
-## Architecture
-
-We will use a simple feature-first structure:
+## Source structure
 
 ```text
 lib/
+├── main.dart
 ├── core/
 │   ├── constants/
 │   ├── errors/
@@ -29,24 +26,8 @@ lib/
 │   ├── utils/
 │   └── widgets/
 └── features/
-    └── <feature_name>/
-        ├── data/
-        │   ├── datasources/
-        │   ├── models/
-        │   └── repositories/
-        └── presentation/
-            ├── cubit/
-            ├── screens/
-            └── widgets/
 ```
 
-## Rules
+Feature-specific code will be added under `lib/features/<feature_name>/` when the application requirements are defined. Keep shared code in `core/`.
 
-- Keep feature-specific code inside its feature folder.
-- Put only shared code used by multiple features in `core/`.
-- Keep API calls in data sources and repositories, not inside widgets.
-- Keep screens focused on UI.
-- Use Cubit for feature state where needed; avoid unnecessary layers or packages.
-- Add feature folders when their requirements are confirmed instead of creating speculative features.
-
-The ML code and backend remain in the sibling `../ML/` folder.
+No backend integration or application features have been implemented yet.
