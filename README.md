@@ -1,17 +1,24 @@
-# aegis
+# Aegis
 
-A new Flutter project.
+Aegis is organized into two main parts:
 
-## Getting Started
+- `Flutter/` — Flutter mobile application.
+- `ML/` — machine learning project and backend API.
 
-This project is a starting point for a Flutter application.
+## Getting started
 
-A few resources to get you started if this is your first Flutter project:
+Create the Flutter application from inside the `Flutter/` folder:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+cd Flutter
+flutter create . --project-name aegis
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Then install dependencies and run the app:
+
+```bash
+flutter pub get
+flutter run
+```
+
+See `Flutter/README.md` and `ML/README.md` for setup details.
