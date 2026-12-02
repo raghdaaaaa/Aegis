@@ -1,0 +1,38 @@
+{
+  "raw_required_fields": [
+    "trans_date_trans_time",
+    "cc_num",
+    "category",
+    "amt",
+    "lat",
+    "long",
+    "merch_lat",
+    "merch_long",
+    "city_pop",
+    "dob"
+  ],
+  "engineered_numeric_features": [
+    "amt",
+    "log_amt",
+    "hour",
+    "day_of_week",
+    "is_night",
+    "age",
+    "log_city_pop",
+    "distance_km",
+    "card_prev_txns",
+    "log_secs_since_last",
+    "txn_count_1h",
+    "txn_count_24h",
+    "amt_sum_24h",
+    "amt_to_card_mean",
+    "amt_to_card_max",
+    "amt_zscore_card",
+    "hour_familiarity",
+    "category_share",
+    "distance_to_usual"
+  ],
+  "engineered_categorical_features": ["category"],
+  "decision_threshold": 0.9837456941604614,
+  "selected_system": "xgboost"
+}

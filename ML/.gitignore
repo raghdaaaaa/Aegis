@@ -8,8 +8,9 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# Notebook checkpoints
+# Notebook checkpoints and caches
 .ipynb_checkpoints/
+*/.ipynb_checkpoints/
 
 # Local datasets and generated model artifacts
  

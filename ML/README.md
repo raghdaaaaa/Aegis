@@ -1,43 +1,119 @@
 # Aegis - Machine Learning
 
-This folder contains the fraud-detection model and its API integration.
-
-## Current status
-
-The original model-training source code and datasets have not been added to this branch yet. Add the existing notebook or Python training script before implementing or running model training. Do not replace the original feature engineering, target definition, threshold selection, or model evaluation with placeholder logic.
+This folder contains the fraud-detection notebook, source datasets, and generated model artifacts.
 
 ## Folder layout
 
-- `dataset/`: source CSV files used for training and evaluation (keep private or use Git LFS if they are too large).
+- `dataset/`: `fraudTrain.csv` and `fraudTest.csv` source data.
 - `notebooks/`: original exploratory/training notebook.
-- `models/`: generated model artifacts. These are created by training; do not commit them until their size and sharing requirements are checked.
-- `backend/`: FastAPI application that loads the trained artifacts and exposes prediction endpoints.
+- `models/`: generated `.pkl` model artifacts.
+- `backend/`: reserved for the FastAPI integration.
 
-## Local setup
+## Environment setup
 
-Use Python 3.11 in a virtual environment from this folder:
+The verified environment uses Python 3.12.10. From `Aegis/ML`, create and activate the isolated environment:
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python -m ipykernel install --user --name aegis-ml --display-name "Aegis ML"
 ```
 
-If PowerShell blocks activation, run the commands from Command Prompt instead:
+If PowerShell blocks activation, activate it from Command Prompt:
 
 ```bat
 .venv\Scripts\activate.bat
 ```
 
-## Important integration requirement
+## Run the workflow
 
-The trained model uses historical transaction features (for example, transaction counts and card-level amount statistics). The API must calculate those features using the same logic and data history used during training. A prediction request containing only the current transaction is not sufficient unless all required historical features are supplied or computed consistently.
+Execute the notebook from the project folder:
 
-## Next steps
+```powershell
+.venv\Scripts\jupyter.exe nbconvert --to notebook --execute "notebooks/ML Project.ipynb" --inplace --ExecutePreprocessor.timeout=3600
+```
 
-1. Add the original notebook/training code and its matching dataset.
-2. Review and convert the actual training pipeline to a reproducible Python script.
-3. Train locally and verify the generated artifacts.
-4. Implement the API using the exact training feature order and preprocessing.
-5. Test predictions before connecting the Flutter app.
+The notebook resolves both datasets relative to `ML/`, regardless of whether it is launched from `ML/` or `ML/notebooks/`. It saves artifacts under `ML/models/`.
+
+## Integration requirements
+
+The trained pipeline includes the original feature engineering, preprocessing, supervised model, anomaly model, and decision threshold. The API must reproduce the notebook's feature order and historical feature calculations for a transaction. A request containing only raw current transaction fields is insufficient unless the same historical features are supplied or computed consistently.
+
+## Inference interface
+
+Use [backend/services/fraud_inference.py](backend/services/fraud_inference.py) for inference. It is intentionally not a FastAPI endpoint. It loads the real `.pkl` artifacts and applies the same feature-engineering functions and model preprocessing as the notebook.
+
+### JSON input
+
+The interface requires the current transaction fields and an explicit `card_history` array containing every earlier transaction for the same card:
+
+```json
+{
+  "transaction": {
+    "trans_date_trans_time": "2020-06-21T12:14:25",
+    "cc_num": 5555555555554444,
+    "category": "grocery_pos",
+    "amt": 45.20,
+    "lat": 40.7128,
+    "long": -74.0060,
+    "merch_lat": 40.7428,
+    "merch_long": -73.9760,
+    "city_pop": 8400000,
+    "dob": "1985-04-12"
+  },
+  "card_history": [
+    {
+      "trans_date_trans_time": "2020-06-20T10:30:00",
+      "cc_num": 5555555555554444,
+      "category": "grocery_pos",
+      "amt": 30.10,
+      "lat": 40.7128,
+      "long": -74.0060,
+      "merch_lat": 40.7228,
+      "merch_long": -73.9960,
+      "city_pop": 8400000,
+      "dob": "1985-04-12"
+    }
+  ]
+}
+```
+
+`card_history` may be an empty array for a new card. It must not be omitted, and every history row must have the same `cc_num` as the current transaction. The service rejects missing raw fields or cross-card history rather than silently substituting values.
+
+The exact engineered model features are: `amt`, `log_amt`, `hour`, `day_of_week`, `is_night`, `age`, `log_city_pop`, `distance_km`, `card_prev_txns`, `log_secs_since_last`, `txn_count_1h`, `txn_count_24h`, `amt_sum_24h`, `amt_to_card_mean`, `amt_to_card_max`, `amt_zscore_card`, `hour_familiarity`, `category_share`, `distance_to_usual`, and `category`. Feature metadata is recorded in [models/feature_metadata.json](models/feature_metadata.json).
+
+The following features are derived directly from the current transaction: `amt`, `log_amt`, `hour`, `day_of_week`, `is_night`, `age`, `log_city_pop`, `distance_km`, and `category`. These profile features require history: `card_prev_txns`, `log_secs_since_last`, `txn_count_1h`, `txn_count_24h`, `amt_sum_24h`, `amt_to_card_mean`, `amt_to_card_max`, `amt_zscore_card`, `hour_familiarity`, `category_share`, and `distance_to_usual`.
+
+### Prediction output
+
+```json
+{
+  "selected_system": "xgboost",
+  "raw_supervised_probability": 0.0011287583038210869,
+  "calibrated_supervised_probability": 6.668365898043156e-06,
+  "calibrated_anomaly_probability": 0.006689202254425746,
+  "calibrated_hybrid_probability": 8.818695617921884e-06,
+  "threshold": 0.9837456941604614,
+  "is_fraud": false,
+  "transaction_index": 1561
+}
+```
+
+The notebook's saved threshold is applied to the raw supervised XGBoost probability. The calibrated and anomaly probabilities are included for inspection; the notebook selected the supervised XGBoost system as `USE_HYBRID=false`.
+
+### Real prediction verification
+
+A real test row was loaded from `fraudTest.csv`. The service used 1,561 earlier training transactions for the same card and predicted:
+
+- Actual test label: `0`
+- Raw XGBoost probability: `0.0011287583038210869`
+- Threshold: `0.9837456941604614`
+- Predicted `is_fraud`: `false`
+
+Run the existing notebook workflow with:
+
+```powershell
+.venv\Scripts\jupyter.exe nbconvert --to notebook --execute "notebooks/ML Project.ipynb" --inplace --ExecutePreprocessor.timeout=3600
+```
