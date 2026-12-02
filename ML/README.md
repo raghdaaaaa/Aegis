@@ -45,6 +45,16 @@ The trained pipeline includes the original feature engineering, preprocessing, s
 
 Use [backend/services/fraud_inference.py](backend/services/fraud_inference.py) for inference. It is intentionally not a FastAPI endpoint. It loads the real `.pkl` artifacts and applies the same feature-engineering functions and model preprocessing as the notebook.
 
+## Run the API
+
+From `Aegis/ML`, start the API with the project's virtual environment:
+
+```powershell
+.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+The API loads `FraudInferenceService` and its model artifacts once at startup. `GET /health` returns `{"status":"ok"}` when the API is running. `POST /predict` accepts the JSON request shown below and returns the service's prediction result. Both the current transaction and each history row are validated against the raw transaction fields; `card_history` is required but may be empty. When historical features are required, callers must supply the complete set of earlier transactions belonging to the same card. The API cannot determine whether a card is genuinely new or verify that the supplied history is complete. Invalid request data or service validation errors return HTTP 422; unexpected inference failures return HTTP 500.
+
 ### JSON input
 
 The interface requires the current transaction fields and an explicit `card_history` array containing every earlier transaction for the same card:
@@ -80,7 +90,7 @@ The interface requires the current transaction fields and an explicit `card_hist
 }
 ```
 
-`card_history` may be an empty array for a new card. It must not be omitted, and every history row must have the same `cc_num` as the current transaction. The service rejects missing raw fields or cross-card history rather than silently substituting values.
+`card_history` must not be omitted; an empty array is accepted by the inference service, but does not indicate that the card is genuinely new. When historical features are required, provide every earlier transaction for the same card; every history row must have the same `cc_num` as the current transaction. The API cannot verify that the history is complete. The service rejects missing raw fields or cross-card history rather than silently substituting values.
 
 The exact engineered model features are: `amt`, `log_amt`, `hour`, `day_of_week`, `is_night`, `age`, `log_city_pop`, `distance_km`, `card_prev_txns`, `log_secs_since_last`, `txn_count_1h`, `txn_count_24h`, `amt_sum_24h`, `amt_to_card_mean`, `amt_to_card_max`, `amt_zscore_card`, `hour_familiarity`, `category_share`, `distance_to_usual`, and `category`. Feature metadata is recorded in [models/feature_metadata.json](models/feature_metadata.json).
 
