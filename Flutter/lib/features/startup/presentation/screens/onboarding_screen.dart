@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
+import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_brand_mark.dart';
@@ -39,108 +40,104 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scale = (MediaQuery.sizeOf(context).width / AppResponsive.designWidth)
-        .clamp(0.85, 1.15);
-    final horizontalPadding = scale * 17.561;
+    final scale = AppResponsive.scale(context, 1);
+    final horizontalPadding = AppResponsive.pagePadding(context).horizontal;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
-      body: Padding(
-        padding: EdgeInsets.fromLTRB(
-          horizontalPadding,
-          scale * 19.756,
-          horizontalPadding,
-          scale * 17.56,
-        ),
-        child: Column(
-          children: [
-            SizedBox(
-              height: scale * 32.927,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  ColorFiltered(
-                    colorFilter: const ColorFilter.matrix([
-                      -1,
-                      0,
-                      0,
-                      0,
-                      275,
-                      0,
-                      -1,
-                      0,
-                      0,
-                      288,
-                      0,
-                      0,
-                      -1,
-                      0,
-                      316,
-                      0,
-                      0,
-                      0,
-                      1,
-                      0,
-                    ]),
-                    child: AppBrandMark(size: scale * 32.927),
-                  ),
-                  TextButton(
-                    onPressed: widget.onSkip,
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.muted,
-                      minimumSize: Size(0, scale * 32.927),
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                      textStyle: AppTypography.label.copyWith(
-                        fontSize: scale * 10,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    child: const Text('Skip'),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: scale * 25.792),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            AppSpacing.lg,
+            horizontalPadding,
+            AppSpacing.md,
+          ),
+          child: Column(
+            children: [
+              SizedBox(
+                height: scale * 32.927,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _OnboardingHeadline(scale: scale),
-                    SizedBox(height: scale * 16.08),
-                    Text(
-                      'For every payment, Aegis compares the cost of '
-                      'three actions and picks the lowest.',
-                      style: AppTypography.bodySmall.copyWith(
-                        fontSize: scale * 13.171,
-                        height: 1.45,
-                      ),
+                    ColorFiltered(
+                      colorFilter: const ColorFilter.matrix([
+                        -1,
+                        0,
+                        0,
+                        0,
+                        275,
+                        0,
+                        -1,
+                        0,
+                        0,
+                        288,
+                        0,
+                        0,
+                        -1,
+                        0,
+                        316,
+                        0,
+                        0,
+                        0,
+                        1,
+                        0,
+                      ]),
+                      child: AppBrandMark(size: scale * 32.927),
                     ),
-                    SizedBox(height: scale * 23.74),
-                    Align(
-                      alignment: Alignment.center,
-                      child: SizedBox(
-                        width: scale * 323.781,
-                        child: _ExampleCostCard(scale: scale),
+                    TextButton(
+                      onPressed: widget.onSkip,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.muted,
+                        minimumSize: Size(0, scale * 32.927),
+                        padding: EdgeInsets.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        textStyle: AppTypography.label.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
+                      child: const Text('Skip'),
                     ),
                   ],
                 ),
               ),
-            ),
-            SizedBox(height: scale * 17.56),
-            _OnboardingPageIndicator(scale: scale),
-            SizedBox(height: scale * 17.56),
-            SizedBox(
-              height: scale * 50.488,
-              child: AppPrimaryButton(
-                label: 'Next',
-                onPressed: widget.onNext,
+              const SizedBox(height: AppSpacing.xl),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _OnboardingHeadline(),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        'For every payment, Aegis compares the cost of '
+                        'three actions and picks the lowest.',
+                        style: AppTypography.bodySmall.copyWith(height: 1.4),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: scale * 323.781,
+                          ),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: _ExampleCostCard(scale: scale),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.md),
+              _OnboardingPageIndicator(scale: scale),
+              const SizedBox(height: AppSpacing.md),
+              AppPrimaryButton(label: 'Next', onPressed: widget.onNext),
+            ],
+          ),
         ),
       ),
     );
@@ -148,14 +145,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _OnboardingHeadline extends StatelessWidget {
-  const _OnboardingHeadline({required this.scale});
-
-  final double scale;
+  const _OnboardingHeadline();
 
   @override
   Widget build(BuildContext context) {
     final style = AppTypography.sectionTitle.copyWith(
-      fontSize: scale * 28.537,
       height: 1.375,
     );
 
@@ -181,62 +175,62 @@ class _ExampleCostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: scale * 172.317,
-      padding: EdgeInsets.fromLTRB(
-        scale * 18.11,
-        scale * 16.82,
-        scale * 18.11,
-        scale * 14.45,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(scale * 19.21),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'EXAMPLE · \$4,152.73 AT 76% RISK',
-            style: AppTypography.label.copyWith(
-              fontSize: scale * 10,
-              height: 1.4,
-              color: AppColors.muted,
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: scale * 172.317),
+      child: Container(
+        padding: EdgeInsets.fromLTRB(
+          scale * 18.11,
+          16.82,
+          scale * 18.11,
+          14.45,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'EXAMPLE · \$4,152.73 AT 76% RISK',
+              style: AppTypography.label.copyWith(
+                fontSize: 10,
+                height: 1.4,
+                color: AppColors.muted,
+              ),
             ),
-          ),
-          SizedBox(height: scale * 11.84),
-          _CostComparisonRow(
-            scale: scale,
-            label: 'Allow',
-            amount: '\$3,173',
-            fraction: 1,
-          ),
-          SizedBox(height: scale * 11.439),
-          _CostComparisonRow(
-            scale: scale,
-            label: 'Verify',
-            amount: '\$477',
-            fraction: 0.77,
-          ),
-          SizedBox(height: scale * 11.439),
-          _CostComparisonRow(
-            scale: scale,
-            label: 'Review',
-            amount: '\$8',
-            fraction: 0.268,
-            emphasized: true,
-          ),
-          SizedBox(height: scale * 11.41),
-          Text(
-            'Review costs \$8, which is far below the expected loss, '
-            'so it gets reviewed.',
-            style: AppTypography.caption.copyWith(
-              fontSize: scale * 10,
-              height: 1.5,
+            const SizedBox(height: 11.84),
+            _CostComparisonRow(
+              scale: scale,
+              label: 'Allow',
+              amount: '\$3,173',
+              fraction: 1,
             ),
-          ),
-        ],
+            const SizedBox(height: 11.439),
+            _CostComparisonRow(
+              scale: scale,
+              label: 'Verify',
+              amount: '\$477',
+              fraction: 0.77,
+            ),
+            const SizedBox(height: 11.439),
+            _CostComparisonRow(
+              scale: scale,
+              label: 'Review',
+              amount: '\$8',
+              fraction: 0.268,
+              emphasized: true,
+            ),
+            const SizedBox(height: 11.41),
+            Text(
+              'Review costs \$8, which is far below the expected loss, '
+              'so it gets reviewed.',
+              style: AppTypography.caption.copyWith(fontSize: 10, height: 1.5),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -262,58 +256,73 @@ class _CostComparisonRow extends StatelessWidget {
     final foregroundColor = emphasized ? AppColors.teal : AppColors.navy;
 
     return SizedBox(
-      height: scale * 16,
-      child: Row(
-        children: [
-          SizedBox(
-            width: scale * 79.024,
-            child: Text(
-              label,
-              style: AppTypography.label.copyWith(
-                color: foregroundColor,
-                fontSize: scale * 12.622,
+      height: 16,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final labelWidth = scale * 79.024;
+          final amountWidth = scale * 43.903;
+          final trailingGap = scale * 39.707;
+          final maximumTrackWidth = scale * 122.927;
+          final trackWidth =
+              (constraints.maxWidth - labelWidth - amountWidth - trailingGap)
+                  .clamp(0.0, maximumTrackWidth)
+                  .toDouble();
+          final actualTrailingGap =
+              constraints.maxWidth - labelWidth - amountWidth - trackWidth;
+
+          return Row(
+            children: [
+              SizedBox(
+                width: labelWidth,
+                child: Text(
+                  label,
+                  style: AppTypography.label.copyWith(
+                    color: foregroundColor,
+                    fontSize: 12.622,
+                  ),
+                ),
               ),
-            ),
-          ),
-          SizedBox(
-            width: scale * 122.927,
-            height: scale * 13.171,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: ColoredBox(
-                color: AppColors.warm,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: fraction,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: emphasized
-                            ? AppColors.teal
-                            : AppColors.muted.withAlpha(76),
-                        borderRadius: BorderRadius.circular(99),
+              SizedBox(
+                width: trackWidth,
+                height: 13.171,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: ColoredBox(
+                    color: AppColors.warm,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: fraction,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: emphasized
+                                ? AppColors.teal
+                                : AppColors.muted.withAlpha(76),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: const SizedBox.expand(),
+                        ),
                       ),
-                      child: const SizedBox.expand(),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-          SizedBox(width: scale * 39.707),
-          SizedBox(
-            width: scale * 43.903,
-            child: Text(
-              amount,
-              textAlign: TextAlign.right,
-              style: AppTypography.label.copyWith(
-                color: foregroundColor,
-                fontSize: scale * 10,
-                fontWeight: FontWeight.w700,
+              SizedBox(width: actualTrailingGap),
+              SizedBox(
+                width: amountWidth,
+                child: Text(
+                  amount,
+                  maxLines: 1,
+                  textAlign: TextAlign.right,
+                  style: AppTypography.label.copyWith(
+                    color: foregroundColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

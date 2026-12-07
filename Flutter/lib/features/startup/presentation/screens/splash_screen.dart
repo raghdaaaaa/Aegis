@@ -36,41 +36,43 @@ class _SplashScreenState extends State<SplashScreen> {
         fit: StackFit.expand,
         children: [
           const CustomPaint(painter: _SplashOrbitPainter()),
-          Stack(
-            children: [
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const AppBrandMark(size: 83.415),
-                    const SizedBox(height: 12),
-                    Text('Aegis', style: AppTypography.splashTitle),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Every transaction, weighed in dollars.',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: const Color.fromARGB(166, 255, 255, 255),
+          SafeArea(
+            child: Stack(
+              children: [
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const AppBrandMark(size: 83.415),
+                      const SizedBox(height: 12),
+                      Text('Aegis', style: AppTypography.splashTitle),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Every transaction, weighed in dollars.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: const Color.fromARGB(166, 255, 255, 255),
+                          letterSpacing: 0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 64),
+                    child: Text(
+                      "Loading today's queue...",
+                      style: AppTypography.caption.copyWith(
+                        color: const Color.fromARGB(128, 255, 255, 255),
                         letterSpacing: 0,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 64),
-                  child: Text(
-                    "Loading today's queue...",
-                    style: AppTypography.caption.copyWith(
-                      color: const Color.fromARGB(128, 255, 255, 255),
-                      letterSpacing: 0,
-                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
