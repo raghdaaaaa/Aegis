@@ -27,9 +27,10 @@ void main() {
 
       final scrollView =
           tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
-      expect(scrollView.padding, isNotNull);
-      expect(scrollView.padding!.left, closeTo(18, 0.01));
-      expect(scrollView.padding!.right, closeTo(18, 0.01));
+      expect(scrollView.padding, isA<EdgeInsets>());
+      final padding = scrollView.padding! as EdgeInsets;
+      expect(padding.left, closeTo(18, 0.01));
+      expect(padding.right, closeTo(18, 0.01));
 
       expect(
         tester.getRect(find.text('Fisher-Schowalter')).bottom,
