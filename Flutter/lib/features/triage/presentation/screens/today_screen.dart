@@ -33,7 +33,7 @@ class _TodayScreenState extends State<TodayScreen> {
   @override
   Widget build(BuildContext context) {
     final scale = AppResponsive.scale(context, 1);
-    final horizontalPadding = AppResponsive.pagePadding(context).horizontal;
+    final pagePadding = AppResponsive.pagePadding(context);
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -47,9 +47,9 @@ class _TodayScreenState extends State<TodayScreen> {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(
-                      horizontalPadding,
+                      pagePadding.left,
                       scale * 20.26,
-                      horizontalPadding,
+                      pagePadding.right,
                       AppSpacing.md,
                     ),
                     child: Column(
