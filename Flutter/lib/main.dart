@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'core/theme/app_theme.dart';
+import 'features/startup/presentation/screens/onboarding_screen.dart';
+
 void main() {
   runApp(const AegisApp());
 }
@@ -12,11 +15,8 @@ class AegisApp extends StatelessWidget {
     return MaterialApp(
       title: 'Aegis',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF315C72)),
-        useMaterial3: true,
-      ),
-      home: const HomeScreen(),
+      theme: AppTheme.light,
+      home: OnboardingScreen(onSkip: () {}, onNext: () {}),
     );
   }
 }
