@@ -24,6 +24,13 @@ void main() {
 
       expect(tester.takeException(), isNull);
       _expectTodayContent();
+
+      final scrollView =
+          tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
+      expect(scrollView.padding, isNotNull);
+      expect(scrollView.padding!.left, closeTo(18, 0.01));
+      expect(scrollView.padding!.right, closeTo(18, 0.01));
+
       expect(
         tester.getRect(find.text('Fisher-Schowalter')).bottom,
         lessThan(tester.getRect(find.text('Today')).top),
