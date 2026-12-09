@@ -22,7 +22,9 @@ class DemoTransactionDataSource {
         'offset': '$offset',
       },
     );
-    final response = await _client.get(uri);
+    final response = await _client
+        .get(uri)
+        .timeout(const Duration(seconds: 12));
     _checkResponse(response);
 
     final body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -34,11 +36,13 @@ class DemoTransactionDataSource {
   }
 
   Future<DemoPrediction> predict(String transactionId) async {
-    final response = await _client.post(
-      Uri.parse('${ApiConfig.baseUrl}/demo/predict'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'transaction_id': transactionId}),
-    );
+    final response = await _client
+        .post(
+          Uri.parse('${ApiConfig.baseUrl}/demo/predict'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'transaction_id': transactionId}),
+        )
+        .timeout(const Duration(seconds: 30));
     _checkResponse(response);
     return DemoPrediction.fromJson(
       jsonDecode(response.body) as Map<String, dynamic>,
