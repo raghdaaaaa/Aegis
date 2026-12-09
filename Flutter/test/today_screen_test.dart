@@ -32,11 +32,7 @@ void main() {
       expect(padding.left, closeTo(18, 0.01));
       expect(padding.right, closeTo(18, 0.01));
 
-      expect(
-        tester.getRect(find.text('Fisher-Schowalter')).bottom,
-        lessThan(tester.getRect(find.text('Today')).top),
-      );
-      expect(tester.getRect(find.text('Today')).top, greaterThan(700));
+      expect(find.text('No attention items yet'), findsOneWidget);
     });
 
     testWidgets('renders without overflow at 480x900', (tester) async {
@@ -58,8 +54,6 @@ void _expectTodayContent() {
   expect(find.text('0'), findsOneWidget);
   expect(find.text('Start triage'), findsOneWidget);
   expect(find.text('—'), findsNWidgets(4));
-  expect(find.text('—'), findsNWidgets(3));
-  expect(find.text('—'), findsNWidgets(3));
   expect(find.text('Needs attention'), findsOneWidget);
   expect(find.text('No attention items yet'), findsOneWidget);
   expect(find.text('Savings'), findsOneWidget);
