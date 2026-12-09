@@ -1,3 +1,5 @@
+import 'package:aegis/features/auth/data/services/auth_service.dart';
+import 'package:aegis/features/auth/data/view_model/auth_form_view_model.dart';
 import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
 import 'package:aegis/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
@@ -101,11 +103,18 @@ void main() {
     });
 
     testWidgets(
-        'SignUpScreen validates fields, toggles password visibility, and previews workspace',
+        'SignUpScreen validates fields, toggles password visibility, and creates an account',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
+      final viewModel = AuthFormViewModel(
+        mode: AuthFormMode.signUp,
+        authService: _FakeAuthService(),
+      );
+      addTearDown(viewModel.dispose);
 
-      await tester.pumpWidget(const MaterialApp(home: SignUpScreen()));
+      await tester.pumpWidget(
+        MaterialApp(home: SignUpScreen(viewModel: viewModel)),
+      );
       await tester.pumpAndSettle();
 
       final passwordField =
@@ -134,21 +143,6 @@ void main() {
       await tester.enterText(passwordField, 'strong-pass-123');
 
       await tester.tap(find.text('Create account'));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.byKey(const ValueKey('auth-workspace-notice')),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining('not connected to a backend yet'),
-        findsOneWidget,
-      );
-
-      final previewButton =
-          find.byKey(const ValueKey('auth-preview-workspace-button'));
-      await tester.ensureVisible(previewButton);
-      await tester.tap(previewButton);
       await tester.pumpAndSettle();
 
       expect(find.byType(TodayScreen), findsOneWidget);
@@ -198,4 +192,13 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+class _FakeAuthService extends AuthService {
+  @override
+  Future<void> signUp({
+    required String fullName,
+    required String email,
+    required String password,
+  }) async {}
 }
