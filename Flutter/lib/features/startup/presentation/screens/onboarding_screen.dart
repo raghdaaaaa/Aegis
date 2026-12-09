@@ -452,6 +452,7 @@ class _OnboardingPageIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       label: 'Page ${currentPage + 1} of $pageCount',
       child: ExcludeSemantics(
         child: Row(
