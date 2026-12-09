@@ -12,9 +12,8 @@ import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
-import '../../data/data_sources/check_payment_sample_data_source.dart';
+import '../../data/data_sources/check_payment_options.dart';
 import '../../data/view_model/check_payment_view_model.dart';
-import 'decision_screen.dart';
 
 class CheckPaymentScreen extends StatefulWidget {
   const CheckPaymentScreen({
@@ -113,7 +112,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                     shrinkWrap: true,
                     children: [
                       for (final category
-                          in CheckPaymentSampleDataSource.categories)
+                          in CheckPaymentOptions.categories)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
@@ -171,14 +170,6 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => const SavingsScreen(),
-      ),
-    );
-  }
-
-  void _openDecisionPreview() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DecisionScreen(draft: _viewModel.draft),
       ),
     );
   }
@@ -279,7 +270,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            _viewModel.category,
+                                            _viewModel.category.isEmpty ? 'Select category' : _viewModel.category,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTypography.body.copyWith(
@@ -359,18 +350,6 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                 size: 17,
                                 color: AppColors.muted,
                               ),
-                              suffixIcon: Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: UnconstrainedBox(
-                                  child: TriageStatusPill(
-                                    label: _viewModel.distanceLabel,
-                                    tone: TriageTone.amber,
-                                    horizontalPadding: 9,
-                                    verticalPadding: 4,
-                                    fontSize: 10.5,
-                                  ),
-                                ),
-                              ),
                             ),
                           ),
                         ),
@@ -392,7 +371,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Card history is loaded automatically.',
+                                  'Card history will be provided by the API.',
                                   style: AppTypography.caption.copyWith(
                                     fontSize: 11.5,
                                     letterSpacing: 0,
@@ -434,28 +413,6 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                           fontSize: 11,
                                           height: 1.35,
                                           letterSpacing: 0,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      TextButton(
-                                        key: const ValueKey(
-                                          'check-preview-decision-button',
-                                        ),
-                                        onPressed: _openDecisionPreview,
-                                        style: TextButton.styleFrom(
-                                          foregroundColor: AppColors.teal,
-                                          padding: EdgeInsets.zero,
-                                          minimumSize: Size.zero,
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                          textStyle: AppTypography.label.copyWith(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 0,
-                                          ),
-                                        ),
-                                        child: const Text(
-                                          'Preview sample decision',
                                         ),
                                       ),
                                     ],

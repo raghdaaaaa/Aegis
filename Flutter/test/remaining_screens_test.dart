@@ -204,17 +204,8 @@ void main() {
           find.text('Get a decision before you approve it manually'),
           findsOneWidget,
         );
-        expect(find.text('\$5,920.50'), findsOneWidget);
-        expect(find.text('Kozey-Boehm'), findsOneWidget);
-        expect(find.text('Shopping online'), findsOneWidget);
-        expect(find.text('•••7714'), findsOneWidget);
-        expect(find.text('26 Dec 2020, 03:02'), findsOneWidget);
-        expect(find.text('41.68, -73.12'), findsOneWidget);
-        expect(find.text('118 km'), findsOneWidget);
-        expect(
-          find.text('Card history is loaded automatically.'),
-          findsOneWidget,
-        );
+        expect(find.text('Select category'), findsOneWidget);
+        expect(find.text('Card history will be provided by the API.'), findsOneWidget);
         expect(find.text('Get decision'), findsOneWidget);
       }
     });
@@ -295,11 +286,21 @@ void main() {
       );
     });
 
-    testWidgets('default isolated submit reports unsupported backend contract honestly',
+    testWidgets('default submit reports that the backend is not connected',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       await tester.pumpWidget(const MaterialApp(home: CheckPaymentScreen()));
       await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const ValueKey('check-amount-field')), '125.00');
+      await tester.enterText(find.byKey(const ValueKey('check-merchant-field')), 'Test merchant');
+      await tester.tap(find.byKey(const ValueKey('check-category-selector')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Grocery'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('check-card-field')), '1234');
+      await tester.enterText(find.byKey(const ValueKey('check-when-field')), 'Today');
+      await tester.enterText(find.byKey(const ValueKey('check-location-field')), '30.0, 31.0');
 
       await tester.ensureVisible(find.byKey(const ValueKey('check-submit-button')));
       await tester.tap(find.byKey(const ValueKey('check-submit-button')));
@@ -310,7 +311,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('/predict'),
+        find.textContaining('Decision lookup is not connected to the API yet'),
         findsOneWidget,
       );
     });
