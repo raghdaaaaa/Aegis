@@ -4,7 +4,6 @@ import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
-import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../data/models/triage_models.dart';
 import '../widgets/triage_shared_widgets.dart';
@@ -27,23 +26,7 @@ class FraudStoppedScreen extends StatelessWidget {
     final scale = AppResponsive.scale(context, 1);
     final pagePadding = AppResponsive.pagePadding(context);
 
-    const checklistItems = [
-      (
-        icon: Icons.credit_card_outlined,
-        title: 'Card frozen',
-        subtitle: 'Replacement requested',
-      ),
-      (
-        icon: Icons.send_outlined,
-        title: 'Cardholder told',
-        subtitle: 'SMS and email',
-      ),
-      (
-        icon: Icons.storage_outlined,
-        title: 'Saved as a label',
-        subtitle: 'Used next time the model is retrained',
-      ),
-    ];
+
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -67,31 +50,7 @@ class FraudStoppedScreen extends StatelessWidget {
                       children: [
                         FraudHeroCard(triageCase: triageCase, scale: scale),
                         SizedBox(height: scale * 14),
-                        AppCard(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: scale * 16,
-                            vertical: scale * 4,
-                          ),
-                          borderRadius: AppRadii.lg,
-                          boxShadow: subtleCardShadow(),
-                          child: Column(
-                            children: [
-                              for (var i = 0; i < checklistItems.length; i++) ...[
-                                FollowUpChecklistRow(
-                                  icon: checklistItems[i].icon,
-                                  title: checklistItems[i].title,
-                                  subtitle: checklistItems[i].subtitle,
-                                  scale: scale,
-                                ),
-                                if (i != checklistItems.length - 1)
-                                  const Divider(
-                                    height: 1,
-                                    color: AppColors.border,
-                                  ),
-                              ],
-                            ],
-                          ),
-                        ),
+                        FollowUpChecklistCard(scale: scale),
                         SizedBox(height: scale * 12),
                         Text(
                           'Follow-up steps are proposals; local preview only',

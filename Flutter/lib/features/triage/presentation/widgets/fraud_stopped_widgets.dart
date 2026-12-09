@@ -157,3 +157,54 @@ class FollowUpChecklistRow extends StatelessWidget {
     );
   }
 }
+
+class FollowUpChecklistCard extends StatelessWidget {
+  const FollowUpChecklistCard({required this.scale, super.key});
+
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    const items = [
+      (
+        icon: Icons.credit_card_outlined,
+        title: 'Card frozen',
+        subtitle: 'Replacement requested',
+      ),
+      (
+        icon: Icons.send_outlined,
+        title: 'Cardholder told',
+        subtitle: 'SMS and email',
+      ),
+      (
+        icon: Icons.storage_outlined,
+        title: 'Saved as a label',
+        subtitle: 'Used next time the model is retrained',
+      ),
+    ];
+
+    return AppCard(
+      padding: EdgeInsets.symmetric(
+        horizontal: scale * 16,
+        vertical: scale * 4,
+      ),
+      borderRadius: AppRadii.lg,
+      boxShadow: subtleCardShadow(),
+      child: Column(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            FollowUpChecklistRow(
+              icon: items[i].icon,
+              title: items[i].title,
+              subtitle: items[i].subtitle,
+              scale: scale,
+            ),
+            if (i != items.length - 1)
+              const Divider(height: 1, color: AppColors.border),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
