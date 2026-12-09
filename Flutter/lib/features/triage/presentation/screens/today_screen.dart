@@ -573,7 +573,7 @@ class _NeedsAttentionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const entries = TriageSampleDataSource.attentionEntries;
+    const entries = <TodayAttentionEntry>[];
 
     return AppCard(
       padding: EdgeInsets.symmetric(

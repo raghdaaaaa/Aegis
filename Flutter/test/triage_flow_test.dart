@@ -43,7 +43,7 @@ void main() {
       final viewModel = TriageQueueViewModel(
         cases: [
           TriageTestData.primaryCase,
-          TriageSampleDataSource.lindBuckridgeCase,
+          TriageTestData.lindBuckridgeCase,
         ],
       );
       addTearDown(viewModel.dispose);
@@ -125,7 +125,7 @@ void main() {
           MaterialApp(
             home: CaseDetailsScreen(
               key: ValueKey(size),
-              triageCase: TriageSampleDataSource.primaryCase,
+              triageCase: TriageTestData.primaryCase,
             ),
           ),
         );
