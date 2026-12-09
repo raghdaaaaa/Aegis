@@ -5,13 +5,13 @@ import 'package:aegis/features/model_health/presentation/screens/model_health_sc
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
 import 'package:aegis/features/payment_check/presentation/screens/decision_screen.dart';
 import 'package:aegis/features/savings/data/models/savings_models.dart';
+import 'package:aegis/features/savings/data/models/savings_models.dart';
 import 'package:aegis/features/savings/data/view_model/savings_view_model.dart';
 import 'package:aegis/features/savings/presentation/screens/savings_screen.dart';
 import 'package:aegis/features/settings/data/view_model/settings_view_model.dart';
 import 'package:aegis/features/settings/presentation/screens/settings_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
 import 'package:aegis/features/triage/presentation/screens/today_screen.dart';
-import 'package:aegis/features/triage/presentation/screens/triage_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,59 +32,37 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Decision'), findsOneWidget);
-        expect(find.text('RECOMMENDED'), findsOneWidget);
-        expect(find.text('Send to review'), findsOneWidget);
-        expect(find.text('\$5,920.50'), findsOneWidget);
-        expect(find.text('Kozey-Boehm · Shopping online'), findsOneWidget);
-        expect(find.text('40 in 100'), findsOneWidget);
-        expect(find.text('Allow'), findsOneWidget);
-        expect(find.text('Verify'), findsOneWidget);
-        expect(find.text('Review'), findsOneWidget);
-        expect(find.text('0.40'), findsOneWidget);
-        expect(find.text('Known-pattern model'), findsOneWidget);
-        expect(find.text('0.95'), findsOneWidget);
-        expect(find.text('Unusual-for-card model'), findsOneWidget);
+        expect(find.text('No decision available'), findsOneWidget);
+        expect(
+          find.text('Decision details will appear here after the API responds.'),
+          findsOneWidget,
+        );
         expect(find.text('Check another'), findsOneWidget);
-        expect(find.text('Add to queue'), findsOneWidget);
       }
     });
 
-    testWidgets(
-        'opens from CheckPayment preview, checks another, and adds to triage queue',
+    testWidgets('shows the API connection notice after form validation',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       await tester.pumpWidget(const MaterialApp(home: CheckPaymentScreen()));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('check-submit-button')),
-      );
+      await tester.enterText(find.byKey(const ValueKey('check-amount-field')), '125.00');
+      await tester.enterText(find.byKey(const ValueKey('check-merchant-field')), 'Test merchant');
+      await tester.tap(find.byKey(const ValueKey('check-category-selector')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Grocery'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('check-card-field')), '1234');
+      await tester.enterText(find.byKey(const ValueKey('check-when-field')), 'Today');
+      await tester.enterText(find.byKey(const ValueKey('check-location-field')), '30.0, 31.0');
+
+      await tester.ensureVisible(find.byKey(const ValueKey('check-submit-button')));
       await tester.tap(find.byKey(const ValueKey('check-submit-button')));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('check-preview-decision-button')),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey('check-preview-decision-button')),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(DecisionScreen), findsOneWidget);
-
-      await tester.tap(find.text('Check another'));
-      await tester.pumpAndSettle();
-      expect(find.byType(CheckPaymentScreen), findsOneWidget);
-
-      await tester.tap(
-        find.byKey(const ValueKey('check-preview-decision-button')),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Add to queue'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(TriageScreen), findsOneWidget);
-      expect(find.text('Kozey-Boehm'), findsOneWidget);
+      expect(find.textContaining('Decision lookup is not connected'), findsOneWidget);
+      expect(find.byType(DecisionScreen), findsNothing);
     });
   });
 
@@ -104,13 +82,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Savings'), findsWidgets);
-        expect(find.text('SAVED PER 100K PAYMENTS'), findsOneWidget);
-        expect(find.text('\$199,704'), findsOneWidget);
-        expect(find.text('No model'), findsOneWidget);
-        expect(find.text('Fixed threshold'), findsOneWidget);
-        expect(find.text('Aegis (cost-aware)'), findsOneWidget);
-        expect(find.text('Aegis + Isolation Forest'), findsOneWidget);
-        expect(find.text('Where the \$4,234 goes'), findsOneWidget);
+        expect(find.text('No savings data yet'), findsOneWidget);
       }
     });
 
@@ -125,17 +97,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('\$199,704'), findsOneWidget);
+      expect(find.text('No savings data yet'), findsOneWidget);
 
       await tester.tap(find.text('Week'));
       await tester.pumpAndSettle();
-      expect(find.text('\$196,420'), findsOneWidget);
-      expect(find.text('Where the \$4,460 goes'), findsOneWidget);
+      expect(viewModel.selectedPeriod, SavingsPeriod.week);
+      expect(find.text('No savings data yet'), findsOneWidget);
 
       await tester.tap(find.text('Month'));
       await tester.pumpAndSettle();
-      expect(find.text('\$198,310'), findsOneWidget);
-      expect(find.text('Where the \$4,340 goes'), findsOneWidget);
+      expect(viewModel.selectedPeriod, SavingsPeriod.month);
+      expect(find.text('No savings data yet'), findsOneWidget);
     });
   });
 
@@ -155,20 +127,8 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Model health'), findsOneWidget);
-        expect(find.text('Healthy'), findsOneWidget);
-        expect(find.text('XGBoost · xgb_best'), findsOneWidget);
-        expect(find.text('0.969'), findsOneWidget);
-        expect(find.text('0.842'), findsOneWidget);
-        expect(find.text('0.963'), findsWidgets);
-        expect(find.text('553,516'), findsOneWidget);
-        expect(find.text('1,806'), findsOneWidget);
-        expect(find.text('Logistic regression'), findsOneWidget);
-        expect(find.text('Random forest'), findsOneWidget);
-        expect(find.text('XGBoost'), findsOneWidget);
-        expect(
-          find.textContaining('Brier 0.00051 vs 0.00385 no-skill'),
-          findsOneWidget,
-        );
+        expect(find.text('Not connected'), findsOneWidget);
+        expect(find.text('Model details unavailable'), findsOneWidget);
       }
     });
   });
@@ -189,13 +149,11 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Settings'), findsOneWidget);
-        expect(find.text('Fraud Analyst'), findsOneWidget);
         expect(find.text('Decision costs'), findsOneWidget);
         expect(find.text('OTP cost'), findsOneWidget);
         expect(find.text('OTP stops'), findsOneWidget);
         expect(find.text('Review cost'), findsOneWidget);
-        expect(find.textContaining('\$1.18', findRichText: true), findsOneWidget);
-        expect(find.textContaining('\$46.67', findRichText: true), findsOneWidget);
+        expect(find.text('—'), findsNWidgets(2));
         expect(find.text('Cases over \$1,000 at risk'), findsOneWidget);
         expect(find.text('Expired OTPs'), findsOneWidget);
         expect(find.text('Daily summary'), findsOneWidget);
@@ -220,7 +178,7 @@ void main() {
         '2.00',
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('\$2.35', findRichText: true), findsOneWidget);
+      expect(find.text('—'), findsNWidgets(2));
 
       expect(viewModel.notifyDailySummary, isFalse);
       await tester.ensureVisible(
