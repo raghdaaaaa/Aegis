@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Any
 
@@ -6,7 +7,6 @@ import pandas as pd
 from backend.services.fraud_inference import RAW_REQUIRED_FIELDS, FraudInferenceService
 
 
-import os
 
 ML_DIR = Path(os.environ.get("AEGIS_ML_DIR", Path(__file__).resolve().parents[2]))
 TEST_PATH = ML_DIR / "dataset" / "fraudTest.csv"
