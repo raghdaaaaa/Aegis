@@ -15,7 +15,7 @@ class AuthFormViewModel extends ChangeNotifier {
   })  : _authService = authService ?? AuthService(),
         _staySignedIn = initialStaySignedIn;
 
-  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+);
+  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final AuthFormMode mode;
   final AuthService _authService;
