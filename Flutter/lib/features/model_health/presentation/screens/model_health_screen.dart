@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
+import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
@@ -125,7 +126,7 @@ class _ModelHealthScreenState extends State<ModelHealthScreen> {
                       final status = snapshot.data!;
                       return _BackendStatusCard(
                         title: 'Backend status',
-                        apiLabel: _statusLabel(status.apiStatus),
+                        apiLabel: status.apiStatus == 'online' ? 'Online' : _statusLabel(status.apiStatus),
                         modelLabel: _statusLabel(status.modelStatus),
                         datasetLabel: _statusLabel(status.datasetStatus),
                         predictionLabel:
@@ -339,7 +340,7 @@ class _StatusLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isReady = value == 'Ready';
+    final isReady = value == 'Ready' || value == 'Online';
     return Row(
       children: [
         Expanded(
