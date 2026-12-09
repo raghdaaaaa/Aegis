@@ -1,6 +1,6 @@
 # Aegis API deployment
 
-The repository now includes a Dockerfile and Railway configuration for deploying the FastAPI service as a public HTTPS API.
+The repository includes a Dockerfile and Railway configuration for deploying the FastAPI service as a public HTTPS API. The large CSV datasets and trained model files are stored on a Railway Volume, not baked into each image.
 
 ## Runtime
 
@@ -8,30 +8,43 @@ The repository now includes a Dockerfile and Railway configuration for deploying
 - Docker build from the repository root
 - Start command reads Railway's `PORT`
 - Health check: `GET /health`
+- Asset directory: `/app/assets` (set by `AEGIS_ML_DIR`)
 
-## Required runtime files
+## Required files on the volume
 
-The API cannot start without all four trained artifacts in `ML/models/`:
+Upload this exact structure to the mounted volume:
 
-- `best_model.pkl`
-- `best_threshold.pkl`
-- `isolation_forest.pkl`
-- `decision_layer.pkl`
+```
+/app/assets/
+  dataset/
+    fraudTrain.csv
+    fraudTest.csv
+  models/
+    best_model.pkl
+    best_threshold.pkl
+    isolation_forest.pkl
+    decision_layer.pkl
+    feature_metadata.json
+```
 
-These files are not tracked by Git (the model directory ignores pickle files). Supply them to the deployment image or mount them from persistent storage before deploying. Never put credentials in the repository.
-
-The demo API also reads both CSV files from `ML/dataset/`. They are tracked with Git LFS, so confirm the deployment build receives the actual LFS objects rather than small pointer files.
+The four pickle files are required for inference. The two CSV files are required by the demo transaction selector, card-history lookup, and category metadata. The model binaries are intentionally ignored by Git; never commit secrets or credentials.
 
 ## Deploy on Railway
 
-1. Create a Railway project and deploy this GitHub repository.
+1. Create a Railway project and connect this repository.
 2. Select the `integration/demo-flow` branch while the integration PR is being tested.
 3. Railway detects the root `Dockerfile` and uses `railway.json`.
-4. Make the four model artifacts and the two real dataset files available at the paths above.
-5. Generate a public domain in Railway.
-6. Confirm `https://YOUR-DOMAIN/health` returns `{"status":"ok"}`.
-7. Update Flutter's API base URL to the generated HTTPS domain only after the hosted endpoints pass the demo transaction-list and prediction checks.
+4. Add a Railway Volume to the API service and set its mount path to `/app/assets`.
+5. Upload the `dataset` and `models` directories from the local `ML` folder into that volume. The Railway CLI supports volume file uploads; for example, from the repository root:
+   `railway volume files upload .\ML\dataset\fraudTrain.csv /dataset/fraudTrain.csv`
+   `railway volume files upload .\ML\dataset\fraudTest.csv /dataset/fraudTest.csv`
+   `railway volume files upload .\ML\models\best_model.pkl /models/best_model.pkl`
+   Repeat for the other three model files and `feature_metadata.json`. Run the commands while linked to the correct Railway project and service.
+6. Generate a public domain in Railway.
+7. Confirm `https://YOUR-DOMAIN/health` returns `{"status":"ok"}`.
+8. Confirm `GET /demo/transactions?limit=2` returns real rows and test `POST /demo/predict`.
+9. Only after those checks, set Flutter's API base URL to the generated HTTPS domain.
 
-## Important
+## Resource sizing
 
-The service loads both datasets into memory at startup. Choose a deployment size with enough RAM for the CSV data, pandas dataframes, model artifacts, and inference workload. A successful image build alone does not prove the service can start; verify the health check and both demo endpoints after deployment.
+The service reads both CSV files into pandas dataframes at startup, so it needs enough RAM for the dataframes, model artifacts, and inference workload. The Railway Hobby volume default is 5 GB; resize it if the actual assets need more space. A successful image build alone does not prove the service can start: verify the health check and demo endpoints after deployment.
