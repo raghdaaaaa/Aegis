@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:aegis/core/widgets/app_card.dart';
 
-import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
+import 'package:aegis/core/widgets/app_card.dart';
+
+import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 
 class CostInputRow extends StatelessWidget {
   const CostInputRow({
@@ -351,7 +352,7 @@ class SettingsNotificationFields extends StatelessWidget {
         children: [
           NotificationSwitchRow(
             switchKey: const ValueKey('settings-high-risk-switch'),
-            label: 'Cases over \\$1,000 at risk',
+            label: 'Cases over \$1,000 at risk',
             value: notifyHighRiskCases,
             onChanged: onHighRiskChanged,
             scale: scale,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../widgets/settings_widgets.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
@@ -7,6 +6,7 @@ import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
+import '../widgets/settings_widgets.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../model_health/presentation/screens/model_health_screen.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
