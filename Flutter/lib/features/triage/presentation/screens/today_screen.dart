@@ -218,7 +218,7 @@ class _TodayHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Monday, 28 Dec 2020',
+                'Today',
                 style: AppTypography.caption.copyWith(fontSize: 10),
               ),
               const SizedBox(height: 1),
@@ -308,7 +308,7 @@ class _ProfileButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(scale * 10.97),
             child: Center(
               child: Text(
-                'FA',
+                '—',
                 style: AppTypography.label.copyWith(
                   color: AppColors.white,
                   fontSize: 11,
@@ -362,7 +362,7 @@ class _QueueCard extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  '1,978',
+                  '0',
                   style: AppTypography.splashTitle.copyWith(
                     fontSize: 36,
                     letterSpacing: -0.5,
@@ -371,7 +371,7 @@ class _QueueCard extends StatelessWidget {
                 SizedBox(width: scale * 5),
                 Flexible(
                   child: Text(
-                    'cases to review',
+                    'transactions waiting for data',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption.copyWith(
@@ -384,7 +384,7 @@ class _QueueCard extends StatelessWidget {
               ],
             ),
             Text(
-              'Highest first: \$3,173 expected loss on one card',
+              'Queue details will appear when API data is available.',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.caption.copyWith(
@@ -434,7 +434,7 @@ class _TodayStatistics extends StatelessWidget {
         Expanded(
           child: _StatisticCard(
             scale: scale,
-            value: '93.2%',
+            value: '—',
             label: 'Fraud prevented',
             valueColor: AppColors.teal,
           ),
@@ -443,7 +443,7 @@ class _TodayStatistics extends StatelessWidget {
         Expanded(
           child: _StatisticCard(
             scale: scale,
-            value: '\$4,234',
+            value: '—',
             label: 'Cost / 100k txns',
             valueColor: AppColors.navy,
           ),
@@ -452,7 +452,7 @@ class _TodayStatistics extends StatelessWidget {
         Expanded(
           child: _StatisticCard(
             scale: scale,
-            value: '2,241',
+            value: '—',
             label: 'OTPs sent',
             valueColor: const Color(0xFFB96B00),
           ),
