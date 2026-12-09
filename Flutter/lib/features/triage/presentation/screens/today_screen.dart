@@ -7,16 +7,50 @@ import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
+import 'package:aegis/core/widgets/app_bottom_nav.dart';
 import 'package:aegis/core/widgets/app_card.dart';
+
+import '../../../activity/presentation/screens/activity_screen.dart';
+import '../../data/data_sources/triage_sample_data_source.dart';
+import '../../data/models/triage_models.dart';
+import '../widgets/triage_shared_widgets.dart';
+import 'case_details_screen.dart';
+import 'triage_screen.dart';
+import 'verification_screen.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});
+
+  static void open(BuildContext context) {
+    final navigator = Navigator.of(context);
+    Route<dynamic>? existingRoute;
+    for (final route in _TodayScreenState._activeRoutes) {
+      if (route.navigator == navigator && route.isActive) {
+        existingRoute = route;
+        break;
+      }
+    }
+
+    if (existingRoute != null) {
+      navigator.popUntil((route) => route == existingRoute);
+      return;
+    }
+
+    navigator.pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => const TodayScreen(),
+      ),
+    );
+  }
 
   @override
   State<TodayScreen> createState() => _TodayScreenState();
 }
 
 class _TodayScreenState extends State<TodayScreen> {
+  static final Set<Route<dynamic>> _activeRoutes = <Route<dynamic>>{};
+  Route<dynamic>? _route;
+
   @override
   void initState() {
     super.initState();
@@ -25,9 +59,61 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != _route) {
+      if (_route != null) {
+        _activeRoutes.remove(_route);
+      }
+      _route = route;
+      if (route != null) {
+        _activeRoutes.add(route);
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    if (_route != null) {
+      _activeRoutes.remove(_route);
+      _route = null;
+    }
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     super.dispose();
+  }
+
+  void _openTriageQueue(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const TriageScreen(),
+      ),
+    );
+  }
+
+  void _openActivity(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ActivityScreen(),
+      ),
+    );
+  }
+
+  void _openAttentionEntry(BuildContext context, TodayAttentionEntry entry) {
+    if (entry.opensVerification) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => VerificationScreen(triageCase: entry.triageCase),
+        ),
+      );
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CaseDetailsScreen(triageCase: entry.triageCase),
+      ),
+    );
   }
 
   @override
@@ -57,18 +143,32 @@ class _TodayScreenState extends State<TodayScreen> {
                       children: [
                         _TodayHeader(scale: scale),
                         SizedBox(height: scale * 17.56),
-                        _QueueCard(scale: scale),
+                        _QueueCard(
+                          scale: scale,
+                          onStartTriage: () => _openTriageQueue(context),
+                        ),
                         SizedBox(height: scale * 13.17),
                         _TodayStatistics(scale: scale),
                         SizedBox(height: scale * 19.76),
-                        _NeedsAttentionHeader(scale: scale),
+                        _NeedsAttentionHeader(
+                          scale: scale,
+                          onSeeAll: () => _openTriageQueue(context),
+                        ),
                         SizedBox(height: scale * 10.97),
-                        _NeedsAttentionCard(scale: scale),
+                        _NeedsAttentionCard(
+                          scale: scale,
+                          onSelectEntry: (entry) =>
+                              _openAttentionEntry(context, entry),
+                        ),
                       ],
                     ),
                   ),
                 ),
-                _TodayBottomNavigation(scale: scale),
+                AppBottomNav(
+                  selected: AppNavDestination.today,
+                  onTapTriage: () => _openTriageQueue(context),
+                  onTapActivity: () => _openActivity(context),
+                ),
               ],
             ),
           ),
@@ -186,9 +286,13 @@ class _ProfileButton extends StatelessWidget {
 }
 
 class _QueueCard extends StatelessWidget {
-  const _QueueCard({required this.scale});
+  const _QueueCard({
+    required this.scale,
+    required this.onStartTriage,
+  });
 
   final double scale;
+  final VoidCallback onStartTriage;
 
   @override
   Widget build(BuildContext context) {
@@ -255,7 +359,7 @@ class _QueueCard extends StatelessWidget {
               width: double.infinity,
               height: scale * 40,
               child: FilledButton.icon(
-                onPressed: () {},
+                onPressed: onStartTriage,
                 iconAlignment: IconAlignment.end,
                 icon: Icon(Icons.arrow_forward, size: scale * 15),
                 label: const Text('Start triage'),
@@ -380,9 +484,13 @@ class _StatisticCard extends StatelessWidget {
 }
 
 class _NeedsAttentionHeader extends StatelessWidget {
-  const _NeedsAttentionHeader({required this.scale});
+  const _NeedsAttentionHeader({
+    required this.scale,
+    required this.onSeeAll,
+  });
 
   final double scale;
+  final VoidCallback onSeeAll;
 
   @override
   Widget build(BuildContext context) {
@@ -397,13 +505,17 @@ class _NeedsAttentionHeader extends StatelessWidget {
             ),
           ),
         ),
-        Text(
-          'See all',
-          style: AppTypography.label.copyWith(
-            color: AppColors.teal,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0,
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onSeeAll,
+          child: Text(
+            'See all',
+            style: AppTypography.label.copyWith(
+              color: AppColors.teal,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0,
+            ),
           ),
         ),
       ],
@@ -412,44 +524,17 @@ class _NeedsAttentionHeader extends StatelessWidget {
 }
 
 class _NeedsAttentionCard extends StatelessWidget {
-  const _NeedsAttentionCard({required this.scale});
+  const _NeedsAttentionCard({
+    required this.scale,
+    required this.onSelectEntry,
+  });
 
   final double scale;
+  final ValueChanged<TodayAttentionEntry> onSelectEntry;
 
   @override
   Widget build(BuildContext context) {
-    const transactions = [
-      _AttentionTransaction(
-        initials: 'RK',
-        initialsColor: Color(0xFFE5574C),
-        avatarColor: Color(0xFFFFE2DF),
-        merchant: 'Rippin, Kub and Ma...',
-        description: 'Misc online · 02:14 · 76 in 1...',
-        amount: '\$4,152.73',
-        status: '\$3,173 at risk',
-        statusColor: AppColors.red,
-      ),
-      _AttentionTransaction(
-        initials: 'LB',
-        initialsColor: Color(0xFFE5574C),
-        avatarColor: Color(0xFFFFE2DF),
-        merchant: 'Lind-Buckridge',
-        description: 'Entertainment · 01:48 · 92 i...',
-        amount: '\$2,761.28',
-        status: '\$2,537 at risk',
-        statusColor: AppColors.red,
-      ),
-      _AttentionTransaction(
-        initials: 'FS',
-        initialsColor: Color(0xFFB96B00),
-        avatarColor: Color(0xFFFFF0D8),
-        merchant: 'Fisher-Schowalter',
-        description: 'OTP expired · 18 min ago',
-        amount: '\$312.40',
-        status: 'Escalate?',
-        statusColor: Color(0xFFB96B00),
-      ),
-    ];
+    const entries = TriageSampleDataSource.attentionEntries;
 
     return AppCard(
       padding: EdgeInsets.symmetric(
@@ -458,9 +543,13 @@ class _NeedsAttentionCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          for (var index = 0; index < transactions.length; index++) ...[
-            _AttentionRow(transaction: transactions[index], scale: scale),
-            if (index != transactions.length - 1)
+          for (var index = 0; index < entries.length; index++) ...[
+            _AttentionRow(
+              entry: entries[index],
+              scale: scale,
+              onTap: () => onSelectEntry(entries[index]),
+            ),
+            if (index != entries.length - 1)
               Divider(height: 1, color: AppColors.border),
           ],
         ],
@@ -469,38 +558,28 @@ class _NeedsAttentionCard extends StatelessWidget {
   }
 }
 
-class _AttentionTransaction {
-  const _AttentionTransaction({
-    required this.initials,
-    required this.initialsColor,
-    required this.avatarColor,
-    required this.merchant,
-    required this.description,
-    required this.amount,
-    required this.status,
-    required this.statusColor,
+class _AttentionRow extends StatelessWidget {
+  const _AttentionRow({
+    required this.entry,
+    required this.scale,
+    required this.onTap,
   });
 
-  final String initials;
-  final Color initialsColor;
-  final Color avatarColor;
-  final String merchant;
-  final String description;
-  final String amount;
-  final String status;
-  final Color statusColor;
-}
-
-class _AttentionRow extends StatelessWidget {
-  const _AttentionRow({required this.transaction, required this.scale});
-
-  final _AttentionTransaction transaction;
+  final TodayAttentionEntry entry;
   final double scale;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: scale * 10.5),
+    final tone = colorsForTone(toneForSignal(entry.level));
+    final initialsColor = entry.level == TriageSignalLevel.critical
+        ? const Color(0xFFE5574C)
+        : tone.foreground;
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: scale * 10.5),
       child: Row(
         children: [
           Container(
@@ -508,13 +587,13 @@ class _AttentionRow extends StatelessWidget {
             height: scale * 39.512,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: transaction.avatarColor,
+              color: tone.background,
               borderRadius: BorderRadius.circular(scale * 10.97),
             ),
             child: Text(
-              transaction.initials,
+              entry.initials,
               style: AppTypography.label.copyWith(
-                color: transaction.initialsColor,
+                color: initialsColor,
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0,
@@ -527,7 +606,7 @@ class _AttentionRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  transaction.merchant,
+                  entry.displayMerchant,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.label.copyWith(
@@ -539,7 +618,7 @@ class _AttentionRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  transaction.description,
+                  entry.displayDescription,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.caption.copyWith(
@@ -557,7 +636,7 @@ class _AttentionRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  transaction.amount,
+                  entry.triageCase.amountLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
@@ -570,12 +649,12 @@ class _AttentionRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  transaction.status,
+                  entry.displayStatus,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
                   style: AppTypography.caption.copyWith(
-                    color: transaction.statusColor,
+                    color: tone.foreground,
                     fontSize: 8.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0,
@@ -586,72 +665,6 @@ class _AttentionRow extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _TodayBottomNavigation extends StatelessWidget {
-  const _TodayBottomNavigation({required this.scale});
-
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    const items = [
-      (label: 'Today', icon: Icons.home_outlined, selected: true),
-      (label: 'Triage', icon: Icons.inbox_outlined, selected: false),
-      (label: 'Activity', icon: Icons.list_alt_outlined, selected: false),
-      (label: 'Savings', icon: Icons.bar_chart_outlined, selected: false),
-    ];
-
-    return Container(
-      height: scale * 68.049,
-      decoration: BoxDecoration(
-        color: AppColors.cream,
-        border: Border(top: BorderSide(color: AppColors.border.withAlpha(150))),
-      ),
-      child: Row(
-        children: [
-          for (final item in items)
-            Expanded(
-              child: InkWell(
-                onTap: () {},
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: scale * (item.selected ? 43.903 : 38.415),
-                      height: scale * 25.244,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: item.selected
-                            ? const Color(0xFFD9F0ED)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Icon(
-                        item.icon,
-                        size: scale * 17,
-                        color: item.selected ? AppColors.teal : AppColors.muted,
-                      ),
-                    ),
-                    SizedBox(height: scale * 3),
-                    Text(
-                      item.label,
-                      maxLines: 1,
-                      style: AppTypography.caption.copyWith(
-                        color: item.selected ? AppColors.navy : AppColors.muted,
-                        fontSize: 9,
-                        fontWeight:
-                            item.selected ? FontWeight.w700 : FontWeight.w400,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
       ),
     );
   }

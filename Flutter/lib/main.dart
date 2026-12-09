@@ -1,3 +1,4 @@
+import 'package:aegis/features/triage/presentation/screens/verification_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
@@ -13,11 +14,10 @@ class AegisApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Aegis',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: OnboardingScreen(onSkip: () {}, onNext: () {}),
-    );
+        title: 'Aegis',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        home: VerificationScreen());
   }
 }
 
