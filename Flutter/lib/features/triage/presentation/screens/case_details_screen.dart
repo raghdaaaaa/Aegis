@@ -13,8 +13,6 @@ import '../widgets/costs_view.dart';
 import '../widgets/triage_shared_widgets.dart';
 import 'verification_screen.dart';
 
-enum CaseDetailsTab { why, costs, cardHistory }
-
 class CaseDetailsScreen extends StatefulWidget {
   const CaseDetailsScreen({
     super.key,
