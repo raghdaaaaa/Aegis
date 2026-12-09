@@ -65,9 +65,11 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _submitSignIn() {
+  Future<void> _submitSignIn() async {
     FocusScope.of(context).unfocus();
-    _viewModel.submitCredentials();
+    final signedIn = await _viewModel.submitCredentials();
+    if (!mounted || !signedIn) return;
+    TodayScreen.open(context);
   }
 
   void _requestCompanySso() {
@@ -85,10 +87,6 @@ class _LoginScreenState extends State<LoginScreen> {
         builder: (_) => const SignUpScreen(openedFromLogin: true),
       ),
     );
-  }
-
-  void _openWorkspacePreview() {
-    TodayScreen.open(context);
   }
 
   @override
@@ -169,8 +167,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             SizedBox(height: scale * 28.8),
                             AppPrimaryButton(
-                              label: 'Sign in',
-                              onPressed: _submitSignIn,
+                              label: _viewModel.isLoading ? 'Signing in...' : 'Sign in',
+                              onPressed: _viewModel.isLoading ? null : _submitSignIn,
                             ),
                             SizedBox(height: scale * 11.52),
                             AppSecondaryButton(
@@ -188,7 +186,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               SizedBox(height: scale * 12),
                               AuthWorkspaceNoticeCard(
                                 message: _viewModel.noticeMessage!,
-                                onPreviewWorkspace: _openWorkspacePreview,
                               ),
                             ],
                           ],

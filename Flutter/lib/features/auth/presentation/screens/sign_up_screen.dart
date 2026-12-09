@@ -69,9 +69,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
   }
 
-  void _submitCreateAccount() {
+  Future<void> _submitCreateAccount() async {
     FocusScope.of(context).unfocus();
-    _viewModel.submitCredentials();
+    final created = await _viewModel.submitCredentials();
+    if (!mounted || !created) return;
+    TodayScreen.open(context);
   }
 
   void _requestCompanySso() {
@@ -89,10 +91,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
         builder: (_) => const LoginScreen(openedFromSignUp: true),
       ),
     );
-  }
-
-  void _openWorkspacePreview() {
-    TodayScreen.open(context);
   }
 
   @override
@@ -186,8 +184,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             ),
                             SizedBox(height: scale * 22),
                             AppPrimaryButton(
-                              label: 'Create account',
-                              onPressed: _submitCreateAccount,
+                              label: _viewModel.isLoading ? 'Creating account...' : 'Create account',
+                              onPressed: _viewModel.isLoading ? null : _submitCreateAccount,
                             ),
                             SizedBox(height: scale * 11),
                             AppSecondaryButton(
@@ -205,7 +203,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               SizedBox(height: scale * 12),
                               AuthWorkspaceNoticeCard(
                                 message: _viewModel.noticeMessage!,
-                                onPreviewWorkspace: _openWorkspacePreview,
                               ),
                             ],
                           ],

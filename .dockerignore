@@ -1,0 +1,14 @@
+.git
+.github
+.mcp.json
+**/.venv
+**/venv
+**/__pycache__
+**/.pytest_cache
+**/.ipynb_checkpoints
+**/*.pyc
+Flutter
+ML/notebooks
+ML/requirements.txt
+ML/README.md
+*.log

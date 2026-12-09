@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -6,7 +7,8 @@ import numpy as np
 import pandas as pd
 
 
-ML_DIR = Path(__file__).resolve().parents[2]
+
+ML_DIR = Path(os.environ.get("AEGIS_ML_DIR", Path(__file__).resolve().parents[2]))
 MODELS_DIR = ML_DIR / "models"
 
 TRANSACTION_FEATURES = [
