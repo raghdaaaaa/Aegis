@@ -1,4 +1,4 @@
-import 'package:aegis/features/triage/data/data_sources/triage_sample_data_source.dart';
+import 'fixtures/triage_test_data.dart';
 import 'package:aegis/features/triage/data/models/triage_models.dart';
 import 'package:aegis/features/triage/data/view_model/triage_queue_view_model.dart';
 import 'package:aegis/features/triage/data/view_model/verification_view_model.dart';
@@ -42,7 +42,7 @@ void main() {
       await _setViewport(tester, const Size(360, 799));
       final viewModel = TriageQueueViewModel(
         cases: [
-          TriageSampleDataSource.primaryCase,
+          TriageTestData.primaryCase,
           TriageSampleDataSource.lindBuckridgeCase,
         ],
       );
@@ -173,7 +173,7 @@ void main() {
         Size(480, 900),
       ]) {
         await _setViewport(tester, size);
-        final viewModel = VerificationViewModel(enableTicker: false);
+        final viewModel = VerificationViewModel(triageCase: TriageTestData.verificationSampleCase, enableTicker: false);
         addTearDown(viewModel.dispose);
 
         await tester.pumpWidget(
@@ -207,6 +207,7 @@ void main() {
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       final viewModel = VerificationViewModel(
+        triageCase: TriageTestData.verificationSampleCase,
         initialRemaining: const Duration(seconds: 2),
       );
       addTearDown(viewModel.dispose);

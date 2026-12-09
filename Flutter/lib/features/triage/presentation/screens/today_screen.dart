@@ -13,7 +13,6 @@ import 'package:aegis/core/widgets/app_card.dart';
 import '../../../activity/presentation/screens/activity_screen.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
-import '../../data/data_sources/triage_sample_data_source.dart';
 import '../../data/models/triage_models.dart';
 import '../widgets/triage_shared_widgets.dart';
 import 'case_details_screen.dart';
@@ -581,7 +580,16 @@ class _NeedsAttentionCard extends StatelessWidget {
         horizontal: scale * 15.914,
         vertical: scale * 2,
       ),
-      child: Column(
+      child: entries.isEmpty
+          ? Padding(
+              padding: EdgeInsets.symmetric(vertical: scale * 18),
+              child: Text(
+                'No attention items yet',
+                textAlign: TextAlign.center,
+                style: AppTypography.caption,
+              ),
+            )
+          : Column(
         children: [
           for (var index = 0; index < entries.length; index++) ...[
             _AttentionRow(

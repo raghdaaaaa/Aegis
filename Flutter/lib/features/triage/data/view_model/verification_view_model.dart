@@ -2,19 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../data_sources/triage_sample_data_source.dart';
 import '../models/triage_models.dart';
 
 /// Client-side ViewModel managing OTP countdown, expiration, resend, and
 /// escalation states for a verification session.
 class VerificationViewModel extends ChangeNotifier {
   VerificationViewModel({
-    TriageCase? triageCase,
+    required TriageCase triageCase,
     VerificationStatus? initialStatus,
     Duration? initialRemaining,
     bool enableTicker = true,
-  })  : triageCase =
-            triageCase ?? TriageSampleDataSource.verificationSampleCase,
+  })  : triageCase = triageCase,
         _enableTicker = enableTicker {
     final config = this.triageCase.otpConfig;
     _status = initialStatus ?? config.initialStatus;

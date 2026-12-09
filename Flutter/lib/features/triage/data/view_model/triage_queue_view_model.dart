@@ -1,26 +1,23 @@
 import 'package:flutter/foundation.dart';
 
-import '../data_sources/triage_sample_data_source.dart';
 import '../models/triage_models.dart';
 
-/// Client-side ViewModel managing the temporary sample triage queue.
-///
-/// Decisions are kept locally in memory and are not persisted to a backend.
+/// Manages the currently supplied triage queue and its local review state.
 class TriageQueueViewModel extends ChangeNotifier {
   TriageQueueViewModel({
     List<TriageCase>? cases,
     int initialIndex = 0,
     int? displayTotalCount,
   })  : _cases =
-            List<TriageCase>.unmodifiable(cases ?? TriageSampleDataSource.queue),
-        _currentIndex = (cases ?? TriageSampleDataSource.queue).isEmpty
+            List<TriageCase>.unmodifiable(cases ?? const <TriageCase>[]),
+        _currentIndex = (cases ?? const <TriageCase>[]).isEmpty
             ? 0
             : initialIndex.clamp(
                 0,
-                (cases ?? TriageSampleDataSource.queue).length,
+                (cases ?? const <TriageCase>[]).length,
               ),
         displayTotalCount =
-            displayTotalCount ?? TriageSampleDataSource.displayQueueTotal;
+            displayTotalCount ?? 0;
 
   final List<TriageCase> _cases;
   final int displayTotalCount;

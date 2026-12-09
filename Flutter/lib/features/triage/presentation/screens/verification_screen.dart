@@ -36,7 +36,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
     super.initState();
     _ownsViewModel = widget.viewModel == null;
     _viewModel = widget.viewModel ??
-        VerificationViewModel(triageCase: widget.triageCase);
+        VerificationViewModel(triageCase: widget.triageCase!);
     _viewModel.addListener(_onViewModelChanged);
   }
 
