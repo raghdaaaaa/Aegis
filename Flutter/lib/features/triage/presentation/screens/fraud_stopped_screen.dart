@@ -8,6 +8,7 @@ import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../data/models/triage_models.dart';
 import '../widgets/triage_shared_widgets.dart';
+import '../widgets/fraud_stopped_widgets.dart';
 
 enum FraudStoppedAction { undo, nextCase }
 
@@ -64,7 +65,7 @@ class FraudStoppedScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _FraudHeroCard(triageCase: triageCase, scale: scale),
+                        FraudHeroCard(triageCase: triageCase, scale: scale),
                         SizedBox(height: scale * 14),
                         AppCard(
                           padding: EdgeInsets.symmetric(
@@ -76,7 +77,7 @@ class FraudStoppedScreen extends StatelessWidget {
                           child: Column(
                             children: [
                               for (var i = 0; i < checklistItems.length; i++) ...[
-                                _FollowUpChecklistRow(
+                                FollowUpChecklistRow(
                                   icon: checklistItems[i].icon,
                                   title: checklistItems[i].title,
                                   subtitle: checklistItems[i].subtitle,
@@ -175,157 +176,6 @@ class FraudStoppedScreen extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _FraudHeroCard extends StatelessWidget {
-  const _FraudHeroCard({
-    required this.triageCase,
-    required this.scale,
-  });
-
-  final TriageCase triageCase;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: scale * 20,
-        vertical: scale * 28,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.red,
-        borderRadius: BorderRadius.circular(AppRadii.xl),
-        boxShadow: subtleCardShadow(),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: scale * 46,
-            height: scale * 46,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.white.withAlpha(42),
-              borderRadius: BorderRadius.circular(scale * 13),
-            ),
-            child: Icon(
-              Icons.shield_outlined,
-              size: scale * 23,
-              color: AppColors.white,
-            ),
-          ),
-          SizedBox(height: scale * 16),
-          Text(
-            'Fraud stopped',
-            textAlign: TextAlign.center,
-            style: AppTypography.sectionTitle.copyWith(
-              color: AppColors.white,
-              fontSize: 24,
-              height: 1.15,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            '${triageCase.merchant} · ID ${triageCase.id}',
-            textAlign: TextAlign.center,
-            style: AppTypography.caption.copyWith(
-              color: Colors.white.withAlpha(220),
-              fontSize: 12,
-              letterSpacing: 0,
-            ),
-          ),
-          SizedBox(height: scale * 16),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              triageCase.amountLabel,
-              style: AppTypography.display.copyWith(
-                color: AppColors.white,
-                fontSize: 34,
-                height: 1.05,
-              ),
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            'kept from being lost',
-            textAlign: TextAlign.center,
-            style: AppTypography.caption.copyWith(
-              color: Colors.white.withAlpha(210),
-              fontSize: 11.5,
-              letterSpacing: 0,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FollowUpChecklistRow extends StatelessWidget {
-  const _FollowUpChecklistRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.scale,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: scale * 11),
-      child: Row(
-        children: [
-          Container(
-            width: scale * 36,
-            height: scale * 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.tealTint,
-              borderRadius: BorderRadius.circular(scale * 10),
-            ),
-            child: Icon(icon, size: scale * 17, color: AppColors.teal),
-          ),
-          SizedBox(width: scale * 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTypography.label.copyWith(
-                    color: AppColors.navy,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: AppTypography.caption.copyWith(
-                    fontSize: 10.5,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Icon(
-            Icons.check_rounded,
-            size: scale * 16,
-            color: AppColors.teal,
-          ),
-        ],
       ),
     );
   }
