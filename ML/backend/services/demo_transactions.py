@@ -9,8 +9,8 @@ from backend.services.fraud_inference import RAW_REQUIRED_FIELDS, FraudInference
 
 
 ML_DIR = Path(os.environ.get("AEGIS_ML_DIR", Path(__file__).resolve().parents[2]))
-TEST_PATH = ML_DIR / "dataset" / "fraudTest.csv"
-TRAIN_PATH = ML_DIR / "dataset" / "fraudTrain.csv"
+TEST_PATH = ML_DIR / "dataset" / "fraudTest.csv.gz"
+TRAIN_PATH = ML_DIR / "dataset" / "fraudTrain.csv.gz"
 
 TEST_COLUMNS = RAW_REQUIRED_FIELDS + ["trans_num", "merchant"]
 TRAIN_COLUMNS = RAW_REQUIRED_FIELDS
