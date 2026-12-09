@@ -1,17 +1,18 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthService {
-  AuthService({FirebaseAuth? firebaseAuth})
-      : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance;
+  AuthService({FirebaseAuth? firebaseAuth}) : _firebaseAuth = firebaseAuth;
 
-  final FirebaseAuth _firebaseAuth;
+  final FirebaseAuth? _firebaseAuth;
 
-  Future<UserCredential> signIn({
+  FirebaseAuth get _auth => _firebaseAuth ?? FirebaseAuth.instance;
+
+  Future<void> signIn({
     required String email,
     required String password,
   }) async {
     try {
-      return await _firebaseAuth.signInWithEmailAndPassword(
+      await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
@@ -20,25 +21,24 @@ class AuthService {
     }
   }
 
-  Future<UserCredential> signUp({
+  Future<void> signUp({
     required String fullName,
     required String email,
     required String password,
   }) async {
     try {
-      final credential = await _firebaseAuth.createUserWithEmailAndPassword(
+      final credential = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
       await credential.user?.updateDisplayName(fullName.trim());
-      return credential;
     } on FirebaseAuthException catch (error) {
       throw AuthServiceException(_messageForCode(error.code));
     }
   }
 
   Future<void> signOut() {
-    return _firebaseAuth.signOut();
+    return _auth.signOut();
   }
 
   String _messageForCode(String code) {
