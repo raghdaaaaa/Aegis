@@ -7,7 +7,7 @@ import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
 import 'package:aegis/features/payment_check/data/view_model/check_payment_view_model.dart';
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
-import 'package:aegis/features/triage/data/data_sources/triage_sample_data_source.dart';
+import 'fixtures/triage_test_data.dart';
 import 'package:aegis/features/triage/data/view_model/triage_queue_view_model.dart';
 import 'package:aegis/features/triage/presentation/screens/fraud_stopped_screen.dart';
 import 'package:aegis/features/triage/presentation/screens/today_screen.dart';
@@ -29,7 +29,7 @@ void main() {
           MaterialApp(
             home: FraudStoppedScreen(
               key: ValueKey(size),
-              triageCase: TriageSampleDataSource.keelingCristCase,
+              triageCase: TriageTestData.keelingCristCase,
               remainingCasesCount: 1977,
             ),
           ),
@@ -57,7 +57,13 @@ void main() {
     testWidgets('undo on FraudStopped restores case in TriageScreen',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      final viewModel = TriageQueueViewModel();
+      final viewModel = TriageQueueViewModel(
+        cases: [
+          TriageTestData.primaryCase,
+          TriageTestData.lindBuckridgeCase,
+        ],
+        displayTotalCount: 1978,
+      );
       addTearDown(viewModel.dispose);
 
       await tester.pumpWidget(
