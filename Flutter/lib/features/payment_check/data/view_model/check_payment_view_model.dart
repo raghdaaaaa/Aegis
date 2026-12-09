@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../data_sources/check_payment_sample_data_source.dart';
 import '../models/check_payment_models.dart';
 
 typedef CheckPaymentSubmitHandler = Future<void> Function(
@@ -14,14 +13,21 @@ class CheckPaymentViewModel extends ChangeNotifier {
     CheckPaymentDraft? initialDraft,
     CheckPaymentSubmitHandler? onSubmit,
   }) : _onSubmit = onSubmit {
-    final seed = initialDraft ?? CheckPaymentSampleDataSource.initialDraft;
+    final seed = initialDraft ??
+        const CheckPaymentDraft(
+          amountText: '',
+          merchant: '',
+          category: '',
+          cardDisplay: '',
+          whenText: '',
+          locationText: '',
+        );
     _amountText = seed.amountText;
     _merchant = seed.merchant;
     _category = seed.category;
     _cardDisplay = seed.cardDisplay;
     _whenText = seed.whenText;
     _locationText = seed.locationText;
-    _distanceLabel = seed.distanceLabel;
   }
 
   final CheckPaymentSubmitHandler? _onSubmit;
@@ -32,7 +38,6 @@ class CheckPaymentViewModel extends ChangeNotifier {
   late String _cardDisplay;
   late String _whenText;
   late String _locationText;
-  late String _distanceLabel;
 
   bool _isSubmitting = false;
   String? _amountError;
@@ -49,7 +54,6 @@ class CheckPaymentViewModel extends ChangeNotifier {
   String get cardDisplay => _cardDisplay;
   String get whenText => _whenText;
   String get locationText => _locationText;
-  String get distanceLabel => _distanceLabel;
 
   bool get isSubmitting => _isSubmitting;
   String? get amountError => _amountError;
@@ -67,7 +71,6 @@ class CheckPaymentViewModel extends ChangeNotifier {
         cardDisplay: _cardDisplay,
         whenText: _whenText,
         locationText: _locationText,
-        distanceLabel: _distanceLabel,
       );
 
   void setAmountText(String value) {
@@ -159,7 +162,7 @@ class CheckPaymentViewModel extends ChangeNotifier {
         // The current backend POST /predict endpoint requires full cc_num,
         // cardholder lat/long, city_pop, dob, and explicit card_history.
         _submissionError =
-            'Decision lookup is not connected to the API yet. The current /predict endpoint requires full cardholder coordinates, DOB, and explicit card history.';
+            'Decision lookup is not connected to the API yet. The current /predict endpoint requires additional transaction and card-history data.';
       }
     } catch (error) {
       _submissionError = error.toString();

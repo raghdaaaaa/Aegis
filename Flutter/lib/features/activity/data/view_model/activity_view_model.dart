@@ -1,43 +1,38 @@
 import 'package:flutter/foundation.dart';
 
-import '../data_sources/activity_sample_data_source.dart';
 import '../models/activity_models.dart';
 
-/// Manages search, tab, and filter bottom-sheet state for Activity items.
 class ActivityViewModel extends ChangeNotifier {
   ActivityViewModel({
-    List<ActivityTransactionItem>? items,
-  }) : _items = List<ActivityTransactionItem>.unmodifiable(
-          items ?? ActivitySampleDataSource.items,
-        );
+    List<ActivityTransactionItem> items = const [],
+  }) : _items = List.unmodifiable(items);
 
   final List<ActivityTransactionItem> _items;
-
   String _searchQuery = '';
   ActivityTab _selectedTab = ActivityTab.all;
-  final Set<ActivityActionFilter> _sheetFilters = {};
+  final Set<ActivityActionFilter> _selectedFilters = {};
 
   String get searchQuery => _searchQuery;
   ActivityTab get selectedTab => _selectedTab;
-  Set<ActivityActionFilter> get selectedSheetFilters =>
-      Set<ActivityActionFilter>.unmodifiable(_sheetFilters);
-  bool get hasActiveSheetFilters => _sheetFilters.isNotEmpty;
-
-  List<ActivityTransactionItem> get filteredItems {
-    final normalizedQuery = _searchQuery.trim().toLowerCase();
-
-    return _items.where((item) {
-      if (!_matchesActionFilter(item)) return false;
-      if (normalizedQuery.isEmpty) return true;
-
-      return item.displayMerchant.toLowerCase().contains(normalizedQuery) ||
-          item.triageCase.merchant.toLowerCase().contains(normalizedQuery) ||
-          item.triageCase.category.toLowerCase().contains(normalizedQuery) ||
-          item.triageCase.id.toLowerCase().contains(normalizedQuery);
-    }).toList();
-  }
+  Set<ActivityActionFilter> get selectedFilters =>
+      Set.unmodifiable(_selectedFilters);
+  bool get hasActiveFilters => _selectedFilters.isNotEmpty;
+  bool get hasItems => _items.isNotEmpty;
 
   Map<String, List<ActivityTransactionItem>> get groupedItems {
+    final query = _searchQuery.trim().toLowerCase();
+    final filteredItems = _items.where((item) {
+      final matchesQuery = query.isEmpty ||
+          item.merchant.toLowerCase().contains(query) ||
+          item.category.toLowerCase().contains(query) ||
+          item.id.toLowerCase().contains(query);
+      final matchesTab = _selectedTab == ActivityTab.all ||
+          item.action == _filterForTab(_selectedTab);
+      final matchesSheet = _selectedFilters.isEmpty ||
+          (item.action != null && _selectedFilters.contains(item.action));
+      return matchesQuery && matchesTab && matchesSheet;
+    });
+
     final grouped = <String, List<ActivityTransactionItem>>{};
     for (final item in filteredItems) {
       grouped.putIfAbsent(item.dateGroup, () => []).add(item);
@@ -45,54 +40,43 @@ class ActivityViewModel extends ChangeNotifier {
     return grouped;
   }
 
-  bool _matchesActionFilter(ActivityTransactionItem item) {
-    if (_selectedTab == ActivityTab.all) {
-      if (_sheetFilters.isEmpty) return true;
-      return item.actionFilter != null &&
-          _sheetFilters.contains(item.actionFilter);
-    }
-
-    final tabFilter = switch (_selectedTab) {
+  ActivityActionFilter? _filterForTab(ActivityTab tab) {
+    return switch (tab) {
       ActivityTab.all => null,
       ActivityTab.review => ActivityActionFilter.review,
       ActivityTab.verify => ActivityActionFilter.verify,
       ActivityTab.allowed => ActivityActionFilter.allowed,
     };
-    return item.actionFilter == tabFilter;
   }
 
-  void setSearchQuery(String query) {
-    if (_searchQuery == query) return;
-    _searchQuery = query;
+  void setSearchQuery(String value) {
+    if (_searchQuery == value) return;
+    _searchQuery = value;
     notifyListeners();
   }
 
   void selectTab(ActivityTab tab) {
-    if (_selectedTab == tab && _sheetFilters.isEmpty) return;
     _selectedTab = tab;
-    _sheetFilters.clear();
+    _selectedFilters.clear();
     notifyListeners();
   }
 
-  void toggleSheetFilter(ActivityActionFilter filter) {
+  void toggleFilter(ActivityActionFilter filter) {
     _selectedTab = ActivityTab.all;
-    if (!_sheetFilters.add(filter)) {
-      _sheetFilters.remove(filter);
+    if (!_selectedFilters.add(filter)) {
+      _selectedFilters.remove(filter);
     }
     notifyListeners();
   }
 
-  void resetSheetFilters() {
-    if (_sheetFilters.isEmpty && _selectedTab == ActivityTab.all) return;
-    _sheetFilters.clear();
+  void resetFilters() {
     _selectedTab = ActivityTab.all;
+    _selectedFilters.clear();
     notifyListeners();
   }
 
-  void clearAllFilters() {
+  void clearAll() {
     _searchQuery = '';
-    _selectedTab = ActivityTab.all;
-    _sheetFilters.clear();
-    notifyListeners();
+    resetFilters();
   }
 }

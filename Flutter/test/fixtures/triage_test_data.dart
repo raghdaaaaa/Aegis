@@ -1,9 +1,9 @@
-import '../models/triage_models.dart';
+import 'package:aegis/features/triage/data/models/triage_models.dart';
 
 /// Temporary local sample data source used until queue, history, decision, and
 /// OTP backend endpoints are implemented alongside `POST /predict`.
-class TriageSampleDataSource {
-  const TriageSampleDataSource._();
+class TriageTestData {
+  const TriageTestData._();
 
   static const int displayQueueTotal = 1978;
 

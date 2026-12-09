@@ -12,9 +12,9 @@ import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
-import '../../data/data_sources/check_payment_sample_data_source.dart';
+import '../../data/data_sources/check_payment_options.dart';
 import '../../data/view_model/check_payment_view_model.dart';
-import 'decision_screen.dart';
+import '../widgets/check_payment_form_fields.dart';
 
 class CheckPaymentScreen extends StatefulWidget {
   const CheckPaymentScreen({
@@ -113,7 +113,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                     shrinkWrap: true,
                     children: [
                       for (final category
-                          in CheckPaymentSampleDataSource.categories)
+                          in CheckPaymentOptions.categories)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
@@ -175,14 +175,6 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
     );
   }
 
-  void _openDecisionPreview() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DecisionScreen(draft: _viewModel.draft),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final scale = AppResponsive.scale(context, 1);
@@ -224,14 +216,14 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                           ),
                         ),
                         SizedBox(height: scale * 16),
-                        _AmountInputCard(
+                        AmountInputCard(
                           controller: _amountController,
                           errorText: _viewModel.amountError,
                           onChanged: _viewModel.setAmountText,
                           scale: scale,
                         ),
                         SizedBox(height: scale * 12),
-                        _LabeledField(
+                        LabeledField(
                           label: 'Merchant',
                           errorText: _viewModel.merchantError,
                           child: TextField(
@@ -251,7 +243,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                           children: [
                             Expanded(
                               flex: 3,
-                              child: _LabeledField(
+                              child: LabeledField(
                                 label: 'Category',
                                 errorText: _viewModel.categoryError,
                                 child: InkWell(
@@ -279,7 +271,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            _viewModel.category,
+                                            _viewModel.category.isEmpty ? 'Select category' : _viewModel.category,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTypography.body.copyWith(
@@ -303,7 +295,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                             SizedBox(width: scale * 10),
                             Expanded(
                               flex: 2,
-                              child: _LabeledField(
+                              child: LabeledField(
                                 label: 'Card',
                                 errorText: _viewModel.cardError,
                                 child: TextField(
@@ -321,7 +313,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                           ],
                         ),
                         SizedBox(height: scale * 12),
-                        _LabeledField(
+                        LabeledField(
                           label: 'When',
                           errorText: _viewModel.whenError,
                           child: TextField(
@@ -342,7 +334,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                           ),
                         ),
                         SizedBox(height: scale * 12),
-                        _LabeledField(
+                        LabeledField(
                           label: 'Merchant location',
                           errorText: _viewModel.locationError,
                           child: TextField(
@@ -358,18 +350,6 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                 Icons.location_on_outlined,
                                 size: 17,
                                 color: AppColors.muted,
-                              ),
-                              suffixIcon: Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: UnconstrainedBox(
-                                  child: TriageStatusPill(
-                                    label: _viewModel.distanceLabel,
-                                    tone: TriageTone.amber,
-                                    horizontalPadding: 9,
-                                    verticalPadding: 4,
-                                    fontSize: 10.5,
-                                  ),
-                                ),
                               ),
                             ),
                           ),
@@ -392,7 +372,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Card history is loaded automatically.',
+                                  'Card history will be provided by the API.',
                                   style: AppTypography.caption.copyWith(
                                     fontSize: 11.5,
                                     letterSpacing: 0,
@@ -434,28 +414,6 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                           fontSize: 11,
                                           height: 1.35,
                                           letterSpacing: 0,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      TextButton(
-                                        key: const ValueKey(
-                                          'check-preview-decision-button',
-                                        ),
-                                        onPressed: _openDecisionPreview,
-                                        style: TextButton.styleFrom(
-                                          foregroundColor: AppColors.teal,
-                                          padding: EdgeInsets.zero,
-                                          minimumSize: Size.zero,
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                          textStyle: AppTypography.label.copyWith(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 0,
-                                          ),
-                                        ),
-                                        child: const Text(
-                                          'Preview sample decision',
                                         ),
                                       ),
                                     ],
@@ -535,119 +493,6 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
       border: theme.border,
       enabledBorder: theme.enabledBorder,
       focusedBorder: theme.focusedBorder,
-    );
-  }
-}
-
-class _AmountInputCard extends StatelessWidget {
-  const _AmountInputCard({
-    required this.controller,
-    required this.errorText,
-    required this.onChanged,
-    required this.scale,
-  });
-
-  final TextEditingController controller;
-  final String? errorText;
-  final ValueChanged<String> onChanged;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppCard(
-          padding: EdgeInsets.fromLTRB(
-            scale * 16,
-            scale * 14,
-            scale * 16,
-            scale * 10,
-          ),
-          borderRadius: AppRadii.lg,
-          borderColor: errorText != null ? AppColors.red : AppColors.border,
-          boxShadow: subtleCardShadow(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const TriageSectionLabel('AMOUNT'),
-              const SizedBox(height: 4),
-              TextField(
-                key: const ValueKey('check-amount-field'),
-                controller: controller,
-                onChanged: onChanged,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                style: AppTypography.display.copyWith(
-                  fontSize: 30,
-                  height: 1.1,
-                ),
-                decoration: const InputDecoration(
-                  isDense: true,
-                  filled: false,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (errorText != null) ...[
-          const SizedBox(height: 5),
-          Text(
-            errorText!,
-            style: AppTypography.caption.copyWith(
-              color: AppColors.red,
-              fontSize: 11,
-              letterSpacing: 0,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _LabeledField extends StatelessWidget {
-  const _LabeledField({
-    required this.label,
-    required this.child,
-    this.errorText,
-  });
-
-  final String label;
-  final Widget child;
-  final String? errorText;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.label.copyWith(
-            color: AppColors.muted,
-            fontSize: 11.5,
-            letterSpacing: 0,
-          ),
-        ),
-        const SizedBox(height: 6),
-        child,
-        if (errorText != null) ...[
-          const SizedBox(height: 5),
-          Text(
-            errorText!,
-            style: AppTypography.caption.copyWith(
-              color: AppColors.red,
-              fontSize: 11,
-              letterSpacing: 0,
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
