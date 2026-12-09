@@ -126,7 +126,7 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                         ),
                         SizedBox(height: scale * 16),
                         switch (_selectedTab) {
-                          CaseDetailsTab.why => _WhyTabContent(
+                          CaseDetailsTab.why => WhyTabContent(
                               triageCase: widget.triageCase,
                               scale: scale,
                             ),
