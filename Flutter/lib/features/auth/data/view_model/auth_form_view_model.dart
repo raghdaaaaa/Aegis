@@ -1,27 +1,31 @@
 import 'package:flutter/foundation.dart';
 
+import '../services/auth_service.dart';
+
 enum AuthFormMode {
   signIn,
   signUp,
 }
 
-/// Manages local auth form inputs, validation, password visibility, and honest
-/// offline workspace-preview notices while no auth backend exists.
 class AuthFormViewModel extends ChangeNotifier {
   AuthFormViewModel({
     required this.mode,
+    AuthService? authService,
     bool initialStaySignedIn = true,
-  }) : _staySignedIn = initialStaySignedIn;
+  })  : _authService = authService ?? AuthService(),
+        _staySignedIn = initialStaySignedIn;
 
-  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final RegExp _emailPattern = RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
 
   final AuthFormMode mode;
+  final AuthService _authService;
 
   String _fullName = '';
   String _email = '';
   String _password = '';
   bool _passwordVisible = false;
   bool _staySignedIn;
+  bool _isLoading = false;
 
   String? _fullNameError;
   String? _emailError;
@@ -33,6 +37,7 @@ class AuthFormViewModel extends ChangeNotifier {
   String get password => _password;
   bool get passwordVisible => _passwordVisible;
   bool get staySignedIn => _staySignedIn;
+  bool get isLoading => _isLoading;
 
   String? get fullNameError => _fullNameError;
   String? get emailError => _emailError;
@@ -41,25 +46,26 @@ class AuthFormViewModel extends ChangeNotifier {
 
   void setFullName(String value) {
     _fullName = value;
-    if (_fullNameError != null || _noticeMessage != null) {
-      _fullNameError = null;
-      _noticeMessage = null;
-      notifyListeners();
-    }
+    _clearFieldNotice(_fullNameError != null || _noticeMessage != null);
+    _fullNameError = null;
   }
 
   void setEmail(String value) {
     _email = value;
-    if (_emailError != null || _noticeMessage != null) {
-      _emailError = null;
-      _noticeMessage = null;
-      notifyListeners();
-    }
+    _emailError = null;
+    _clearFieldNotice(_noticeMessage != null);
   }
 
   void setPassword(String value) {
     _password = value;
-    if (_passwordError != null || _noticeMessage != null) {
+    _passwordError = null;
+    _clearFieldNotice(_noticeMessage != null);
+  }
+
+  void _clearFieldNotice(bool shouldNotify) {
+    if (shouldNotify) {
+      _fullNameError = null;
+      _emailError = null;
       _passwordError = null;
       _noticeMessage = null;
       notifyListeners();
@@ -74,21 +80,54 @@ class AuthFormViewModel extends ChangeNotifier {
   void setStaySignedIn(bool value) {
     if (_staySignedIn == value) return;
     _staySignedIn = value;
-    if (_noticeMessage != null) {
-      _noticeMessage = null;
-    }
     notifyListeners();
   }
 
-  bool submitCredentials() {
+  Future<bool> submitCredentials() async {
+    if (_isLoading) return false;
+
+    if (!_validate()) {
+      notifyListeners();
+      return false;
+    }
+
+    _isLoading = true;
+    _noticeMessage = null;
+    notifyListeners();
+
+    try {
+      if (mode == AuthFormMode.signUp) {
+        await _authService.signUp(
+          fullName: _fullName.trim(),
+          email: _email.trim(),
+          password: _password,
+        );
+      } else {
+        await _authService.signIn(
+          email: _email.trim(),
+          password: _password,
+        );
+      }
+      return true;
+    } on AuthServiceException catch (error) {
+      _noticeMessage = error.message;
+      return false;
+    } catch (_) {
+      _noticeMessage = 'Something went wrong. Please try again.';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  bool _validate() {
     final trimmedName = _fullName.trim();
     final trimmedEmail = _email.trim();
 
-    if (mode == AuthFormMode.signUp) {
-      _fullNameError = trimmedName.isEmpty ? 'Enter your full name.' : null;
-    } else {
-      _fullNameError = null;
-    }
+    _fullNameError = mode == AuthFormMode.signUp && trimmedName.isEmpty
+        ? 'Enter your full name.'
+        : null;
 
     if (trimmedEmail.isEmpty) {
       _emailError = 'Enter your work email.';
@@ -106,28 +145,14 @@ class AuthFormViewModel extends ChangeNotifier {
       _passwordError = null;
     }
 
-    final hasError = _fullNameError != null ||
-        _emailError != null ||
-        _passwordError != null;
-    if (hasError) {
-      _noticeMessage = null;
-      notifyListeners();
-      return false;
-    }
-
-    _noticeMessage = mode == AuthFormMode.signUp
-        ? 'Account creation is not connected to a backend yet. You can open the local workspace preview below.'
-        : 'Sign-in is not connected to a backend yet. You can open the local workspace preview below.';
-    notifyListeners();
-    return true;
+    return _fullNameError == null &&
+        _emailError == null &&
+        _passwordError == null;
   }
 
   void requestCompanySso() {
-    _fullNameError = null;
-    _emailError = null;
-    _passwordError = null;
-    _noticeMessage =
-        'Company SSO is not connected in this build. You can open the local workspace preview below.';
+    if (_isLoading) return;
+    _noticeMessage = 'Company SSO is not connected in this build.';
     notifyListeners();
   }
 }
