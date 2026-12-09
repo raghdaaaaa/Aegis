@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
+import 'package:aegis/core/widgets/app_card.dart';
+
+import '../../data/models/triage_models.dart';
 
 import 'triage_shared_widgets.dart';
 
@@ -134,6 +137,207 @@ class SegmentedCaseTabs extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class WhyTabContent extends StatelessWidget {
+  const WhyTabContent({
+    required this.triageCase,
+    required this.scale,
+  });
+
+  final TriageCase triageCase;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppCard(
+          padding: EdgeInsets.all(scale * 16),
+          borderRadius: AppRadii.lg,
+          boxShadow: subtleCardShadow(),
+          child: Column(
+            children: [
+              for (var i = 0; i < triageCase.whyMetrics.length; i++) ...[
+                WhyMetricRow(metric: triageCase.whyMetrics[i]),
+                if (i != triageCase.whyMetrics.length - 1)
+                  SizedBox(height: scale * 16),
+              ],
+            ],
+          ),
+        ),
+        SizedBox(height: scale * 12),
+        AppCard(
+          color: AppColors.warm,
+          borderRadius: AppRadii.md,
+          padding: EdgeInsets.all(scale * 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 17,
+                color: AppColors.teal,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.navy,
+                      fontSize: 12,
+                      height: 1.4,
+                      letterSpacing: 0,
+                    ),
+                    children: [
+                      const TextSpan(
+                        text: 'Unusual for this card ',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      TextSpan(
+                        text:
+                            '(anomaly model ${triageCase.anomalyScore.toStringAsFixed(2)}).\nKnown fraud pattern score is ${triageCase.fraudPatternScore.toStringAsFixed(2)}.',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class WhyMetricRow extends StatelessWidget {
+  const WhyMetricRow({required this.metric});
+
+  final WhyMetric metric;
+
+  @override
+  Widget build(BuildContext context) {
+    final markerColor = colorsForTone(toneForSignal(metric.level)).foreground;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                metric.title,
+                style: AppTypography.label.copyWith(
+                  color: AppColors.navy,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              metric.valueLabel,
+              style: AppTypography.label.copyWith(
+                color: AppColors.navy,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        RangeMarkerTrack(
+          normalStart: metric.normalStart,
+          normalEnd: metric.normalEnd,
+          markerPosition: metric.markerPosition,
+          markerColor: markerColor,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          metric.usualLabel,
+          style: AppTypography.caption.copyWith(
+            fontSize: 10.5,
+            letterSpacing: 0,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class RangeMarkerTrack extends StatelessWidget {
+  const RangeMarkerTrack({
+    required this.normalStart,
+    required this.normalEnd,
+    required this.markerPosition,
+    required this.markerColor,
+  });
+
+  final double normalStart;
+  final double normalEnd;
+  final double markerPosition;
+  final Color markerColor;
+
+  @override
+  Widget build(BuildContext context) {
+    const dotSize = 10.0;
+    const trackHeight = 4.5;
+
+    return SizedBox(
+      height: 12,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final clampedStart = normalStart.clamp(0.0, 1.0);
+          final clampedEnd = normalEnd.clamp(clampedStart, 1.0);
+          final rangeLeft = clampedStart * width;
+          final rangeWidth = (clampedEnd - clampedStart) * width;
+          final dotLeft = (markerPosition.clamp(0.0, 1.0) * width - dotSize / 2)
+              .clamp(0.0, (width - dotSize).clamp(0.0, width));
+
+          return Stack(
+            alignment: Alignment.centerLeft,
+            children: [
+              Container(
+                width: width,
+                height: trackHeight,
+                decoration: BoxDecoration(
+                  color: AppColors.warm,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+              Positioned(
+                left: rangeLeft,
+                width: rangeWidth,
+                child: Container(
+                  height: trackHeight,
+                  decoration: BoxDecoration(
+                    color: AppColors.teal.withAlpha(80),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: dotLeft,
+                child: Container(
+                  width: dotSize,
+                  height: dotSize,
+                  decoration: BoxDecoration(
+                    color: markerColor,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.white, width: 1.5),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
