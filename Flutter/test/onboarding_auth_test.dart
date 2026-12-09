@@ -25,8 +25,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.textContaining('Protect every', findRichText: true),
-            findsOneWidget);
+        expect(find.byType(OnboardingProtectPage), findsOneWidget);
         expect(
           find.text(
             'Aegis scores payments in real time so genuine buyers breeze through checkout.',
