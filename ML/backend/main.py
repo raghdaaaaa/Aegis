@@ -1,7 +1,4 @@
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from datetime import date, datetime
-from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -52,13 +49,7 @@ MODEL_FILES = [
 ]
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    # ML assets are loaded only when an endpoint needs them.
-    yield
-
-
-app = FastAPI(title="Aegis Fraud Detection API", lifespan=lifespan)
+app = FastAPI(title="Aegis Fraud Detection API")
 
 
 def get_inference_service(request: Request) -> FraudInferenceService:
