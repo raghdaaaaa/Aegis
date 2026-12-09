@@ -7,13 +7,12 @@ import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
-import '../../data/data_sources/model_health_sample_data_source.dart';
 import '../../data/models/model_health_models.dart';
 
 class ModelHealthScreen extends StatelessWidget {
   const ModelHealthScreen({
     super.key,
-    this.summary = ModelHealthSampleDataSource.summary,
+    this.summary = ModelHealthSummary.empty,
   });
 
   final ModelHealthSummary summary;

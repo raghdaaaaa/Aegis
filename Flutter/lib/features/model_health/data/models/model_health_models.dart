@@ -58,4 +58,14 @@ class ModelHealthSummary {
   final List<ModelOutcomeStat> outcomes;
   final List<ComparedModelRow> comparedModels;
   final String calibrationNote;
+  static const empty = ModelHealthSummary(
+    statusLabel: 'Not connected',
+    activeModelTitle: 'Model details unavailable',
+    trainingWindowLabel: '',
+    thresholdLabel: '',
+    metrics: [],
+    outcomes: [],
+    comparedModels: [],
+    calibrationNote: '',
+  );
 }
