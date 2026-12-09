@@ -151,67 +151,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   SizedBox(height: scale * 16),
-                  AppCard(
-                    padding: EdgeInsets.zero,
-                    borderRadius: AppRadii.lg,
-                    boxShadow: subtleCardShadow(),
-                    child: InkWell(
-                      onTap: _openModelHealth,
-                      borderRadius: BorderRadius.circular(AppRadii.lg),
-                      child: Padding(
-                        padding: EdgeInsets.all(scale * 14),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: scale * 40,
-                              height: scale * 40,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: AppColors.navy,
-                                borderRadius: BorderRadius.circular(scale * 11),
-                              ),
-                              child: Text(
-                                profile.initials,
-                                style: AppTypography.label.copyWith(
-                                  color: AppColors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: scale * 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    profile.roleTitle,
-                                    style: AppTypography.title.copyWith(
-                                      fontSize: 15,
-                                      letterSpacing: -0.1,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    profile.teamSummary,
-                                    style: AppTypography.caption.copyWith(
-                                      fontSize: 10.5,
-                                      letterSpacing: 0,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Icon(
-                              Icons.chevron_right_rounded,
-                              size: 18,
-                              color: AppColors.muted,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  SettingsProfileCard(
+                    initials: profile.initials,
+                    roleTitle: profile.roleTitle,
+                    teamSummary: profile.teamSummary,
+                    scale: scale,
+                    onTap: _openModelHealth,
                   ),
                   SizedBox(height: scale * 18),
                   Row(
