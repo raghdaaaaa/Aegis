@@ -28,4 +28,13 @@ class SettingsDefaults {
   final bool notifyHighRiskCases;
   final bool notifyExpiredOtps;
   final bool notifyDailySummary;
+  static const empty = SettingsDefaults(
+    profile: AnalystProfile(initials: '', roleTitle: '', teamSummary: ''),
+    otpCostText: '',
+    otpStopsPercentText: '',
+    reviewCostText: '',
+    notifyHighRiskCases: false,
+    notifyExpiredOtps: false,
+    notifyDailySummary: false,
+  );
 }

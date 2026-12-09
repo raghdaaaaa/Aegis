@@ -1,14 +1,13 @@
 import 'package:flutter/foundation.dart';
 
-import '../data_sources/settings_sample_data_source.dart';
 import '../models/settings_models.dart';
 
 /// Manages local editable decision-cost inputs and notification preferences.
 class SettingsViewModel extends ChangeNotifier {
   SettingsViewModel({
     SettingsDefaults? defaults,
-  }) : profile = (defaults ?? SettingsSampleDataSource.defaults).profile {
-    final seed = defaults ?? SettingsSampleDataSource.defaults;
+  }) : profile = (defaults ?? SettingsDefaults.empty).profile {
+    final seed = defaults ?? SettingsDefaults.empty;
     _otpCostText = seed.otpCostText;
     _otpStopsPercentText = seed.otpStopsPercentText;
     _reviewCostText = seed.reviewCostText;
@@ -33,34 +32,9 @@ class SettingsViewModel extends ChangeNotifier {
   bool get notifyExpiredOtps => _notifyExpiredOtps;
   bool get notifyDailySummary => _notifyDailySummary;
 
-  String get verifyThresholdLabel {
-    final otpCost = _parseNumber(_otpCostText);
-    final stopPercent = _parseNumber(_otpStopsPercentText);
-    if (otpCost == null ||
-        stopPercent == null ||
-        otpCost <= 0 ||
-        stopPercent <= 0 ||
-        stopPercent >= 100) {
-      return '\$1.18';
-    }
-    return '\$${(otpCost / (stopPercent / 100)).toStringAsFixed(2)}';
-  }
+  String get verifyThresholdLabel => '—';
 
-  String get reviewThresholdLabel {
-    final otpCost = _parseNumber(_otpCostText);
-    final reviewCost = _parseNumber(_reviewCostText);
-    final stopPercent = _parseNumber(_otpStopsPercentText);
-    if (otpCost == null ||
-        reviewCost == null ||
-        stopPercent == null ||
-        stopPercent <= 0 ||
-        stopPercent >= 100 ||
-        reviewCost <= otpCost) {
-      return '\$46.67';
-    }
-    final threshold = (reviewCost - otpCost) / (1 - stopPercent / 100);
-    return '\$${threshold.toStringAsFixed(2)}';
-  }
+  String get reviewThresholdLabel => '—';
 
   void setOtpCostText(String value) {
     _otpCostText = value;
@@ -95,12 +69,4 @@ class SettingsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  double? _parseNumber(String raw) {
-    final cleaned =
-        raw.replaceAll('\$', '').replaceAll('%', '').replaceAll(',', '').trim();
-    if (cleaned.isEmpty) return null;
-    final parsed = double.tryParse(cleaned);
-    if (parsed == null || !parsed.isFinite) return null;
-    return parsed;
-  }
 }

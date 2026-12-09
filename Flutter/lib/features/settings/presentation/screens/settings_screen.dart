@@ -378,8 +378,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                             ),
                             const TriageStatusPill(
-                              label: 'Healthy',
-                              tone: TriageTone.teal,
+                              label: 'Not connected',
+                              tone: TriageTone.amber,
                               horizontalPadding: 9,
                               verticalPadding: 3,
                               fontSize: 10,
