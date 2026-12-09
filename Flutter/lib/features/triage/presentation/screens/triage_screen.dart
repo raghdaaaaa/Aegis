@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
-import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
-import 'package:aegis/core/widgets/app_button.dart';
-import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../../payment_check/presentation/screens/check_payment_screen.dart';
 import '../../data/models/triage_models.dart';

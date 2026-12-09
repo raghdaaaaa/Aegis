@@ -11,7 +11,6 @@ import 'package:aegis/core/widgets/app_brand_mark.dart';
 import 'package:aegis/core/widgets/app_button.dart';
 
 import '../../../auth/presentation/screens/login_screen.dart';
-import '../widgets/onboarding_speed_illustration.dart';
 import '../widgets/onboarding_widgets.dart';
 
 class OnboardingScreen extends StatefulWidget {
