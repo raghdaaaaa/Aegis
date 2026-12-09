@@ -8,6 +8,7 @@ import 'package:aegis/core/utils/responsive.dart';
 import '../../data/models/triage_models.dart';
 import '../../data/view_model/verification_view_model.dart';
 import '../widgets/verification_widgets.dart';
+import '../widgets/triage_shared_widgets.dart';
 
 class VerificationScreen extends StatefulWidget {
   const VerificationScreen({

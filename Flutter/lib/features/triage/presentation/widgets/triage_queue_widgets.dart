@@ -264,7 +264,7 @@ class CompletedQueueCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const TriageStatusPill(
+              TriageStatusPill(
                 label: viewModel.cases.isEmpty ? 'Waiting for API data' : 'Local preview complete',
                 tone: TriageTone.teal,
                 icon: Icons.check_circle_outline_rounded,
