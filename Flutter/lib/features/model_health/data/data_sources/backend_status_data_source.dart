@@ -7,14 +7,13 @@ import 'package:aegis/core/networking/api_config.dart';
 import '../models/backend_status.dart';
 
 class BackendStatusDataSource {
-  BackendStatusDataSource({http.Client? client})
-      : _client = client ?? http.Client();
+  BackendStatusDataSource({http.Client? client}) : _client = client;
 
-  final http.Client _client;
+  final http.Client? _client;
 
   Future<BackendStatus> getStatus() async {
-    final response = await _client
-        .get(Uri.parse('${ApiConfig.baseUrl}/api/status'))
+    final uri = Uri.parse('${ApiConfig.baseUrl}/api/status');
+    final response = await (_client == null ? http.get(uri) : _client!.get(uri))
         .timeout(const Duration(seconds: 12));
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -27,6 +26,6 @@ class BackendStatusDataSource {
   }
 
   void dispose() {
-    _client.close();
+    _client?.close();
   }
 }
