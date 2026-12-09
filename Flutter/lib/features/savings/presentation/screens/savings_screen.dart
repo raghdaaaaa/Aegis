@@ -113,25 +113,52 @@ class _SavingsScreenState extends State<SavingsScreen> {
                           onChanged: _viewModel.selectPeriod,
                         ),
                         SizedBox(height: scale * 14),
-                        _SavingsHeroCard(snapshot: snapshot, scale: scale),
-                        SizedBox(height: scale * 14),
-                        _ModelComparisonCard(
-                          comparisons: snapshot.comparisons,
-                          scale: scale,
-                        ),
-                        SizedBox(height: scale * 16),
-                        Text(
-                          'Where the ${snapshot.aegisCostLabel} goes',
-                          style: AppTypography.title.copyWith(
-                            fontSize: 15,
-                            letterSpacing: -0.1,
+                        if (snapshot == null)
+                          AppCard(
+                            padding: EdgeInsets.all(scale * 20),
+                            borderRadius: AppRadii.lg,
+                            child: Column(
+                              children: [
+                                const Icon(
+                                  Icons.analytics_outlined,
+                                  size: 30,
+                                  color: AppColors.muted,
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  'No savings data yet',
+                                  style: AppTypography.sectionTitle,
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  'Savings metrics will appear here when the API is connected.',
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.bodySmall,
+                                ),
+                              ],
+                            ),
+                          )
+                        else ...[
+                          _SavingsHeroCard(snapshot: snapshot, scale: scale),
+                          SizedBox(height: scale * 14),
+                          _ModelComparisonCard(
+                            comparisons: snapshot.comparisons,
+                            scale: scale,
                           ),
-                        ),
-                        SizedBox(height: scale * 10),
-                        _CostBreakdownCard(
-                          items: snapshot.costBreakdown,
-                          scale: scale,
-                        ),
+                          SizedBox(height: scale * 16),
+                          Text(
+                            'Where the ${snapshot.aegisCostLabel} goes',
+                            style: AppTypography.title.copyWith(
+                              fontSize: 15,
+                              letterSpacing: -0.1,
+                            ),
+                          ),
+                          SizedBox(height: scale * 10),
+                          _CostBreakdownCard(
+                            items: snapshot.costBreakdown,
+                            scale: scale,
+                          ),
+                        ],
                       ],
                     ),
                   ),
