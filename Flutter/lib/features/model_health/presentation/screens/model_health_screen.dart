@@ -125,7 +125,9 @@ class _ModelHealthScreenState extends State<ModelHealthScreen> {
                       final status = snapshot.data!;
                       return _BackendStatusCard(
                         title: 'Backend status',
-                        apiLabel: status.apiStatus == 'online' ? 'Online' : _statusLabel(status.apiStatus),
+                        apiLabel: status.apiStatus == 'online'
+                            ? 'Online'
+                            : _statusLabel(status.apiStatus),
                         modelLabel: _statusLabel(status.modelStatus),
                         datasetLabel: _statusLabel(status.datasetStatus),
                         predictionLabel:
@@ -166,7 +168,9 @@ class _ModelHealthScreenState extends State<ModelHealthScreen> {
                   SizedBox(height: scale * 12),
                   Row(
                     children: [
-                      for (var i = 0; i < widget.summary.metrics.length; i++) ...[
+                      for (var i = 0;
+                          i < widget.summary.metrics.length;
+                          i++) ...[
                         Expanded(
                           child: MetricCard(
                             metric: widget.summary.metrics[i],
