@@ -16,6 +16,8 @@ void main() {
         Size(480, 900),
       ]) {
         await _setViewport(tester, size);
+        final semantics = tester.ensureSemantics();
+        addTearDown(semantics.dispose);
 
         await tester.pumpWidget(
           const MaterialApp(home: OnboardingScreen()),
@@ -46,6 +48,8 @@ void main() {
 
     testWidgets('Next on Page 2 navigates to LoginScreen', (tester) async {
       await _setViewport(tester, const Size(360, 799));
+      final semantics = tester.ensureSemantics();
+      addTearDown(semantics.dispose);
 
       await tester.pumpWidget(const MaterialApp(home: OnboardingScreen()));
       await tester.pumpAndSettle();
