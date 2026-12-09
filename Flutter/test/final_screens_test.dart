@@ -4,6 +4,7 @@ import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
 import 'package:aegis/features/model_health/presentation/screens/model_health_screen.dart';
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
 import 'package:aegis/features/payment_check/presentation/screens/decision_screen.dart';
+import 'package:aegis/features/savings/data/models/savings_models.dart';
 import 'package:aegis/features/savings/data/view_model/savings_view_model.dart';
 import 'package:aegis/features/savings/presentation/screens/savings_screen.dart';
 import 'package:aegis/features/settings/data/view_model/settings_view_model.dart';
