@@ -6,6 +6,8 @@ import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_bottom_nav.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
+import '../../../payment_check/data/models/demo_transaction_models.dart';
+import '../../../payment_check/data/view_model/demo_transaction_view_model.dart';
 import '../../../payment_check/presentation/screens/check_payment_screen.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
@@ -33,6 +35,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   late final ActivityViewModel _viewModel;
   late final bool _ownsViewModel;
   late final TextEditingController _searchController;
+  late final DemoTransactionViewModel _transactionsViewModel;
 
   @override
   void initState() {
@@ -41,10 +44,15 @@ class _ActivityScreenState extends State<ActivityScreen> {
     _viewModel = widget.viewModel ?? ActivityViewModel();
     _searchController = TextEditingController(text: _viewModel.searchQuery);
     _viewModel.addListener(_onViewModelChanged);
+    _transactionsViewModel = DemoTransactionViewModel()
+      ..addListener(_onTransactionsChanged);
+    _transactionsViewModel.loadTransactions();
   }
 
   @override
   void dispose() {
+    _transactionsViewModel.removeListener(_onTransactionsChanged);
+    _transactionsViewModel.dispose();
     _viewModel.removeListener(_onViewModelChanged);
     _searchController.dispose();
     if (_ownsViewModel) _viewModel.dispose();
@@ -61,9 +69,54 @@ class _ActivityScreenState extends State<ActivityScreen> {
     if (mounted) setState(() {});
   }
 
+  void _onTransactionsChanged() {
+    if (!mounted) return;
+    _viewModel.replaceItems(
+      _transactionsViewModel.transactions.map(_toActivityItem).toList(),
+    );
+  }
+
+  ActivityTransactionItem _toActivityItem(DemoTransaction transaction) {
+    final merchant = transaction.merchant.replaceFirst(RegExp(r'^fraud_'), '');
+    final words = merchant
+        .split(RegExp(r'[^A-Za-z0-9]+'))
+        .where((word) => word.isNotEmpty)
+        .toList();
+    final initials = words.isEmpty
+        ? 'TX'
+        : words.take(2).map((word) => word[0].toUpperCase()).join();
+    final date = transaction.dateTime;
+    const months = [
+      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+    ];
+    final dateGroup = '${date.day.toString().padLeft(2, '0')} ${months[date.month - 1]} ${date.year}';
+    final time = '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+    return ActivityTransactionItem(
+      id: transaction.id,
+      dateGroup: dateGroup,
+      initials: initials,
+      merchant: merchant,
+      category: transaction.category,
+      timeLabel: time,
+      amountLabel: '\$ ${transaction.amount.toStringAsFixed(2)}',
+      action: null,
+      decisionLabel: 'Not checked',
+      status: ActivityStatus.neutral,
+    );
+  }
+
   void _openCheckPayment() {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => const CheckPaymentScreen(),
+    ));
+  }
+
+  void _openTransaction(String transactionId) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => CheckPaymentScreen(
+        initialTransactionId: transactionId,
+      ),
     ));
   }
 
@@ -123,9 +176,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
                         if (groupedItems.isEmpty)
                           _viewModel.hasItems
                               ? ActivityEmptyState(onClear: _viewModel.clearAll)
-                              : const ActivityEmptyState(
-                                  title: 'No transactions yet',
-                                  message: 'Transactions will appear here.',
+                              : ActivityEmptyState(
+                                  title: _transactionsViewModel.errorMessage == null
+                                      ? 'No transactions yet'
+                                      : 'Could not load transactions',
+                                  message: _transactionsViewModel.errorMessage ??
+                                      'Transactions will appear here.',
                                 )
                         else
                           for (final group in groupedItems.entries) ...[
@@ -137,7 +193,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
                               child: Column(
                                 children: [
                                   for (var index = 0; index < group.value.length; index++) ...[
-                                    ActivityTransactionRow(item: group.value[index]),
+                                    ActivityTransactionRow(
+                                      item: group.value[index],
+                                      onTap: () => _openTransaction(group.value[index].id),
+                                    ),
                                     if (index != group.value.length - 1)
                                       const Divider(height: 1, color: AppColors.border),
                                   ],

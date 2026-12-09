@@ -20,9 +20,11 @@ class CheckPaymentScreen extends StatefulWidget {
   const CheckPaymentScreen({
     super.key,
     this.viewModel,
+    this.initialTransactionId,
   });
 
   final CheckPaymentViewModel? viewModel;
+  final String? initialTransactionId;
 
   @override
   State<CheckPaymentScreen> createState() => _CheckPaymentScreenState();
@@ -35,7 +37,10 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
   void initState() {
     super.initState();
     _viewModel = DemoTransactionViewModel()..addListener(_onViewModelChanged);
-    _viewModel.loadTransactions();
+    _viewModel.loadTransactions().then((_) {
+      if (!mounted || widget.initialTransactionId == null) return;
+      _viewModel.selectTransaction(widget.initialTransactionId);
+    });
   }
 
   @override

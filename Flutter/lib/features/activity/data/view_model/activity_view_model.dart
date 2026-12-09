@@ -7,10 +7,15 @@ class ActivityViewModel extends ChangeNotifier {
     List<ActivityTransactionItem> items = const [],
   }) : _items = List.unmodifiable(items);
 
-  final List<ActivityTransactionItem> _items;
+  List<ActivityTransactionItem> _items;
   String _searchQuery = '';
   ActivityTab _selectedTab = ActivityTab.all;
   final Set<ActivityActionFilter> _selectedFilters = {};
+
+  void replaceItems(List<ActivityTransactionItem> items) {
+    _items = List.unmodifiable(items);
+    notifyListeners();
+  }
 
   String get searchQuery => _searchQuery;
   ActivityTab get selectedTab => _selectedTab;
