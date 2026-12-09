@@ -45,31 +45,27 @@ class AuthFormViewModel extends ChangeNotifier {
   String? get noticeMessage => _noticeMessage;
 
   void setFullName(String value) {
+    final shouldNotify = _fullNameError != null || _noticeMessage != null;
     _fullName = value;
-    _clearFieldNotice(_fullNameError != null || _noticeMessage != null);
     _fullNameError = null;
+    _noticeMessage = null;
+    if (shouldNotify) notifyListeners();
   }
 
   void setEmail(String value) {
+    final shouldNotify = _emailError != null || _noticeMessage != null;
     _email = value;
     _emailError = null;
-    _clearFieldNotice(_noticeMessage != null);
+    _noticeMessage = null;
+    if (shouldNotify) notifyListeners();
   }
 
   void setPassword(String value) {
+    final shouldNotify = _passwordError != null || _noticeMessage != null;
     _password = value;
     _passwordError = null;
-    _clearFieldNotice(_noticeMessage != null);
-  }
-
-  void _clearFieldNotice(bool shouldNotify) {
-    if (shouldNotify) {
-      _fullNameError = null;
-      _emailError = null;
-      _passwordError = null;
-      _noticeMessage = null;
-      notifyListeners();
-    }
+    _noticeMessage = null;
+    if (shouldNotify) notifyListeners();
   }
 
   void togglePasswordVisibility() {
