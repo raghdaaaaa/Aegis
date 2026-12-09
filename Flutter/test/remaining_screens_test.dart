@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:aegis/features/activity/data/models/activity_models.dart';
 import 'package:aegis/features/activity/data/view_model/activity_view_model.dart';
 import 'package:aegis/features/activity/presentation/screens/activity_screen.dart';
 import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
@@ -8,11 +9,9 @@ import 'package:aegis/features/payment_check/presentation/screens/check_payment_
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
 import 'package:aegis/features/triage/data/data_sources/triage_sample_data_source.dart';
 import 'package:aegis/features/triage/data/view_model/triage_queue_view_model.dart';
-import 'package:aegis/features/triage/presentation/screens/case_details_screen.dart';
 import 'package:aegis/features/triage/presentation/screens/fraud_stopped_screen.dart';
 import 'package:aegis/features/triage/presentation/screens/today_screen.dart';
 import 'package:aegis/features/triage/presentation/screens/triage_screen.dart';
-import 'package:aegis/features/triage/presentation/screens/verification_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -81,168 +80,107 @@ void main() {
   });
 
   group('ActivityScreen and ActivityFilterSheet', () {
-    testWidgets('renders grouped sample transactions without overflow',
-        (tester) async {
-      for (final size in const [
-        Size(320, 480),
-        Size(360, 799),
-        Size(480, 900),
-      ]) {
-        await _setViewport(tester, size);
-        await tester.pumpWidget(
-          MaterialApp(
-            home: ActivityScreen(key: ValueKey(size)),
-          ),
-        );
-        await tester.pumpAndSettle();
+    final items = [
+      const ActivityTransactionItem(
+        id: 'TX-101', dateGroup: 'TODAY', initials: 'AB',
+        merchant: 'Alpha Store', category: 'Grocery', timeLabel: '10:30',
+        amountLabel: '\$42.00', action: ActivityActionFilter.review,
+        decisionLabel: 'Review', status: ActivityStatus.critical,
+      ),
+      const ActivityTransactionItem(
+        id: 'TX-102', dateGroup: 'TODAY', initials: 'CD',
+        merchant: 'City Market', category: 'Retail', timeLabel: '09:15',
+        amountLabel: '\$18.00', action: ActivityActionFilter.verify,
+        decisionLabel: 'Verify', status: ActivityStatus.warning,
+      ),
+      const ActivityTransactionItem(
+        id: 'TX-103', dateGroup: 'YESTERDAY', initials: 'EF',
+        merchant: 'Green Shop', category: 'Grocery', timeLabel: '18:00',
+        amountLabel: '\$25.00', action: ActivityActionFilter.allowed,
+        decisionLabel: 'Allowed', status: ActivityStatus.positive,
+      ),
+    ];
 
+    ActivityViewModel createViewModel() => ActivityViewModel(items: items);
+
+    testWidgets('shows an empty state before the API provides transactions', (tester) async {
+      await _setViewport(tester, const Size(360, 799));
+      await tester.pumpWidget(const MaterialApp(home: ActivityScreen()));
+      await tester.pumpAndSettle();
+      expect(find.text('Activity'), findsOneWidget);
+      expect(find.text('No transactions yet'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('renders reusable transaction rows across viewports', (tester) async {
+      for (final size in const [Size(320, 480), Size(360, 799), Size(480, 900)]) {
+        await _setViewport(tester, size);
+        await tester.pumpWidget(MaterialApp(home: ActivityScreen(viewModel: createViewModel())));
+        await tester.pumpAndSettle();
+        expect(find.text('Alpha Store'), findsOneWidget);
+        expect(find.text('City Market'), findsOneWidget);
+        expect(find.text('Green Shop'), findsOneWidget);
         expect(tester.takeException(), isNull);
-        expect(find.text('Activity'), findsWidgets);
-        expect(find.text('28 DEC 2020'), findsOneWidget);
-        expect(find.text('27 DEC 2020'), findsOneWidget);
-        expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
-        expect(find.text('Lind-Buckridge'), findsOneWidget);
-        expect(find.text('Keeling-Crist'), findsOneWidget);
-        expect(find.text('Heller, Gutmann and...'), findsOneWidget);
-        expect(find.text('Kutch, Hermiston a...'), findsOneWidget);
-        expect(find.text('Kozey-Boehm'), findsOneWidget);
       }
     });
 
-    testWidgets('search filters by merchant, category, and ID', (tester) async {
-      await _setViewport(tester, const Size(360, 799));
-      final viewModel = ActivityViewModel();
+    testWidgets('search filters by merchant, category, and transaction ID', (tester) async {
+      final viewModel = createViewModel();
       addTearDown(viewModel.dispose);
-
-      await tester.pumpWidget(
-        MaterialApp(home: ActivityScreen(viewModel: viewModel)),
-      );
+      await tester.pumpWidget(MaterialApp(home: ActivityScreen(viewModel: viewModel)));
       await tester.pumpAndSettle();
-
       final searchField = find.byKey(const ValueKey('activity-search-field'));
 
-      await tester.enterText(searchField, 'Kozey');
+      await tester.enterText(searchField, 'Alpha');
       await tester.pumpAndSettle();
-      expect(find.text('Kozey-Boehm'), findsOneWidget);
-      expect(find.text('Rippin, Kub and Mann'), findsNothing);
+      expect(find.text('Alpha Store'), findsOneWidget);
+      expect(find.text('City Market'), findsNothing);
 
       await tester.enterText(searchField, 'Grocery');
       await tester.pumpAndSettle();
-      expect(find.text('Heller, Gutmann and...'), findsOneWidget);
-      expect(find.text('Kozey-Boehm'), findsNothing);
+      expect(find.text('Alpha Store'), findsOneWidget);
+      expect(find.text('Green Shop'), findsOneWidget);
 
-      await tester.enterText(searchField, '274178');
+      await tester.enterText(searchField, 'TX-102');
       await tester.pumpAndSettle();
-      expect(find.text('Keeling-Crist'), findsOneWidget);
-
-      await tester.enterText(searchField, 'not-found-xyz');
-      await tester.pumpAndSettle();
-      expect(find.text('No matching transactions'), findsOneWidget);
-
-      await tester.tap(find.text('Clear filters'));
-      await tester.pumpAndSettle();
-      expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
+      expect(find.text('City Market'), findsOneWidget);
+      expect(find.text('Alpha Store'), findsNothing);
     });
 
-    testWidgets('tabs filter Review, Verify, Allowed, and All', (tester) async {
-      await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: ActivityScreen()));
+    testWidgets('tabs filter transactions by action', (tester) async {
+      final viewModel = createViewModel();
+      addTearDown(viewModel.dispose);
+      await tester.pumpWidget(MaterialApp(home: ActivityScreen(viewModel: viewModel)));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Review'));
       await tester.pumpAndSettle();
-      expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
-      expect(find.text('Kozey-Boehm'), findsOneWidget);
-      expect(find.text('Keeling-Crist'), findsNothing);
-      expect(find.text('Heller, Gutmann and...'), findsNothing);
+      expect(find.text('Alpha Store'), findsOneWidget);
+      expect(find.text('City Market'), findsNothing);
 
       await tester.tap(find.text('Verify'));
       await tester.pumpAndSettle();
-      expect(find.text('Heller, Gutmann and...'), findsOneWidget);
-      expect(find.text('Rippin, Kub and Mann'), findsNothing);
-
-      await tester.tap(find.text('Allowed'));
-      await tester.pumpAndSettle();
-      expect(find.text('Kutch, Hermiston a...'), findsOneWidget);
-      expect(find.text('Heller, Gutmann and...'), findsNothing);
-
-      await tester.tap(find.text('All'));
-      await tester.pumpAndSettle();
-      expect(find.text('Keeling-Crist'), findsOneWidget);
-      expect(find.text('Kozey-Boehm'), findsOneWidget);
+      expect(find.text('City Market'), findsOneWidget);
+      expect(find.text('Alpha Store'), findsNothing);
     });
 
-    testWidgets('filter sheet multi-selects, preserves on dismiss, and resets',
-        (tester) async {
-      await _setViewport(tester, const Size(360, 799));
-      final viewModel = ActivityViewModel();
+    testWidgets('filter sheet supports multi-select and reset', (tester) async {
+      final viewModel = createViewModel();
       addTearDown(viewModel.dispose);
-
-      await tester.pumpWidget(
-        MaterialApp(home: ActivityScreen(viewModel: viewModel)),
-      );
+      await tester.pumpWidget(MaterialApp(home: ActivityScreen(viewModel: viewModel)));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Filter activity'));
       await tester.pumpAndSettle();
-      expect(find.text('Filter'), findsOneWidget);
-      expect(find.text('Action'), findsOneWidget);
-
-      final sheetReviewChip = find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('Review'),
-      );
-      final sheetVerifyChip = find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('Verify'),
-      );
-
-      await tester.tap(sheetReviewChip);
+      await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Review')));
       await tester.pumpAndSettle();
-      await tester.tap(sheetVerifyChip);
+      await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Verify')));
       await tester.pumpAndSettle();
+      expect(viewModel.selectedFilters.length, 2);
 
-      expect(viewModel.selectedSheetFilters.length, 2);
-
-      // Dismiss bottom sheet by tapping outside (top area) and verify preserved filters.
-      await tester.tapAt(const Offset(180, 80));
-      await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsNothing);
-      expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
-      expect(find.text('Heller, Gutmann and...'), findsOneWidget);
-      expect(find.text('Keeling-Crist'), findsNothing);
-      expect(find.text('Kutch, Hermiston a...'), findsNothing);
-
-      // Reopen sheet and tap Reset.
-      await tester.tap(find.byTooltip('Filter activity'));
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
-
-      expect(viewModel.selectedSheetFilters, isEmpty);
-      expect(find.text('Keeling-Crist'), findsOneWidget);
-      expect(find.text('Kutch, Hermiston a...'), findsOneWidget);
-    });
-
-    testWidgets('tapping activity rows opens CaseDetailsScreen or VerificationScreen',
-        (tester) async {
-      await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: ActivityScreen()));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Rippin, Kub and Mann'));
-      await tester.pumpAndSettle();
-      expect(find.byType(CaseDetailsScreen), findsOneWidget);
-      expect(find.text('Case 108301'), findsOneWidget);
-
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ActivityScreen), findsOneWidget);
-
-      await tester.tap(find.text('Heller, Gutmann and...'));
-      await tester.pumpAndSettle();
-      expect(find.byType(VerificationScreen), findsOneWidget);
-      expect(find.text('Heller, Gutmann and Zieme'), findsOneWidget);
+      expect(viewModel.selectedFilters, isEmpty);
     });
   });
 

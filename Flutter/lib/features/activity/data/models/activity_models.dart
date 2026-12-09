@@ -1,31 +1,33 @@
-import '../../../triage/data/models/triage_models.dart';
-
 enum ActivityTab { all, review, verify, allowed }
 
 enum ActivityActionFilter { review, verify, allowed }
 
+enum ActivityStatus { neutral, positive, warning, critical }
+
 class ActivityTransactionItem {
   const ActivityTransactionItem({
-    required this.triageCase,
+    required this.id,
     required this.dateGroup,
     required this.initials,
-    required this.displayMerchant,
+    required this.merchant,
+    required this.category,
     required this.timeLabel,
-    required this.actionFilter,
+    required this.amountLabel,
+    required this.action,
     required this.decisionLabel,
-    required this.signalLevel,
+    required this.status,
     this.hasCheckmark = false,
-    this.opensVerification = false,
   });
 
-  final TriageCase triageCase;
+  final String id;
   final String dateGroup;
   final String initials;
-  final String displayMerchant;
+  final String merchant;
+  final String category;
   final String timeLabel;
-  final ActivityActionFilter? actionFilter;
+  final String amountLabel;
+  final ActivityActionFilter? action;
   final String decisionLabel;
-  final TriageSignalLevel signalLevel;
+  final ActivityStatus status;
   final bool hasCheckmark;
-  final bool opensVerification;
 }
