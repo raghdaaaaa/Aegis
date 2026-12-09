@@ -116,8 +116,8 @@ class FraudInferenceService:
         self.best_threshold = float(joblib.load(self.models_dir / "best_threshold.pkl"))
         self.isolation_forest = joblib.load(self.models_dir / "isolation_forest.pkl")
         self.decision_layer = joblib.load(self.models_dir / "decision_layer.pkl")
-        train_categories = pd.read_csv(ML_DIR / "dataset" / "fraudTrain.csv", usecols=["category"])["category"]
-        test_categories = pd.read_csv(ML_DIR / "dataset" / "fraudTest.csv", usecols=["category"])["category"]
+        train_categories = pd.read_csv(ML_DIR / "dataset" / "fraudTrain.csv.gz", usecols=["category"])["category"]
+        test_categories = pd.read_csv(ML_DIR / "dataset" / "fraudTest.csv.gz", usecols=["category"])["category"]
         self.category_categories = sorted(set(train_categories.dropna().astype(str).str.strip()) | set(test_categories.dropna().astype(str).str.strip()))
 
     def predict_engineered(self, features: Mapping[str, Any] | pd.DataFrame) -> dict[str, Any]:
