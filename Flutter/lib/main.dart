@@ -1,4 +1,4 @@
-import 'package:aegis/features/triage/presentation/screens/verification_screen.dart';
+import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
@@ -16,7 +16,7 @@ class AegisApp extends StatelessWidget {
         title: 'Aegis',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
-        home: VerificationScreen());
+        home: const OnboardingScreen());
   }
 }
 
