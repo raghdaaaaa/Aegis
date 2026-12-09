@@ -15,4 +15,4 @@ COPY ML/backend ./backend
 ENV PORT=8000
 EXPOSE 8000
 
-CMD ["sh", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT}"]
+CMD ["sh", "-c", "python backend/initialize_assets.py && uvicorn backend.main:app --host 0.0.0.0 --port ${PORT}"]
