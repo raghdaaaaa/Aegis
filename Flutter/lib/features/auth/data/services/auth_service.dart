@@ -7,6 +7,8 @@ class AuthService {
 
   FirebaseAuth get _auth => _firebaseAuth ?? FirebaseAuth.instance;
 
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
+
   Future<void> signIn({
     required String email,
     required String password,
