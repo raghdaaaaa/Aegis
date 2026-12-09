@@ -322,11 +322,11 @@ class AuthWorkspaceNoticeCard extends StatelessWidget {
   const AuthWorkspaceNoticeCard({
     super.key,
     required this.message,
-    required this.onPreviewWorkspace,
+    this.onPreviewWorkspace,
   });
 
   final String message;
-  final VoidCallback onPreviewWorkspace;
+  final VoidCallback? onPreviewWorkspace;
 
   @override
   Widget build(BuildContext context) {
@@ -363,22 +363,24 @@ class AuthWorkspaceNoticeCard extends StatelessWidget {
                     letterSpacing: 0,
                   ),
                 ),
-                const SizedBox(height: 6),
-                TextButton(
-                  key: const ValueKey('auth-preview-workspace-button'),
-                  onPressed: onPreviewWorkspace,
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.teal,
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 28),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    textStyle: AppTypography.button.copyWith(
-                      fontSize: 12,
-                      letterSpacing: 0,
+                if (onPreviewWorkspace != null) ...[
+                  const SizedBox(height: 6),
+                  TextButton(
+                    key: const ValueKey('auth-preview-workspace-button'),
+                    onPressed: onPreviewWorkspace,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.teal,
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 28),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      textStyle: AppTypography.button.copyWith(
+                        fontSize: 12,
+                        letterSpacing: 0,
+                      ),
                     ),
+                    child: const Text('Preview workspace >'),
                   ),
-                  child: const Text('Preview workspace >'),
-                ),
+                ],
               ],
             ),
           ),
