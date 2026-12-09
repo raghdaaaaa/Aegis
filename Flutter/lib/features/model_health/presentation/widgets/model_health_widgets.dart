@@ -5,6 +5,7 @@ import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 import '../../data/models/model_health_models.dart';
+import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 
 class MetricCard extends StatelessWidget {
   const MetricCard({
