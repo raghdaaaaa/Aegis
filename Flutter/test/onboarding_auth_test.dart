@@ -10,14 +10,15 @@ void main() {
     testWidgets(
         'renders Page 1 and advances to Page 2 without overflow across viewports',
         (tester) async {
+      final semantics = tester.ensureSemantics();
+      addTearDown(semantics.dispose);
+
       for (final size in const [
         Size(320, 480),
         Size(360, 799),
         Size(480, 900),
       ]) {
         await _setViewport(tester, size);
-        final semantics = tester.ensureSemantics();
-        addTearDown(semantics.dispose);
 
         await tester.pumpWidget(
           const MaterialApp(home: OnboardingScreen()),
@@ -49,7 +50,6 @@ void main() {
     testWidgets('Next on Page 2 navigates to LoginScreen', (tester) async {
       await _setViewport(tester, const Size(360, 799));
       final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
 
       await tester.pumpWidget(const MaterialApp(home: OnboardingScreen()));
       await tester.pumpAndSettle();
@@ -63,6 +63,7 @@ void main() {
 
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(OnboardingScreen), findsNothing);
+      semantics.dispose();
     });
 
     testWidgets('Skip navigates directly to LoginScreen', (tester) async {
