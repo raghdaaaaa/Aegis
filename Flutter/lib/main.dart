@@ -2,7 +2,6 @@ import 'package:aegis/features/triage/presentation/screens/verification_screen.d
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
-import 'features/startup/presentation/screens/onboarding_screen.dart';
 
 void main() {
   runApp(const AegisApp());
