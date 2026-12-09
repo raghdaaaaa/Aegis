@@ -83,7 +83,14 @@ void main() {
     testWidgets('supports horizontal swipe right for legit and left for fraud',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      final viewModel = TriageQueueViewModel();
+      final viewModel = TriageQueueViewModel(
+        cases: [
+          TriageTestData.primaryCase,
+          TriageTestData.lindBuckridgeCase,
+          TriageTestData.fisherSchowalterCase,
+        ],
+        displayTotalCount: 1978,
+      );
       addTearDown(viewModel.dispose);
 
       await tester.pumpWidget(

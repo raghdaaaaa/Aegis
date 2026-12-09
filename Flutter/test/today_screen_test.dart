@@ -57,7 +57,7 @@ void _expectTodayContent() {
   expect(find.text('YOUR QUEUE'), findsOneWidget);
   expect(find.text('0'), findsOneWidget);
   expect(find.text('Start triage'), findsOneWidget);
-  expect(find.text('—'), findsNWidgets(3));
+  expect(find.text('—'), findsNWidgets(4));
   expect(find.text('—'), findsNWidgets(3));
   expect(find.text('—'), findsNWidgets(3));
   expect(find.text('Needs attention'), findsOneWidget);
