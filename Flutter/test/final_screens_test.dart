@@ -5,7 +5,6 @@ import 'package:aegis/features/model_health/presentation/screens/model_health_sc
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
 import 'package:aegis/features/payment_check/presentation/screens/decision_screen.dart';
 import 'package:aegis/features/savings/data/models/savings_models.dart';
-import 'package:aegis/features/savings/data/models/savings_models.dart';
 import 'package:aegis/features/savings/data/view_model/savings_view_model.dart';
 import 'package:aegis/features/savings/presentation/screens/savings_screen.dart';
 import 'package:aegis/features/settings/data/view_model/settings_view_model.dart';
@@ -17,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('DecisionScreen', () {
-    testWidgets('renders recommendation, costs, and models without overflow',
+    testWidgets('renders the empty decision state without overflow',
         (tester) async {
       for (final size in const [
         Size(320, 480),
@@ -67,7 +66,7 @@ void main() {
   });
 
   group('SavingsScreen', () {
-    testWidgets('renders metrics, comparisons, and breakdown without overflow',
+    testWidgets('renders the empty savings state without overflow',
         (tester) async {
       for (final size in const [
         Size(320, 480),
@@ -86,7 +85,7 @@ void main() {
       }
     });
 
-    testWidgets('period selector updates displayed savings sample data',
+    testWidgets('period selector remains interactive without API data',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       final viewModel = SavingsViewModel();
