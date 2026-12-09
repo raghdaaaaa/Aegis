@@ -10,32 +10,74 @@ import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_brand_mark.dart';
 import 'package:aegis/core/widgets/app_button.dart';
 
+import '../../../auth/presentation/screens/login_screen.dart';
+import '../widgets/onboarding_speed_illustration.dart';
+
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({
     super.key,
-    required this.onSkip,
-    required this.onNext,
+    this.onSkip,
+    this.onNext,
   });
 
-  final VoidCallback onSkip;
-  final VoidCallback onNext;
+  final VoidCallback? onSkip;
+  final VoidCallback? onNext;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  static const int _pageCount = 2;
+
+  late final PageController _pageController;
+  int _currentPage = 0;
+
   @override
   void initState() {
     super.initState();
+    _pageController = PageController();
     unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
   }
 
   @override
   void dispose() {
+    _pageController.dispose();
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     super.dispose();
+  }
+
+  void _openLogin() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => const LoginScreen(),
+      ),
+    );
+  }
+
+  void _handleSkip() {
+    if (widget.onSkip != null) {
+      widget.onSkip!();
+      return;
+    }
+    _openLogin();
+  }
+
+  Future<void> _handleNext() async {
+    if (_currentPage < _pageCount - 1) {
+      await _pageController.animateToPage(
+        _currentPage + 1,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      );
+      return;
+    }
+    if (widget.onNext != null) {
+      widget.onNext!();
+      return;
+    }
+    _openLogin();
   }
 
   @override
@@ -86,7 +128,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: AppBrandMark(size: scale * 32.927),
                     ),
                     TextButton(
-                      onPressed: widget.onSkip,
+                      onPressed: _handleSkip,
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.muted,
                         minimumSize: Size(0, scale * 32.927),
@@ -105,40 +147,108 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               const SizedBox(height: AppSpacing.xl),
               Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const _OnboardingHeadline(),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(
-                        'For every payment, Aegis compares the cost of '
-                        'three actions and picks the lowest.',
-                        style: AppTypography.bodySmall.copyWith(height: 1.4),
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-                      Center(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: scale * 323.781,
-                          ),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: _ExampleCostCard(scale: scale),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                child: PageView(
+                  controller: _pageController,
+                  onPageChanged: (index) {
+                    setState(() => _currentPage = index);
+                  },
+                  children: [
+                    _OnboardingProtectPage(scale: scale),
+                    _OnboardingCostPage(scale: scale),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              _OnboardingPageIndicator(scale: scale),
+              _OnboardingPageIndicator(
+                currentPage: _currentPage,
+                pageCount: _pageCount,
+                scale: scale,
+              ),
               const SizedBox(height: AppSpacing.md),
-              AppPrimaryButton(label: 'Next', onPressed: widget.onNext),
+              AppPrimaryButton(label: 'Next', onPressed: _handleNext),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _OnboardingProtectPage extends StatelessWidget {
+  const _OnboardingProtectPage({required this.scale});
+
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTypography.sectionTitle.copyWith(height: 1.375);
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text.rich(
+            TextSpan(
+              style: style,
+              children: [
+                const TextSpan(text: 'Protect every\ntransaction\n'),
+                TextSpan(
+                  text: 'without slowing\ngood customers.',
+                  style: style.copyWith(color: AppColors.teal),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Aegis scores payments in real time so genuine buyers breeze '
+            'through checkout.',
+            style: AppTypography.bodySmall.copyWith(height: 1.4),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: scale * 323.781),
+              child: OnboardingSpeedIllustrationCard(scale: scale),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OnboardingCostPage extends StatelessWidget {
+  const _OnboardingCostPage({required this.scale});
+
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _OnboardingHeadline(),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'For every payment, Aegis compares the cost of '
+            'three actions and picks the lowest.',
+            style: AppTypography.bodySmall.copyWith(height: 1.4),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: scale * 323.781,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: _ExampleCostCard(scale: scale),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -329,23 +439,33 @@ class _CostComparisonRow extends StatelessWidget {
 }
 
 class _OnboardingPageIndicator extends StatelessWidget {
-  const _OnboardingPageIndicator({required this.scale});
+  const _OnboardingPageIndicator({
+    required this.currentPage,
+    required this.pageCount,
+    required this.scale,
+  });
 
+  final int currentPage;
+  final int pageCount;
   final double scale;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Page 2 of 3',
+      label: 'Page ${currentPage + 1} of $pageCount',
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _PageDot(width: 6.6, color: AppColors.border, scale: scale),
-            SizedBox(width: 6, height: 1),
-            _PageDot(width: 24.1, color: AppColors.navy, scale: scale),
-            SizedBox(width: 6, height: 1),
-            _PageDot(width: 6.6, color: AppColors.border, scale: scale),
+            for (var index = 0; index < pageCount; index++) ...[
+              _PageDot(
+                width: index == currentPage ? 24.1 : 6.6,
+                color:
+                    index == currentPage ? AppColors.navy : AppColors.border,
+                scale: scale,
+              ),
+              if (index < pageCount - 1) const SizedBox(width: 6, height: 1),
+            ],
           ],
         ),
       ),
@@ -366,14 +486,14 @@ class _PageDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
       width: width * scale,
       height: 6.6 * scale,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(99),
-        ),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(99),
       ),
     );
   }

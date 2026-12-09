@@ -13,12 +13,14 @@ class AppBottomNav extends StatelessWidget {
     this.onTapToday,
     this.onTapTriage,
     this.onTapActivity,
+    this.onTapSavings,
   });
 
   final AppNavDestination? selected;
   final VoidCallback? onTapToday;
   final VoidCallback? onTapTriage;
   final VoidCallback? onTapActivity;
+  final VoidCallback? onTapSavings;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,7 @@ class AppBottomNav extends StatelessWidget {
         destination: AppNavDestination.savings,
         label: 'Savings',
         icon: Icons.bar_chart_outlined,
-        onTap: null,
+        onTap: onTapSavings,
       ),
     ];
 

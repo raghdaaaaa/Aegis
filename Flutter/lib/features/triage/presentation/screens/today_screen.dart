@@ -11,6 +11,8 @@ import 'package:aegis/core/widgets/app_bottom_nav.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../../activity/presentation/screens/activity_screen.dart';
+import '../../../savings/presentation/screens/savings_screen.dart';
+import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../data/data_sources/triage_sample_data_source.dart';
 import '../../data/models/triage_models.dart';
 import '../widgets/triage_shared_widgets.dart';
@@ -99,6 +101,22 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
+  void _openSavings(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const SavingsScreen(),
+      ),
+    );
+  }
+
+  void _openSettings(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const SettingsScreen(),
+      ),
+    );
+  }
+
   void _openAttentionEntry(BuildContext context, TodayAttentionEntry entry) {
     if (entry.opensVerification) {
       Navigator.of(context).push(
@@ -141,7 +159,10 @@ class _TodayScreenState extends State<TodayScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _TodayHeader(scale: scale),
+                        _TodayHeader(
+                          scale: scale,
+                          onTapProfile: () => _openSettings(context),
+                        ),
                         SizedBox(height: scale * 17.56),
                         _QueueCard(
                           scale: scale,
@@ -168,6 +189,7 @@ class _TodayScreenState extends State<TodayScreen> {
                   selected: AppNavDestination.today,
                   onTapTriage: () => _openTriageQueue(context),
                   onTapActivity: () => _openActivity(context),
+                  onTapSavings: () => _openSavings(context),
                 ),
               ],
             ),
@@ -179,9 +201,13 @@ class _TodayScreenState extends State<TodayScreen> {
 }
 
 class _TodayHeader extends StatelessWidget {
-  const _TodayHeader({required this.scale});
+  const _TodayHeader({
+    required this.scale,
+    required this.onTapProfile,
+  });
 
   final double scale;
+  final VoidCallback onTapProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +238,10 @@ class _TodayHeader extends StatelessWidget {
         SizedBox(width: scale * 10),
         _NotificationButton(scale: scale),
         SizedBox(width: scale * 10.97),
-        _ProfileButton(scale: scale),
+        _ProfileButton(
+          scale: scale,
+          onTap: onTapProfile,
+        ),
       ],
     );
   }
@@ -258,27 +287,38 @@ class _NotificationButton extends StatelessWidget {
 }
 
 class _ProfileButton extends StatelessWidget {
-  const _ProfileButton({required this.scale});
+  const _ProfileButton({
+    required this.scale,
+    required this.onTap,
+  });
 
   final double scale;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: scale * 38.415,
-      height: scale * 38.415,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.navy,
-        borderRadius: BorderRadius.circular(scale * 10.97),
-      ),
-      child: Text(
-        'FA',
-        style: AppTypography.label.copyWith(
-          color: AppColors.white,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0,
+    return Tooltip(
+      message: 'Settings',
+      child: SizedBox.square(
+        dimension: scale * 38.415,
+        child: Material(
+          color: AppColors.navy,
+          borderRadius: BorderRadius.circular(scale * 10.97),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(scale * 10.97),
+            child: Center(
+              child: Text(
+                'FA',
+                style: AppTypography.label.copyWith(
+                  color: AppColors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

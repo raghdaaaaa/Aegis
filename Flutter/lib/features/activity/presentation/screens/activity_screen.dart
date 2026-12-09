@@ -8,6 +8,7 @@ import 'package:aegis/core/widgets/app_bottom_nav.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../../payment_check/presentation/screens/check_payment_screen.dart';
+import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/data/models/triage_models.dart';
 import '../../../triage/presentation/screens/case_details_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
@@ -94,6 +95,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const CheckPaymentScreen(),
+      ),
+    );
+  }
+
+  void _openSavings() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => const SavingsScreen(),
       ),
     );
   }
@@ -223,6 +232,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   selected: AppNavDestination.activity,
                   onTapToday: _openToday,
                   onTapTriage: _openTriage,
+                  onTapSavings: _openSavings,
                 ),
               ],
             ),

@@ -8,11 +8,13 @@ import 'package:aegis/core/widgets/app_bottom_nav.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../../activity/presentation/screens/activity_screen.dart';
+import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 import '../../data/data_sources/check_payment_sample_data_source.dart';
 import '../../data/view_model/check_payment_view_model.dart';
+import 'decision_screen.dart';
 
 class CheckPaymentScreen extends StatefulWidget {
   const CheckPaymentScreen({
@@ -161,6 +163,22 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => const ActivityScreen(),
+      ),
+    );
+  }
+
+  void _openSavings() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => const SavingsScreen(),
+      ),
+    );
+  }
+
+  void _openDecisionPreview() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DecisionScreen(draft: _viewModel.draft),
       ),
     );
   }
@@ -405,14 +423,42 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
-                                  child: Text(
-                                    _viewModel.submissionError!,
-                                    style: AppTypography.caption.copyWith(
-                                      color: AppColors.navy,
-                                      fontSize: 11,
-                                      height: 1.35,
-                                      letterSpacing: 0,
-                                    ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        _viewModel.submissionError!,
+                                        style: AppTypography.caption.copyWith(
+                                          color: AppColors.navy,
+                                          fontSize: 11,
+                                          height: 1.35,
+                                          letterSpacing: 0,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      TextButton(
+                                        key: const ValueKey(
+                                          'check-preview-decision-button',
+                                        ),
+                                        onPressed: _openDecisionPreview,
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: AppColors.teal,
+                                          padding: EdgeInsets.zero,
+                                          minimumSize: Size.zero,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                          textStyle: AppTypography.label.copyWith(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0,
+                                          ),
+                                        ),
+                                        child: const Text(
+                                          'Preview sample decision',
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -461,6 +507,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                   onTapToday: _openToday,
                   onTapTriage: _openTriage,
                   onTapActivity: _openActivity,
+                  onTapSavings: _openSavings,
                 ),
               ],
             ),
