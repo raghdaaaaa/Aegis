@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
+import 'package:aegis/features/model_health/data/data_sources/backend_status_data_source.dart';
+import 'package:aegis/features/model_health/data/models/backend_status.dart';
 import 'package:aegis/features/model_health/presentation/screens/model_health_screen.dart';
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
 import 'package:aegis/features/payment_check/presentation/screens/decision_screen.dart';
@@ -120,7 +122,12 @@ void main() {
       ]) {
         await _setViewport(tester, size);
         await tester.pumpWidget(
-          MaterialApp(home: ModelHealthScreen(key: ValueKey(size))),
+          MaterialApp(
+            home: ModelHealthScreen(
+              key: ValueKey(size),
+              dataSource: _FakeBackendStatusDataSource(),
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -286,4 +293,24 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+class _FakeBackendStatusDataSource extends BackendStatusDataSource {
+  @override
+  Future<BackendStatus> getStatus() async {
+    return const BackendStatus(
+      apiStatus: 'online',
+      modelStatus: 'not_available',
+      datasetStatus: 'not_available',
+      predictionReady: false,
+      missingFiles: [
+        'fraudTest.csv',
+        'fraudTrain.csv',
+        'best_model.pkl',
+        'best_threshold.pkl',
+        'isolation_forest.pkl',
+        'decision_layer.pkl',
+      ],
+    );
+  }
 }
