@@ -95,7 +95,7 @@ class DemoDecisionScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '$ ${result.transaction.amount.toStringAsFixed(2)}',
+                                '\$ ${result.transaction.amount.toStringAsFixed(2)}',
                                 style: AppTypography.display.copyWith(
                                   fontSize: 27,
                                 ),

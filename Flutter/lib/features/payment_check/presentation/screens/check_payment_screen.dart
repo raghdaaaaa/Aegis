@@ -190,7 +190,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                     DropdownMenuItem(
                                       value: transaction.id,
                                       child: Text(
-                                        '${transaction.merchant} · $ ${transaction.amount.toStringAsFixed(2)}',
+                                        '${transaction.merchant} · \$ ${transaction.amount.toStringAsFixed(2)}',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -303,7 +303,7 @@ class _SelectedTransactionCard extends StatelessWidget {
           const SizedBox(height: 8),
           _DetailRow(
             label: 'Amount',
-            value: '$ ${transaction.amount.toStringAsFixed(2)}',
+            value: '\$ ${transaction.amount.toStringAsFixed(2)}',
           ),
           _DetailRow(label: 'Category', value: transaction.category),
           _DetailRow(label: 'Date', value: transaction.dateTime.toString()),
