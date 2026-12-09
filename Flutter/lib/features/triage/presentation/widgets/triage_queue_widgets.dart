@@ -265,22 +265,24 @@ class CompletedQueueCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const TriageStatusPill(
-                label: 'Local preview complete',
+                label: viewModel.cases.isEmpty ? 'Waiting for API data' : 'Local preview complete',
                 tone: TriageTone.teal,
                 icon: Icons.check_circle_outline_rounded,
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Sample queue reviewed',
+                viewModel.cases.isEmpty ? 'No cases available' : 'Sample queue reviewed',
                 style: AppTypography.sectionTitle.copyWith(fontSize: 22),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'All ${viewModel.cases.length} temporary sample cases have been triaged locally. Decisions are not sent to a backend yet.',
+                viewModel.cases.isEmpty
+                    ? 'New cases will appear here when the API is connected. No triage decisions have been made.'
+                    : 'All ${viewModel.cases.length} temporary sample cases have been triaged locally. Decisions are not sent to a backend yet.',
                 style: AppTypography.bodySmall.copyWith(height: 1.4),
               ),
               const SizedBox(height: AppSpacing.md),
-              Container(
+              if (viewModel.cases.isNotEmpty) Container(
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: AppColors.warm,
@@ -308,11 +310,12 @@ class CompletedQueueCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              AppPrimaryButton(
-                label: 'Review sample cases again',
-                onPressed: onReset,
-              ),
-              if (onUndo != null) ...[
+              if (viewModel.cases.isNotEmpty)
+                AppPrimaryButton(
+                  label: 'Review sample cases again',
+                  onPressed: onReset,
+                ),
+              if (viewModel.cases.isNotEmpty && onUndo != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 AppSecondaryButton(
                   label: 'Undo last decision',
