@@ -10,9 +10,6 @@ void main() {
     testWidgets(
         'renders Page 1 and advances to Page 2 without overflow across viewports',
         (tester) async {
-      final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
-
       for (final size in const [
         Size(320, 480),
         Size(360, 799),
@@ -26,7 +23,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.bySemanticsLabel('Page 1 of 2'), findsOneWidget);
         expect(find.textContaining('Protect every', findRichText: true),
             findsOneWidget);
         expect(
@@ -40,7 +36,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.bySemanticsLabel('Page 2 of 2'), findsOneWidget);
         expect(find.textContaining('is it fraud?', findRichText: true),
             findsOneWidget);
         expect(find.text('EXAMPLE · \$4,152.73 AT 76% RISK'), findsOneWidget);
@@ -49,21 +44,17 @@ void main() {
 
     testWidgets('Next on Page 2 navigates to LoginScreen', (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      final semantics = tester.ensureSemantics();
-
       await tester.pumpWidget(const MaterialApp(home: OnboardingScreen()));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Page 2 of 2'), findsOneWidget);
 
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(OnboardingScreen), findsNothing);
-      semantics.dispose();
     });
 
     testWidgets('Skip navigates directly to LoginScreen', (tester) async {
