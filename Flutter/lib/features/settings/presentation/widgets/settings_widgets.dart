@@ -255,3 +255,126 @@ class SettingsProfileCard extends StatelessWidget {
   }
 }
 
+class SettingsDecisionCostFields extends StatelessWidget {
+  const SettingsDecisionCostFields({
+    required this.scale,
+    required this.otpCostController,
+    required this.otpStopsController,
+    required this.reviewCostController,
+    required this.onOtpCostChanged,
+    required this.onOtpStopsChanged,
+    required this.onReviewCostChanged,
+    super.key,
+  });
+
+  final double scale;
+  final TextEditingController otpCostController;
+  final TextEditingController otpStopsController;
+  final TextEditingController reviewCostController;
+  final ValueChanged<String> onOtpCostChanged;
+  final ValueChanged<String> onOtpStopsChanged;
+  final ValueChanged<String> onReviewCostChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: EdgeInsets.symmetric(
+        horizontal: scale * 16,
+        vertical: scale * 4,
+      ),
+      borderRadius: AppRadii.lg,
+      boxShadow: subtleCardShadow(),
+      child: Column(
+        children: [
+          CostInputRow(
+            fieldKey: const ValueKey('settings-otp-cost-field'),
+            title: 'OTP cost',
+            subtitle: 'Per code sent',
+            controller: otpCostController,
+            onChanged: onOtpCostChanged,
+            scale: scale,
+          ),
+          const Divider(height: 1, color: AppColors.border),
+          CostInputRow(
+            fieldKey: const ValueKey('settings-otp-stops-field'),
+            title: 'OTP stops',
+            subtitle: 'Share of fraud blocked by a code',
+            controller: otpStopsController,
+            onChanged: onOtpStopsChanged,
+            scale: scale,
+          ),
+          const Divider(height: 1, color: AppColors.border),
+          CostInputRow(
+            fieldKey: const ValueKey('settings-review-cost-field'),
+            title: 'Review cost',
+            subtitle: 'Analyst time per case',
+            controller: reviewCostController,
+            onChanged: onReviewCostChanged,
+            scale: scale,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SettingsNotificationFields extends StatelessWidget {
+  const SettingsNotificationFields({
+    required this.scale,
+    required this.notifyHighRiskCases,
+    required this.notifyExpiredOtps,
+    required this.notifyDailySummary,
+    required this.onHighRiskChanged,
+    required this.onExpiredOtpsChanged,
+    required this.onDailySummaryChanged,
+    super.key,
+  });
+
+  final double scale;
+  final bool notifyHighRiskCases;
+  final bool notifyExpiredOtps;
+  final bool notifyDailySummary;
+  final ValueChanged<bool> onHighRiskChanged;
+  final ValueChanged<bool> onExpiredOtpsChanged;
+  final ValueChanged<bool> onDailySummaryChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: EdgeInsets.symmetric(
+        horizontal: scale * 16,
+        vertical: scale * 4,
+      ),
+      borderRadius: AppRadii.lg,
+      boxShadow: subtleCardShadow(),
+      child: Column(
+        children: [
+          NotificationSwitchRow(
+            switchKey: const ValueKey('settings-high-risk-switch'),
+            label: 'Cases over \\$1,000 at risk',
+            value: notifyHighRiskCases,
+            onChanged: onHighRiskChanged,
+            scale: scale,
+          ),
+          const Divider(height: 1, color: AppColors.border),
+          NotificationSwitchRow(
+            switchKey: const ValueKey('settings-expired-otp-switch'),
+            label: 'Expired OTPs',
+            value: notifyExpiredOtps,
+            onChanged: onExpiredOtpsChanged,
+            scale: scale,
+          ),
+          const Divider(height: 1, color: AppColors.border),
+          NotificationSwitchRow(
+            switchKey: const ValueKey('settings-daily-summary-switch'),
+            label: 'Daily summary',
+            value: notifyDailySummary,
+            onChanged: onDailySummaryChanged,
+            scale: scale,
+          ),
+        ],
+      ),
+    );
+  }
+}
+

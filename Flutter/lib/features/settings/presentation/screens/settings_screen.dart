@@ -180,44 +180,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   SizedBox(height: scale * 10),
-                  AppCard(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: scale * 16,
-                      vertical: scale * 4,
-                    ),
-                    borderRadius: AppRadii.lg,
-                    boxShadow: subtleCardShadow(),
-                    child: Column(
-                      children: [
-                        CostInputRow(
-                          fieldKey: const ValueKey('settings-otp-cost-field'),
-                          title: 'OTP cost',
-                          subtitle: 'Per code sent',
-                          controller: _otpCostController,
-                          onChanged: _viewModel.setOtpCostText,
-                          scale: scale,
-                        ),
-                        const Divider(height: 1, color: AppColors.border),
-                        CostInputRow(
-                          fieldKey: const ValueKey('settings-otp-stops-field'),
-                          title: 'OTP stops',
-                          subtitle: 'Share of fraud blocked by a code',
-                          controller: _otpStopsController,
-                          onChanged: _viewModel.setOtpStopsPercentText,
-                          scale: scale,
-                        ),
-                        const Divider(height: 1, color: AppColors.border),
-                        CostInputRow(
-                          fieldKey:
-                              const ValueKey('settings-review-cost-field'),
-                          title: 'Review cost',
-                          subtitle: 'Analyst time per case',
-                          controller: _reviewCostController,
-                          onChanged: _viewModel.setReviewCostText,
-                          scale: scale,
-                        ),
-                      ],
-                    ),
+                  SettingsDecisionCostFields(
+                    scale: scale,
+                    otpCostController: _otpCostController,
+                    otpStopsController: _otpStopsController,
+                    reviewCostController: _reviewCostController,
+                    onOtpCostChanged: _viewModel.setOtpCostText,
+                    onOtpStopsChanged: _viewModel.setOtpStopsPercentText,
+                    onReviewCostChanged: _viewModel.setReviewCostText,
                   ),
                   SizedBox(height: scale * 10),
                   AppCard(
@@ -258,43 +228,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   SizedBox(height: scale * 10),
-                  AppCard(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: scale * 16,
-                      vertical: scale * 4,
-                    ),
-                    borderRadius: AppRadii.lg,
-                    boxShadow: subtleCardShadow(),
-                    child: Column(
-                      children: [
-                        NotificationSwitchRow(
-                          switchKey:
-                              const ValueKey('settings-high-risk-switch'),
-                          label: 'Cases over \$1,000 at risk',
-                          value: _viewModel.notifyHighRiskCases,
-                          onChanged: _viewModel.toggleHighRiskCases,
-                          scale: scale,
-                        ),
-                        const Divider(height: 1, color: AppColors.border),
-                        NotificationSwitchRow(
-                          switchKey:
-                              const ValueKey('settings-expired-otp-switch'),
-                          label: 'Expired OTPs',
-                          value: _viewModel.notifyExpiredOtps,
-                          onChanged: _viewModel.toggleExpiredOtps,
-                          scale: scale,
-                        ),
-                        const Divider(height: 1, color: AppColors.border),
-                        NotificationSwitchRow(
-                          switchKey:
-                              const ValueKey('settings-daily-summary-switch'),
-                          label: 'Daily summary',
-                          value: _viewModel.notifyDailySummary,
-                          onChanged: _viewModel.toggleDailySummary,
-                          scale: scale,
-                        ),
-                      ],
-                    ),
+                  SettingsNotificationFields(
+                    scale: scale,
+                    notifyHighRiskCases: _viewModel.notifyHighRiskCases,
+                    notifyExpiredOtps: _viewModel.notifyExpiredOtps,
+                    notifyDailySummary: _viewModel.notifyDailySummary,
+                    onHighRiskChanged: _viewModel.toggleHighRiskCases,
+                    onExpiredOtpsChanged: _viewModel.toggleExpiredOtps,
+                    onDailySummaryChanged: _viewModel.toggleDailySummary,
                   ),
                   SizedBox(height: scale * 12),
                   AppCard(
