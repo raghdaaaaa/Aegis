@@ -14,14 +14,14 @@ class VerificationStatusCard extends StatelessWidget {
     required this.status,
     required this.remainingText,
     required this.progress,
-    required this.resendCount,
+    required this.previewRestartCount,
     required this.scale,
   });
 
   final VerificationStatus status;
   final String remainingText;
   final double progress;
-  final int resendCount;
+  final int previewRestartCount;
   final double scale;
 
   @override
@@ -48,8 +48,8 @@ class VerificationStatusCard extends StatelessWidget {
     };
 
     final subtitle = switch (status) {
-      VerificationStatus.waiting => resendCount > 0
-          ? 'Preview timer restarted locally ($resendCount×) — no SMS sent'
+      VerificationStatus.waiting => previewRestartCount > 0
+          ? 'Preview timer restarted locally ($previewRestartCount×) — no SMS sent'
           : 'Local OTP preview only — no SMS is sent',
       VerificationStatus.verified =>
         'Confirmed in local preview — no SMS backend is connected yet',
@@ -277,13 +277,13 @@ class VerificationProgressCard extends StatelessWidget {
   const VerificationProgressCard({
     required this.config,
     required this.status,
-    required this.resendCount,
+    required this.previewRestartCount,
     required this.scale,
   });
 
   final OtpSessionConfig config;
   final VerificationStatus status;
-  final int resendCount;
+  final int previewRestartCount;
   final double scale;
 
   @override
@@ -332,7 +332,7 @@ class VerificationProgressCard extends StatelessWidget {
         state: StepVisualState.completed,
       ),
       (
-        title: resendCount > 0 ? 'OTP preview restarted ($resendCount×)' : 'OTP preview',
+        title: previewRestartCount > 0 ? 'OTP preview restarted ($previewRestartCount×)' : 'OTP preview',
         subtitle: config.otpPreviewSubtitle,
         state: StepVisualState.completed,
       ),
@@ -479,7 +479,7 @@ class VerificationBottomBar extends StatelessWidget {
   const VerificationBottomBar({
     required this.status,
     required this.scale,
-    required this.onResend,
+    required this.onRestartPreview,
     required this.onEscalate,
     required this.onCompleteVerified,
     required this.onCompleteEscalated,
@@ -487,7 +487,7 @@ class VerificationBottomBar extends StatelessWidget {
 
   final VerificationStatus status;
   final double scale;
-  final VoidCallback onResend;
+  final VoidCallback onRestartPreview;
   final VoidCallback onEscalate;
   final VoidCallback onCompleteVerified;
   final VoidCallback onCompleteEscalated;
@@ -507,7 +507,7 @@ class VerificationBottomBar extends StatelessWidget {
           Expanded(
             child: AppSecondaryButton(
               label: 'Restart preview',
-              onPressed: onResend,
+              onPressed: onRestartPreview,
             ),
           ),
           SizedBox(width: scale * 10),
@@ -527,7 +527,7 @@ class VerificationBottomBar extends StatelessWidget {
           child: SizedBox(
             height: scale * 46,
             child: OutlinedButton(
-              onPressed: onResend,
+              onPressed: onRestartPreview,
               style: OutlinedButton.styleFrom(
                 backgroundColor: AppColors.white,
                 foregroundColor: AppColors.navy,
