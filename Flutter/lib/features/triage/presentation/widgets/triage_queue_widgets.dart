@@ -169,12 +169,6 @@ class TriageCaseCard extends StatelessWidget {
                   letterSpacing: 0,
                 ),
               ),
-              if (triageCase.actionCosts.isNotEmpty) ...[
-                SizedBox(height: scale * 18),
-                const TriageSectionLabel('COST OF EACH ACTION'),
-                SizedBox(height: scale * 10),
-                TriageActionCostBars(costs: triageCase.actionCosts),
-              ],
               SizedBox(height: scale * 18),
               const TriageSectionLabel('WHY IT WAS FLAGGED'),
               SizedBox(height: scale * 10),
