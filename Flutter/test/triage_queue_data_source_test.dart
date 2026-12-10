@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:aegis/features/payment_check/data/data_sources/demo_transaction_data_source.dart';
 import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -65,9 +66,9 @@ void main() {
       );
     });
 
-    final source = TriageQueueDataSource(
-      transactions: _TestDemoTransactionDataSource(client),
-    );
+    final demoSource = _TestDemoTransactionDataSource(client);
+    final source = TriageQueueDataSource(transactions: demoSource);
+    addTearDown(demoSource.dispose);
     addTearDown(source.dispose);
 
     final cases = await source.getFlaggedCases(limit: 2);
