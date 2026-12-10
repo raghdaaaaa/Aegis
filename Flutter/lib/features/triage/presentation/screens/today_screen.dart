@@ -10,6 +10,7 @@ import 'package:aegis/core/widgets/app_bottom_nav.dart';
 
 import '../../../activity/presentation/screens/activity_screen.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
+import '../../../model_health/data/data_sources/backend_status_data_source.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../data/models/triage_models.dart';
 import '../../data/data_sources/triage_queue_data_source.dart';
@@ -22,9 +23,11 @@ class TodayScreen extends StatefulWidget {
   const TodayScreen({
     super.key,
     this.dashboardDataSource,
+    this.backendStatusDataSource,
   });
 
   final TriageQueueDataSource? dashboardDataSource;
+  final BackendStatusDataSource? backendStatusDataSource;
 
   static void open(BuildContext context) {
     final navigator = Navigator.of(context);
@@ -133,7 +136,9 @@ class _TodayScreenState extends State<TodayScreen> {
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const SettingsScreen(),
+        builder: (_) => SettingsScreen(
+          backendStatusDataSource: widget.backendStatusDataSource,
+        ),
       ),
     );
   }
