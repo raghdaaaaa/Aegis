@@ -333,7 +333,7 @@ class VerificationProgressCard extends StatelessWidget {
       ),
       (
         title: resendCount > 0 ? 'OTP preview restarted ($resendCount×)' : 'OTP preview',
-        subtitle: config.codeSentSubtitle,
+        subtitle: config.otpPreviewSubtitle,
         state: StepVisualState.completed,
       ),
       (
