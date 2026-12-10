@@ -208,7 +208,7 @@ void main() {
       expect(find.text('Expired'), findsOneWidget);
       expect(find.text('Verification code expired'), findsOneWidget);
 
-      await tester.tap(find.text('Resend code'));
+      await tester.tap(find.text('Restart preview'));
       await tester.pumpAndSettle();
       expect(find.text('5:00'), findsOneWidget);
 
