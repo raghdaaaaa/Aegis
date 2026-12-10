@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
-import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 
 import '../../data/models/triage_models.dart';
@@ -50,16 +49,8 @@ class FraudStoppedScreen extends StatelessWidget {
                       children: [
                         FraudHeroCard(triageCase: triageCase, scale: scale),
                         SizedBox(height: scale * 14),
-                        FollowUpChecklistCard(scale: scale),
+                        FraudActionNoticeCard(scale: scale),
                         SizedBox(height: scale * 12),
-                        Text(
-                          'Follow-up steps are proposals; local preview only',
-                          textAlign: TextAlign.center,
-                          style: AppTypography.caption.copyWith(
-                            fontSize: 10.5,
-                            letterSpacing: 0,
-                          ),
-                        ),
                       ],
                     ),
                   ),

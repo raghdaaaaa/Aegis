@@ -10,23 +10,34 @@ import 'package:aegis/core/widgets/app_bottom_nav.dart';
 
 import '../../../activity/presentation/screens/activity_screen.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
+import '../../../model_health/data/data_sources/backend_status_data_source.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../data/models/triage_models.dart';
 import '../../data/data_sources/triage_queue_data_source.dart';
 import '../widgets/today_widgets.dart';
 import 'case_details_screen.dart';
 import 'triage_screen.dart';
-import 'verification_screen.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({
     super.key,
     this.dashboardDataSource,
+    this.backendStatusDataSource,
+    this.activityScreenBuilder,
+    this.savingsScreenBuilder,
+    this.profileInitials = '—',
   });
 
   final TriageQueueDataSource? dashboardDataSource;
+  final BackendStatusDataSource? backendStatusDataSource;
+  final WidgetBuilder? activityScreenBuilder;
+  final WidgetBuilder? savingsScreenBuilder;
+  final String profileInitials;
 
-  static void open(BuildContext context) {
+  static void open(
+    BuildContext context, {
+    TriageQueueDataSource? dashboardDataSource,
+  }) {
     final navigator = Navigator.of(context);
     Route<dynamic>? existingRoute;
     for (final route in _TodayScreenState._activeRoutes) {
@@ -43,7 +54,7 @@ class TodayScreen extends StatefulWidget {
 
     navigator.pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => const TodayScreen(),
+        builder: (_) => TodayScreen(dashboardDataSource: dashboardDataSource),
       ),
     );
   }
@@ -57,6 +68,8 @@ class _TodayScreenState extends State<TodayScreen> {
   late final TriageQueueDataSource _dashboardDataSource;
   late final bool _ownsDashboardDataSource;
   TodayDashboardSnapshot? _dashboard;
+  String? _loadError;
+  bool _isLoading = true;
   Route<dynamic>? _route;
 
   @override
@@ -67,15 +80,27 @@ class _TodayScreenState extends State<TodayScreen> {
         widget.dashboardDataSource ?? TriageQueueDataSource();
     unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
-    if (_ownsDashboardDataSource) unawaited(_loadDashboard());
+    unawaited(_loadDashboard());
   }
 
   Future<void> _loadDashboard() async {
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
+    }
     try {
       final result = await _dashboardDataSource.getDashboard();
       if (mounted) setState(() => _dashboard = result);
-    } catch (_) {
-      if (mounted) setState(() => _dashboard = null);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loadError = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -108,7 +133,7 @@ class _TodayScreenState extends State<TodayScreen> {
   Future<void> _openTriageQueue(BuildContext context) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const TriageScreen(),
+        builder: (_) => TriageScreen(dataSource: _dashboardDataSource),
       ),
     );
     if (mounted) await _loadDashboard();
@@ -117,7 +142,7 @@ class _TodayScreenState extends State<TodayScreen> {
   void _openActivity(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const ActivityScreen(),
+        builder: widget.activityScreenBuilder ?? (_) => const ActivityScreen(),
       ),
     );
   }
@@ -125,7 +150,7 @@ class _TodayScreenState extends State<TodayScreen> {
   void _openSavings(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const SavingsScreen(),
+        builder: widget.savingsScreenBuilder ?? (_) => const SavingsScreen(),
       ),
     );
   }
@@ -133,7 +158,9 @@ class _TodayScreenState extends State<TodayScreen> {
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const SettingsScreen(),
+        builder: (_) => SettingsScreen(
+          backendStatusDataSource: widget.backendStatusDataSource,
+        ),
       ),
     );
   }
@@ -142,21 +169,13 @@ class _TodayScreenState extends State<TodayScreen> {
     BuildContext context,
     TodayAttentionEntry entry,
   ) async {
-    final decision = entry.opensVerification
-        ? await Navigator.of(context).push<TriageDecision>(
-            MaterialPageRoute<TriageDecision>(
-              builder: (_) => VerificationScreen(
-                triageCase: entry.triageCase,
-              ),
-            ),
-          )
-        : await Navigator.of(context).push<TriageDecision>(
-            MaterialPageRoute<TriageDecision>(
-              builder: (_) => CaseDetailsScreen(
-                triageCase: entry.triageCase,
-              ),
-            ),
-          );
+    final decision = await Navigator.of(context).push<TriageDecision>(
+      MaterialPageRoute<TriageDecision>(
+        builder: (_) => CaseDetailsScreen(
+          triageCase: entry.triageCase,
+        ),
+      ),
+    );
 
     if (!mounted || decision == null) return;
     try {
@@ -172,6 +191,13 @@ class _TodayScreenState extends State<TodayScreen> {
         ),
       );
     }
+  }
+
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
   }
 
   @override
@@ -201,6 +227,8 @@ class _TodayScreenState extends State<TodayScreen> {
                       children: [
                         TodayHeader(
                           scale: scale,
+                          greeting: _greeting,
+                          profileInitials: widget.profileInitials,
                           onTapProfile: () => _openSettings(context),
                         ),
                         SizedBox(height: scale * 17.56),
@@ -216,7 +244,7 @@ class _TodayScreenState extends State<TodayScreen> {
                               ? '—'
                               : '\$ ${_dashboard!.confirmedFraudValue.toStringAsFixed(0)}',
                           reviewedCount: _dashboard?.reviewedCount,
-                          otpSentCount: _dashboard?.otpSentCount,
+                          otpPreviewCount: _dashboard?.otpPreviewCount,
                         ),
                         SizedBox(height: scale * 19.76),
                         NeedsAttentionHeader(
@@ -224,12 +252,40 @@ class _TodayScreenState extends State<TodayScreen> {
                           onSeeAll: () => _openTriageQueue(context),
                         ),
                         SizedBox(height: scale * 10.97),
-                        NeedsAttentionCard(
-                          scale: scale,
-                          entries: _dashboard?.attentionEntries ?? const [],
-                          onSelectEntry: (entry) =>
-                              _openAttentionEntry(context, entry),
-                        ),
+                        if (_isLoading && _dashboard == null)
+                          const Center(child: CircularProgressIndicator())
+                        else if (_loadError != null && _dashboard == null)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: scale * 18),
+                            child: Column(
+                              children: [
+                                Text(
+                                  'Dashboard unavailable: $_loadError',
+                                  textAlign: TextAlign.center,
+                                ),
+                                TextButton(
+                                  onPressed: _loadDashboard,
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          )
+                        else ...[
+                          if (_loadError != null)
+                            Padding(
+                              padding: EdgeInsets.only(bottom: scale * 8),
+                              child: Text(
+                                'Could not refresh dashboard. Showing the last available data.',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          NeedsAttentionCard(
+                            scale: scale,
+                            entries: _dashboard?.attentionEntries ?? const [],
+                            onSelectEntry: (entry) =>
+                                _openAttentionEntry(context, entry),
+                          ),
+                        ],
                       ],
                     ),
                   ),

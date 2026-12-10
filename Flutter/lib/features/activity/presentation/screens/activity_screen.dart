@@ -10,6 +10,7 @@ import '../../../payment_check/data/models/demo_transaction_models.dart';
 import '../../../payment_check/data/view_model/demo_transaction_view_model.dart';
 import '../../../payment_check/presentation/screens/check_payment_screen.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
+import '../../../triage/data/data_sources/triage_queue_data_source.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../data/models/activity_models.dart';
@@ -24,9 +25,16 @@ import '../widgets/activity_tab_bar.dart';
 import '../widgets/activity_transaction_row.dart';
 
 class ActivityScreen extends StatefulWidget {
-  const ActivityScreen({super.key, this.viewModel});
+  const ActivityScreen({
+    super.key,
+    this.viewModel,
+    this.transactionsViewModel,
+    this.dashboardDataSource,
+  });
 
   final ActivityViewModel? viewModel;
+  final DemoTransactionViewModel? transactionsViewModel;
+  final TriageQueueDataSource? dashboardDataSource;
 
   @override
   State<ActivityScreen> createState() => _ActivityScreenState();
@@ -37,6 +45,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   late final bool _ownsViewModel;
   late final TextEditingController _searchController;
   late final DemoTransactionViewModel _transactionsViewModel;
+  late final bool _ownsTransactionsViewModel;
 
   @override
   void initState() {
@@ -45,9 +54,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
     _viewModel = widget.viewModel ?? ActivityViewModel();
     _searchController = TextEditingController(text: _viewModel.searchQuery);
     _viewModel.addListener(_onViewModelChanged);
-    _transactionsViewModel = DemoTransactionViewModel()
-      ..addListener(_onTransactionsChanged);
-    if (_ownsViewModel) {
+    _ownsTransactionsViewModel = widget.transactionsViewModel == null;
+    _transactionsViewModel = widget.transactionsViewModel ?? DemoTransactionViewModel();
+    _transactionsViewModel.addListener(_onTransactionsChanged);
+    if (_ownsViewModel && _ownsTransactionsViewModel) {
       _transactionsViewModel.loadTransactions();
     }
   }
@@ -55,7 +65,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   @override
   void dispose() {
     _transactionsViewModel.removeListener(_onTransactionsChanged);
-    _transactionsViewModel.dispose();
+    if (_ownsTransactionsViewModel) _transactionsViewModel.dispose();
     _viewModel.removeListener(_onViewModelChanged);
     _searchController.dispose();
     if (_ownsViewModel) _viewModel.dispose();
@@ -104,14 +114,16 @@ class _ActivityScreenState extends State<ActivityScreen> {
       timeLabel: time,
       amountLabel: '\$ ${transaction.amount.toStringAsFixed(2)}',
       action: null,
-      decisionLabel: 'Not checked',
+      decisionLabel: 'Decision unavailable',
       status: ActivityStatus.neutral,
     );
   }
 
   void _openCheckPayment() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const CheckPaymentScreen(),
+      builder: (_) => CheckPaymentScreen(
+        transactionsViewModel: _transactionsViewModel,
+      ),
     ));
   }
 
@@ -119,11 +131,15 @@ class _ActivityScreenState extends State<ActivityScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => CheckPaymentScreen(
         initialTransactionId: transactionId,
+        transactionsViewModel: _transactionsViewModel,
       ),
     ));
   }
 
-  void _openToday() => TodayScreen.open(context);
+  void _openToday() => TodayScreen.open(
+        context,
+        dashboardDataSource: widget.dashboardDataSource,
+      );
 
   void _openTriage() {
     Navigator.of(context).push(MaterialPageRoute<void>(

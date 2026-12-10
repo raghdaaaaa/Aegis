@@ -88,34 +88,7 @@ class CostsView extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: scale * 12),
-        AppCard(
-          color: AppColors.warm,
-          borderRadius: AppRadii.md,
-          padding: EdgeInsets.all(scale * 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.info_outline_rounded,
-                size: 16,
-                color: AppColors.teal,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Cost figures are local sample estimates comparing expected fraud loss against SMS verification and review handling.',
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.navy,
-                    fontSize: 11.5,
-                    height: 1.35,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+
       ],
     );
   }

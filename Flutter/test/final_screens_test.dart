@@ -1,15 +1,17 @@
 import 'dart:async';
 
-import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
+import 'package:aegis/features/auth/data/services/auth_service.dart';
 import 'package:aegis/features/model_health/data/data_sources/backend_status_data_source.dart';
 import 'package:aegis/features/model_health/data/models/backend_status.dart';
 import 'package:aegis/features/model_health/presentation/screens/model_health_screen.dart';
+import 'package:aegis/features/payment_check/data/data_sources/demo_transaction_data_source.dart';
+import 'package:aegis/features/payment_check/data/models/demo_transaction_models.dart';
+import 'package:aegis/features/payment_check/data/view_model/demo_transaction_view_model.dart';
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
-import 'package:aegis/features/payment_check/presentation/screens/decision_screen.dart';
+import 'package:aegis/features/payment_check/presentation/screens/demo_decision_screen.dart';
 import 'package:aegis/features/savings/data/models/savings_models.dart';
 import 'package:aegis/features/savings/data/view_model/savings_view_model.dart';
 import 'package:aegis/features/savings/presentation/screens/savings_screen.dart';
-import 'package:aegis/features/settings/data/view_model/settings_view_model.dart';
 import 'package:aegis/features/settings/presentation/screens/settings_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
 import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
@@ -19,9 +21,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('DecisionScreen', () {
-    testWidgets('renders the empty decision state without overflow',
+  group('DemoDecisionScreen', () {
+    testWidgets('renders the prediction returned by the API across viewports',
         (tester) async {
+      final result = DemoPrediction(
+        transaction: DemoTransaction(
+          id: 'tx-1',
+          merchant: 'Example Store',
+          category: 'grocery_pos',
+          amount: 120.5,
+          dateTime: DateTime(2020, 6, 21, 12, 14),
+          card: '•••• 1234',
+        ),
+        isFraud: true,
+        selectedSystem: 'xgboost',
+        rawProbability: 0.91,
+        calibratedSupervisedProbability: 0.88,
+        calibratedAnomalyProbability: 0.82,
+        calibratedHybridProbability: 0.86,
+        threshold: 0.5,
+        transactionIndex: 4,
+      );
+
       for (final size in const [
         Size(320, 480),
         Size(360, 799),
@@ -29,31 +50,53 @@ void main() {
       ]) {
         await _setViewport(tester, size);
         await tester.pumpWidget(
-          MaterialApp(home: DecisionScreen(key: ValueKey(size))),
+          MaterialApp(
+            home: DemoDecisionScreen(key: ValueKey(size), result: result),
+          ),
         );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Decision'), findsOneWidget);
-        expect(find.text('No decision available'), findsOneWidget);
-        expect(
-          find.text('Decision details will appear here after the API responds.'),
-          findsOneWidget,
-        );
+        expect(find.text('Potential fraud detected'), findsOneWidget);
+        expect(find.text('Example Store'), findsOneWidget);
+        expect(find.text('Fraud probability'), findsOneWidget);
+        expect(find.text('91.00%'), findsOneWidget);
+        expect(find.text('Decision threshold'), findsOneWidget);
+        expect(find.text('50.00%'), findsOneWidget);
+        expect(find.text('XGBOOST'), findsOneWidget);
+        expect(find.text('Model scores'), findsOneWidget);
         expect(find.text('Check another'), findsOneWidget);
       }
     });
+  });
 
-    testWidgets('CheckPaymentScreen presents the demo API flow',
+  group('CheckPaymentScreen', () {
+    testWidgets('CheckPaymentScreen shows the empty API state without a selection',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: CheckPaymentScreen()));
+      final viewModel = DemoTransactionViewModel(
+        dataSource: _EmptyDemoTransactionDataSource(),
+      );
+      addTearDown(viewModel.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CheckPaymentScreen(transactionsViewModel: viewModel),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Check a payment'), findsOneWidget);
       expect(find.text('Select transaction'), findsOneWidget);
+      expect(find.text('No demo transactions are available.'), findsOneWidget);
       expect(find.text('Get decision'), findsOneWidget);
-      expect(find.textContaining('Request failed (400)'), findsOneWidget);
+      final decisionButton = tester.widget<FilledButton>(
+        find.ancestor(
+          of: find.text('Get decision'),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(decisionButton.onPressed, isNull);
       expect(tester.takeException(), isNull);
     });
   });
@@ -111,7 +154,7 @@ group('SavingsScreen', () {
   });
 
   group('ModelHealthScreen', () {
-    testWidgets('renders metrics, outcomes, and comparison table without overflow',
+    testWidgets('renders live backend status without placeholder model metrics',
         (tester) async {
       for (final size in const [
         Size(320, 480),
@@ -131,8 +174,8 @@ group('SavingsScreen', () {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Model health'), findsOneWidget);
-        expect(find.text('Not connected'), findsOneWidget);
-        expect(find.text('Model details unavailable'), findsOneWidget);
+        expect(find.text('Needs attention'), findsOneWidget);
+        expect(find.text('Model details unavailable'), findsNothing);
         expect(find.text('Online'), findsOneWidget);
         expect(find.text('Not available'), findsNWidgets(2));
         expect(find.text('Not ready'), findsOneWidget);
@@ -142,7 +185,7 @@ group('SavingsScreen', () {
   });
 
   group('SettingsScreen', () {
-    testWidgets('renders profile, costs, switches, and sign out without overflow',
+    testWidgets('renders account details and available settings actions across viewports',
         (tester) async {
       for (final size in const [
         Size(320, 480),
@@ -151,59 +194,42 @@ group('SavingsScreen', () {
       ]) {
         await _setViewport(tester, size);
         await tester.pumpWidget(
-          MaterialApp(home: SettingsScreen(key: ValueKey(size))),
+          MaterialApp(
+            home: SettingsScreen(
+              key: ValueKey(size),
+              backendStatusDataSource: _FakeBackendStatusDataSource(),
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
         expect(find.text('Settings'), findsOneWidget);
-        expect(find.text('Decision costs'), findsOneWidget);
-        expect(find.text('OTP cost'), findsOneWidget);
-        expect(find.text('OTP stops'), findsOneWidget);
-        expect(find.text('Review cost'), findsOneWidget);
-        expect(find.textContaining('Verify when expected loss is above', findRichText: true), findsOneWidget);
-        expect(find.text('Cases over \$1,000 at risk'), findsOneWidget);
-        expect(find.text('Expired OTPs'), findsOneWidget);
-        expect(find.text('Daily summary'), findsOneWidget);
+        expect(find.text('Aegis analyst'), findsOneWidget);
+        expect(find.text('Account details unavailable'), findsOneWidget);
+        expect(find.text('Model health'), findsOneWidget);
         expect(find.text('Sign out'), findsOneWidget);
+        expect(find.text('OTP cost'), findsNothing);
+        expect(find.text('Daily summary'), findsNothing);
       }
     });
 
-    testWidgets(
-        'updates thresholds, notification toggles, opens Model Health, and signs out',
+    testWidgets('opens Model Health and signs out through the auth service',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      final viewModel = SettingsViewModel();
-      addTearDown(viewModel.dispose);
+      final authService = _FakeAuthService();
 
       await tester.pumpWidget(
-        MaterialApp(home: SettingsScreen(viewModel: viewModel)),
+        MaterialApp(
+          home: SettingsScreen(
+            authService: authService,
+            backendStatusDataSource: _FakeBackendStatusDataSource(),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.byKey(const ValueKey('settings-otp-cost-field')),
-        '2.00',
-      );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Verify when expected loss is above', findRichText: true), findsOneWidget);
-
-      expect(viewModel.notifyDailySummary, isFalse);
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('settings-daily-summary-switch')),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey('settings-daily-summary-switch')),
-      );
-      await tester.pumpAndSettle();
-      expect(viewModel.notifyDailySummary, isTrue);
-
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('settings-model-health-link')),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey('settings-model-health-link')),
-      );
+      await tester.tap(find.byKey(const ValueKey('settings-model-health-link')));
       await tester.pumpAndSettle();
       expect(find.byType(ModelHealthScreen), findsOneWidget);
 
@@ -211,18 +237,12 @@ group('SavingsScreen', () {
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Sign out'));
       await tester.tap(find.text('Sign out'));
       await tester.pumpAndSettle();
-      expect(
-        find.text(
-          'End this local preview session and return to the sign-in screen?',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Sign out of your Aegis account?'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
       await tester.pumpAndSettle();
-      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(authService.signOutCalled, isTrue);
     });
   });
 
@@ -241,9 +261,19 @@ group('SavingsScreen', () {
       );
       await tester.pumpAndSettle();
 
+      final dashboardSource = _FakeTriageQueueDataSource();
+      final savingsViewModel = SavingsViewModel();
+      addTearDown(dashboardSource.dispose);
+      addTearDown(savingsViewModel.dispose);
       unawaited(
         navigatorKey.currentState!.push(
-          MaterialPageRoute<void>(builder: (_) => const TodayScreen()),
+          MaterialPageRoute<void>(
+            builder: (_) => TodayScreen(
+              dashboardDataSource: dashboardSource,
+              backendStatusDataSource: _FakeBackendStatusDataSource(),
+              savingsScreenBuilder: (_) => SavingsScreen(viewModel: savingsViewModel),
+            ),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -325,8 +355,26 @@ class _FakeTriageQueueDataSource extends TriageQueueDataSource {
       queueCount: 0,
       confirmedFraudValue: 0,
       reviewedCount: 0,
-      otpSentCount: 0,
+      otpPreviewCount: 0,
       attentionEntries: [],
     );
+  }
+}
+
+
+class _EmptyDemoTransactionDataSource extends DemoTransactionDataSource {
+  @override
+  Future<List<DemoTransaction>> getTransactions({
+    int limit = 50,
+    int offset = 0,
+  }) async => [];
+}
+
+class _FakeAuthService extends AuthService {
+  bool signOutCalled = false;
+
+  @override
+  Future<void> signOut() async {
+    signOutCalled = true;
   }
 }

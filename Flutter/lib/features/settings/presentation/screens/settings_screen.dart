@@ -8,60 +8,36 @@ import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
-import '../widgets/settings_widgets.dart';
-import '../../../auth/presentation/screens/login_screen.dart';
+import '../../../auth/data/services/auth_service.dart';
+import '../../../model_health/data/data_sources/backend_status_data_source.dart';
 import '../../../model_health/presentation/screens/model_health_screen.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
-import '../../data/models/settings_models.dart';
-import '../../data/view_model/settings_view_model.dart';
+import '../widgets/settings_widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
-    this.viewModel,
+    this.authService,
+    this.backendStatusDataSource,
   });
 
-  final SettingsViewModel? viewModel;
+  final AuthService? authService;
+  final BackendStatusDataSource? backendStatusDataSource;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late final SettingsViewModel _viewModel;
-  late final bool _ownsViewModel;
-
-  late final TextEditingController _otpCostController;
-  late final TextEditingController _otpStopsController;
-  late final TextEditingController _reviewCostController;
+  late final AuthService _authService;
 
   @override
   void initState() {
     super.initState();
-    _ownsViewModel = widget.viewModel == null;
-    _viewModel = widget.viewModel ??
-        SettingsViewModel(defaults: _currentUserDefaults());
-    _otpCostController = TextEditingController(text: _viewModel.otpCostText);
-    _otpStopsController =
-        TextEditingController(text: _viewModel.otpStopsPercentText);
-    _reviewCostController =
-        TextEditingController(text: _viewModel.reviewCostText);
-    _viewModel.addListener(_onViewModelChanged);
+    _authService = widget.authService ?? AuthService();
   }
 
-  @override
-  void dispose() {
-    _viewModel.removeListener(_onViewModelChanged);
-    _otpCostController.dispose();
-    _otpStopsController.dispose();
-    _reviewCostController.dispose();
-    if (_ownsViewModel) {
-      _viewModel.dispose();
-    }
-    super.dispose();
-  }
-
-  SettingsDefaults _currentUserDefaults() {
+  ({String initials, String title, String summary}) _profile() {
     final user = Firebase.apps.isEmpty ? null : FirebaseAuth.instance.currentUser;
     final name = user?.displayName?.trim() ?? '';
     final email = user?.email?.trim() ?? '';
@@ -72,33 +48,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
             .take(2)
             .map((part) => part[0].toUpperCase())
             .join()
-        : (email.isNotEmpty ? email[0].toUpperCase() : '—');
+        : email.isNotEmpty
+            ? email[0].toUpperCase()
+            : '—';
 
-    return SettingsDefaults(
-      profile: AnalystProfile(
-        initials: initials,
-        roleTitle: name.isNotEmpty ? name : 'Aegis analyst',
-        teamSummary: email,
-      ),
-      otpCostText: '',
-      otpStopsPercentText: '',
-      reviewCostText: '',
-      notifyHighRiskCases: false,
-      notifyExpiredOtps: false,
-      notifyDailySummary: false,
+    return (
+      initials: initials,
+      title: name.isNotEmpty ? name : 'Aegis analyst',
+      summary: email.isNotEmpty ? email : 'Account details unavailable',
     );
-  }
-
-  void _onViewModelChanged() {
-    if (mounted) {
-      setState(() {});
-    }
   }
 
   void _openModelHealth() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const ModelHealthScreen(),
+        builder: (_) => ModelHealthScreen(
+          dataSource: widget.backendStatusDataSource,
+        ),
       ),
     );
   }
@@ -113,7 +79,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: AppTypography.title.copyWith(fontSize: 17),
         ),
         content: Text(
-          'End this local preview session and return to the sign-in screen?',
+          'Sign out of your Aegis account?',
           style: AppTypography.bodySmall.copyWith(color: AppColors.navy),
         ),
         actions: [
@@ -131,19 +97,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     if (!mounted || shouldSignOut != true) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const LoginScreen(),
-      ),
-    );
+    try {
+      await _authService.signOut();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not sign out: $error')),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final scale = AppResponsive.scale(context, 1);
     final pagePadding = AppResponsive.pagePadding(context);
+    final profile = _profile();
     final canPop = Navigator.of(context).canPop();
-    final profile = _viewModel.profile;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -185,95 +154,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SizedBox(height: scale * 16),
                   SettingsProfileCard(
                     initials: profile.initials,
-                    roleTitle: profile.roleTitle,
-                    teamSummary: profile.teamSummary,
+                    roleTitle: profile.title,
+                    teamSummary: profile.summary,
                     scale: scale,
-                    onTap: _openModelHealth,
                   ),
-                  SizedBox(height: scale * 18),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Decision costs',
-                          style: AppTypography.title.copyWith(
-                            fontSize: 15,
-                            letterSpacing: -0.1,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        'Admin',
-                        style: AppTypography.caption.copyWith(
-                          fontSize: 10.5,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: scale * 10),
-                  SettingsDecisionCostFields(
-                    scale: scale,
-                    otpCostController: _otpCostController,
-                    otpStopsController: _otpStopsController,
-                    reviewCostController: _reviewCostController,
-                    onOtpCostChanged: _viewModel.setOtpCostText,
-                    onOtpStopsChanged: _viewModel.setOtpStopsPercentText,
-                    onReviewCostChanged: _viewModel.setReviewCostText,
-                  ),
-                  SizedBox(height: scale * 10),
-                  AppCard(
-                    color: AppColors.warm,
-                    borderRadius: AppRadii.md,
-                    padding: EdgeInsets.all(scale * 13),
-                    child: Text.rich(
-                      TextSpan(
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.navy,
-                          fontSize: 11,
-                          height: 1.35,
-                          letterSpacing: 0,
-                        ),
-                        children: [
-                          const TextSpan(
-                            text: 'Verify when expected loss is above ',
-                          ),
-                          TextSpan(
-                            text: _viewModel.verifyThresholdLabel,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          const TextSpan(text: ' · review above '),
-                          TextSpan(
-                            text: _viewModel.reviewThresholdLabel,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: scale * 18),
-                  Text(
-                    'Notifications',
-                    style: AppTypography.title.copyWith(
-                      fontSize: 15,
-                      letterSpacing: -0.1,
-                    ),
-                  ),
-                  SizedBox(height: scale * 10),
-                  SettingsNotificationFields(
-                    scale: scale,
-                    notifyHighRiskCases: _viewModel.notifyHighRiskCases,
-                    notifyExpiredOtps: _viewModel.notifyExpiredOtps,
-                    notifyDailySummary: _viewModel.notifyDailySummary,
-                    onHighRiskChanged: _viewModel.toggleHighRiskCases,
-                    onExpiredOtpsChanged: _viewModel.toggleExpiredOtps,
-                    onDailySummaryChanged: _viewModel.toggleDailySummary,
-                  ),
-                  SizedBox(height: scale * 12),
+                  SizedBox(height: scale * 14),
                   AppCard(
                     padding: EdgeInsets.zero,
                     borderRadius: AppRadii.md,
-                    boxShadow: subtleCardShadow(),
                     child: InkWell(
                       key: const ValueKey('settings-model-health-link'),
                       onTap: _openModelHealth,
@@ -297,8 +185,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                             ),
                             const TriageStatusPill(
-                              label: 'Not connected',
-                              tone: TriageTone.amber,
+                              label: 'View status',
+                              tone: TriageTone.neutral,
                               horizontalPadding: 9,
                               verticalPadding: 3,
                               fontSize: 10,

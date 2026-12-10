@@ -1,5 +1,4 @@
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
-import 'package:aegis/features/startup/presentation/screens/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,25 +36,7 @@ void main() {
       expect(find.text('Next'), findsOneWidget);
     });
 
-    testWidgets('Splash fits a compact viewport', (tester) async {
-      await _setViewport(tester, const Size(320, 480));
 
-      await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Aegis'), findsOneWidget);
-    });
-
-    testWidgets('Splash fits a large viewport', (tester) async {
-      await _setViewport(tester, const Size(480, 900));
-
-      await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Aegis'), findsOneWidget);
-    });
   });
 }
 

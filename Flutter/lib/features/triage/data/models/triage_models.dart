@@ -1,6 +1,6 @@
 enum TriageSignalLevel { neutral, positive, warning, critical }
 
-enum TriageDecision { legit, fraud, otpSent, escalated }
+enum TriageDecision { legit, fraud, otpPreview, escalated }
 
 enum VerificationStatus { waiting, verified, expired, escalated }
 
@@ -102,7 +102,7 @@ class OtpSessionConfig {
   const OtpSessionConfig({
     required this.flaggedTitle,
     required this.flaggedSubtitle,
-    required this.codeSentSubtitle,
+    required this.providerStatusLabel,
     required this.initialRemaining,
     required this.totalDuration,
     this.initialStatus = VerificationStatus.waiting,
@@ -110,7 +110,7 @@ class OtpSessionConfig {
 
   final String flaggedTitle;
   final String flaggedSubtitle;
-  final String codeSentSubtitle;
+  final String providerStatusLabel;
   final Duration initialRemaining;
   final Duration totalDuration;
   final VerificationStatus initialStatus;
@@ -179,7 +179,6 @@ class TodayAttentionEntry {
     required this.displayDescription,
     required this.displayStatus,
     required this.level,
-    this.opensVerification = false,
   });
 
   final TriageCase triageCase;
@@ -188,7 +187,6 @@ class TodayAttentionEntry {
   final String displayDescription;
   final String displayStatus;
   final TriageSignalLevel level;
-  final bool opensVerification;
 }
 
 
@@ -197,13 +195,13 @@ class TodayDashboardSnapshot {
     required this.queueCount,
     required this.confirmedFraudValue,
     required this.reviewedCount,
-    required this.otpSentCount,
+    required this.otpPreviewCount,
     required this.attentionEntries,
   });
 
   final int queueCount;
   final double confirmedFraudValue;
   final int reviewedCount;
-  final int otpSentCount;
+  final int otpPreviewCount;
   final List<TodayAttentionEntry> attentionEntries;
 }

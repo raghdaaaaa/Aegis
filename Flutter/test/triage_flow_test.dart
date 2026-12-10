@@ -1,4 +1,5 @@
 import 'fixtures/triage_test_data.dart';
+import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
 import 'package:aegis/features/triage/data/models/triage_models.dart';
 import 'package:aegis/features/triage/data/view_model/triage_queue_view_model.dart';
 import 'package:aegis/features/triage/data/view_model/verification_view_model.dart';
@@ -19,18 +20,21 @@ void main() {
         Size(480, 900),
       ]) {
         await _setViewport(tester, size);
-        await tester.pumpWidget(const MaterialApp(home: TriageScreen()));
+        final source = _TestTriageQueueDataSource();
+        addTearDown(source.dispose);
+        await tester.pumpWidget(
+          MaterialApp(home: TriageScreen(dataSource: source)),
+        );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Case 1 of 1,978'), findsOneWidget);
+        expect(find.text('Case 1 of 3'), findsOneWidget);
         expect(find.text('76 in 100 risk'), findsOneWidget);
         expect(find.text('ID 108301'), findsOneWidget);
         expect(find.text('\$4,152.73'), findsOneWidget);
         expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
-        expect(find.text('Allow'), findsOneWidget);
-        expect(find.text('Verify'), findsOneWidget);
-        expect(find.text('Review'), findsOneWidget);
+        expect(find.text('Flagged by hybrid model'), findsOneWidget);
+        expect(find.text('Anomaly score 0.93'), findsOneWidget);
         expect(find.text('Open full case'), findsOneWidget);
         expect(find.text('Legit'), findsOneWidget);
         expect(find.text('Fraud'), findsOneWidget);
@@ -45,6 +49,7 @@ void main() {
           TriageTestData.primaryCase,
           TriageTestData.lindBuckridgeCase,
         ],
+        displayTotalCount: 2,
       );
       addTearDown(viewModel.dispose);
 
@@ -55,12 +60,12 @@ void main() {
 
       await tester.tap(find.text('Legit'));
       await tester.pumpAndSettle();
-      expect(find.text('Case 2 of 1,978'), findsOneWidget);
+      expect(find.text('Case 2 of 2'), findsOneWidget);
       expect(find.text('Lind-Buckridge'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Undo last decision'));
       await tester.pumpAndSettle();
-      expect(find.text('Case 1 of 1,978'), findsOneWidget);
+      expect(find.text('Case 1 of 2'), findsOneWidget);
       expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
 
       await tester.tap(find.text('Legit'));
@@ -68,14 +73,14 @@ void main() {
       await tester.tap(find.text('Fraud'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Fraud stopped'), findsOneWidget);
-      await tester.tap(find.text('Next case · 1,976 left'));
+      expect(find.text('Fraud marked'), findsOneWidget);
+      await tester.tap(find.text('Next case · 0 left'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Sample queue reviewed'), findsOneWidget);
-      expect(find.text('Review sample cases again'), findsOneWidget);
+      expect(find.text('Queue reviewed'), findsOneWidget);
+      expect(find.text('Review these cases again'), findsOneWidget);
 
-      await tester.tap(find.text('Review sample cases again'));
+      await tester.tap(find.text('Review these cases again'));
       await tester.pumpAndSettle();
       expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
     });
@@ -89,7 +94,7 @@ void main() {
           TriageTestData.lindBuckridgeCase,
           TriageTestData.fisherSchowalterCase,
         ],
-        displayTotalCount: 1978,
+        displayTotalCount: 3,
       );
       addTearDown(viewModel.dispose);
 
@@ -112,8 +117,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(viewModel.history.last.decision, TriageDecision.fraud);
-      expect(find.text('Fraud stopped'), findsOneWidget);
-      await tester.tap(find.text('Next case · 1,976 left'));
+      expect(find.text('Fraud marked'), findsOneWidget);
+      await tester.tap(find.text('Next case · 1 left'));
       await tester.pumpAndSettle();
       expect(find.text('Fisher-Schowalter'), findsOneWidget);
     });
@@ -141,32 +146,24 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('Case 108301'), findsOneWidget);
         expect(find.text('Review'), findsOneWidget);
-        expect(find.text('Amount vs card average'), findsOneWidget);
-        expect(find.text('Time of day'), findsOneWidget);
-        expect(find.text('Distance to merchant'), findsOneWidget);
-        expect(find.text('Category share on this card'), findsOneWidget);
-        expect(find.textContaining('anomaly model 0.93'), findsOneWidget);
-        expect(find.text('Send OTP'), findsOneWidget);
+        expect(find.textContaining('anomaly probability 0.93'), findsOneWidget);
+        expect(find.text('OTP preview'), findsOneWidget);
 
         await tester.tap(find.text('Costs'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text('EXPECTED COST BY ACTION'), findsOneWidget);
-        expect(find.text('Lowest expected cost'), findsOneWidget);
-        expect(find.text('Cheapest'), findsOneWidget);
+        expect(
+          find.text('Cost estimates are not provided by the prediction API.'),
+          findsOneWidget,
+        );
 
         await tester.tap(find.text('Card history'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text('Card ••4410'), findsOneWidget);
-        expect(find.text('LAST 16 PAYMENTS'), findsOneWidget);
-        expect(find.text('Average \$441'), findsOneWidget);
-        expect(find.text('Latest is 9.4×'), findsOneWidget);
-        expect(find.text('Payments in 24h'), findsOneWidget);
-        expect(find.text('Since last one'), findsOneWidget);
-        expect(find.text('Usual distance'), findsOneWidget);
-        expect(find.text('Recent payments'), findsOneWidget);
-        expect(find.text('Schultz, Simonis and Little'), findsOneWidget);
+        expect(
+          find.text('Card history is not included in the prediction response.'),
+          findsOneWidget,
+        );
       }
     });
   });
@@ -197,15 +194,15 @@ void main() {
         expect(find.text('Verification'), findsOneWidget);
         expect(find.text('Verify'), findsOneWidget);
         expect(find.text('4:12'), findsOneWidget);
-        expect(find.text('Waiting for the cardholder'), findsOneWidget);
+        expect(find.text('Waiting for analyst confirmation'), findsOneWidget);
         expect(find.text('Heller, Gutmann and Zieme'), findsOneWidget);
         expect(find.text('\$107.23'), findsOneWidget);
         expect(find.text('Progress'), findsOneWidget);
-        expect(find.text('Flagged · 1.4 in 100 risk'), findsOneWidget);
-        expect(find.text('Code sent'), findsOneWidget);
-        expect(find.text('Waiting for reply'), findsOneWidget);
+        expect(find.text('Flagged · 1 in 100 risk'), findsOneWidget);
+        expect(find.text('Preview started'), findsOneWidget);
+        expect(find.text('Waiting for local confirmation'), findsOneWidget);
         expect(find.text('Escalate to review'), findsOneWidget);
-        expect(find.text('Resend code'), findsOneWidget);
+        expect(find.text('Restart preview'), findsOneWidget);
         expect(find.text('Escalate now'), findsOneWidget);
       }
     });
@@ -255,7 +252,11 @@ void main() {
     testWidgets('navigates Today -> Triage -> Case Details -> Verification',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: TodayScreen()));
+      final source = _TestTriageQueueDataSource();
+      addTearDown(source.dispose);
+      await tester.pumpWidget(
+        MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Start triage'));
@@ -272,23 +273,15 @@ void main() {
       expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
     });
 
-    testWidgets(
-        'tapping expired attention row opens Verification in expired state',
-        (tester) async {
-      await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: TodayScreen()));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Fisher-Schowalter'));
-      await tester.pumpAndSettle();
-      expect(find.byType(VerificationScreen), findsOneWidget);
-      expect(find.text('Verification code expired'), findsOneWidget);
-    });
 
     testWidgets('tapping attention case, See all, and Triage nav navigates cleanly',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: TodayScreen()));
+      final source = _TestTriageQueueDataSource();
+      addTearDown(source.dispose);
+      await tester.pumpWidget(
+        MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Rippin, Kub and Ma...'));
@@ -320,4 +313,32 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+
+class _TestTriageQueueDataSource extends TriageQueueDataSource {
+  @override
+  Future<List<TriageCase>> getFlaggedCases({int limit = 30}) async {
+    return TriageTestData.queue.take(limit).toList();
+  }
+
+  @override
+  Future<TodayDashboardSnapshot> getDashboard() async {
+    return TodayDashboardSnapshot(
+      queueCount: 3,
+      confirmedFraudValue: 0,
+      reviewedCount: 0,
+      otpPreviewCount: 0,
+      attentionEntries: TriageTestData.attentionEntries,
+    );
+  }
+
+  @override
+  Future<void> recordDecision(
+    String transactionId,
+    TriageDecision decision,
+  ) async {}
+
+  @override
+  Future<void> deleteDecision(String transactionId) async {}
 }

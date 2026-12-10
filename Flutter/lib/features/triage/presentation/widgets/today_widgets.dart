@@ -9,10 +9,14 @@ import 'triage_shared_widgets.dart';
 class TodayHeader extends StatelessWidget {
   const TodayHeader({
     required this.scale,
+    required this.greeting,
+    required this.profileInitials,
     required this.onTapProfile,
   });
 
   final double scale;
+  final String greeting;
+  final String profileInitials;
   final VoidCallback onTapProfile;
 
   @override
@@ -30,7 +34,7 @@ class TodayHeader extends StatelessWidget {
               ),
               const SizedBox(height: 1),
               Text(
-                'Good morning',
+                greeting,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.sectionTitle.copyWith(
@@ -42,10 +46,9 @@ class TodayHeader extends StatelessWidget {
           ),
         ),
         SizedBox(width: scale * 10),
-        NotificationButton(scale: scale),
-        SizedBox(width: scale * 10.97),
         ProfileButton(
           scale: scale,
+          initials: profileInitials,
           onTap: onTapProfile,
         ),
       ],
@@ -53,52 +56,15 @@ class TodayHeader extends StatelessWidget {
   }
 }
 
-class NotificationButton extends StatelessWidget {
-  const NotificationButton({required this.scale});
-
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: scale * 38.415,
-      child: Material(
-        color: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(scale * 10.97),
-          side: const BorderSide(color: AppColors.border),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(Icons.notifications_none_rounded,
-                size: scale * 18, color: AppColors.navy),
-            Positioned(
-              top: scale * 5,
-              right: scale * 5,
-              child: Container(
-                width: scale * 6,
-                height: scale * 6,
-                decoration: const BoxDecoration(
-                  color: AppColors.red,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class ProfileButton extends StatelessWidget {
   const ProfileButton({
     required this.scale,
+    required this.initials,
     required this.onTap,
   });
 
   final double scale;
+  final String initials;
   final VoidCallback onTap;
 
   @override
@@ -115,7 +81,7 @@ class ProfileButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(scale * 10.97),
             child: Center(
               child: Text(
-                '—',
+                initials,
                 style: AppTypography.label.copyWith(
                   color: AppColors.white,
                   fontSize: 11,
@@ -236,13 +202,13 @@ class TodayStatistics extends StatelessWidget {
     required this.scale,
     required this.fraudValue,
     this.reviewedCount,
-    this.otpSentCount,
+    this.otpPreviewCount,
   });
 
   final double scale;
   final String fraudValue;
   final int? reviewedCount;
-  final int? otpSentCount;
+  final int? otpPreviewCount;
 
   @override
   Widget build(BuildContext context) {
@@ -269,7 +235,7 @@ class TodayStatistics extends StatelessWidget {
         Expanded(
           child: StatisticCard(
             scale: scale,
-            value: otpSentCount?.toString() ?? '—',
+            value: otpPreviewCount?.toString() ?? '—',
             label: 'OTP previews',
             valueColor: const Color(0xFFB96B00),
           ),

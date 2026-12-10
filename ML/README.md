@@ -7,7 +7,8 @@ This folder contains the fraud-detection notebook, source datasets, and generate
 - `dataset/`: `fraudTrain.csv` and `fraudTest.csv` source data.
 - `notebooks/`: original exploratory/training notebook.
 - `models/`: generated `.pkl` model artifacts.
-- `backend/`: reserved for the FastAPI integration.
+- `backend/`: FastAPI application, inference and dataset services, and persistent analyst-decision storage.
+- `tests/`: backend unit tests.
 
 ## Environment setup
 
@@ -142,3 +143,12 @@ The FastAPI service also exposes the analyst workflow:
 Decisions are stored in SQLite at `$AEGIS_ML_DIR/data/analyst_decisions.sqlite3`. In Railway, `AEGIS_ML_DIR=/app/assets`, which is already mounted to the persistent `aegis-dataset` volume. SQLite is part of Python's standard library, so no additional database service or package is required.
 
 These endpoints operate on the project's demo transaction dataset. They do not represent a live bank feed. The OTP screen remains a local preview because no SMS provider or cardholder phone-number source is configured. The analytics report confirmed fraud transaction value; it does not estimate financial savings or operating costs.
+
+
+## Backend tests
+
+From `ML/`, run the unit tests with:
+
+```powershell
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+```

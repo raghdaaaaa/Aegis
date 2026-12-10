@@ -7,60 +7,25 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
-  test('loads dataset transactions and keeps only model-flagged cases', () async {
+  test('parses flagged cases returned by the triage queue API', () async {
     final client = MockClient((request) async {
-      if (request.method == 'GET') {
-        return http.Response(
-          jsonEncode({
-            'items': [
-              {
-                'transaction_id': 'tx-1',
-                'merchant': 'Example Store',
-                'category': 'shopping',
-                'amount': 120.5,
-                'date_time': '2020-06-21T12:14:25',
-                'card': '**** 1234',
-              },
-              {
-                'transaction_id': 'tx-2',
-                'merchant': 'Another Store',
-                'category': 'grocery',
-                'amount': 25.0,
-                'date_time': '2020-06-21T13:14:25',
-                'card': '**** 5678',
-              },
-            ],
-            'limit': 2,
-            'offset': 0,
-          }),
-          200,
-        );
-      }
-
-      final id = (jsonDecode(request.body) as Map<String, dynamic>)['transaction_id'];
-      final flagged = id == 'tx-1';
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/triage/queue');
       return http.Response(
         jsonEncode({
-          'transaction': {
-            'transaction_id': id,
-            'merchant': flagged ? 'Example Store' : 'Another Store',
-            'category': flagged ? 'shopping' : 'grocery',
-            'amount': flagged ? 120.5 : 25.0,
-            'date_time': flagged
-                ? '2020-06-21T12:14:25'
-                : '2020-06-21T13:14:25',
-            'card': flagged ? '**** 1234' : '**** 5678',
-          },
-          'prediction': {
-            'is_fraud': flagged,
-            'selected_system': 'hybrid',
-            'raw_supervised_probability': flagged ? 0.91 : 0.08,
-            'calibrated_supervised_probability': flagged ? 0.88 : 0.06,
-            'calibrated_anomaly_probability': flagged ? 0.82 : 0.12,
-            'calibrated_hybrid_probability': flagged ? 0.86 : 0.07,
-            'threshold': 0.5,
-            'transaction_index': 4,
-          },
+          'items': [
+            _predictionJson(
+              id: 'tx-1',
+              merchant: 'Example Store',
+              category: 'shopping',
+              amount: 120.5,
+              isFraud: true,
+              rawProbability: 0.91,
+              supervisedProbability: 0.88,
+              anomalyProbability: 0.82,
+            ),
+          ],
+          'count': 1,
         }),
         200,
       );
@@ -74,15 +39,47 @@ void main() {
     final cases = await source.getFlaggedCases(limit: 2);
 
     expect(cases, hasLength(1));
-    expect(cases.single.id, 'tx-1');
-    expect(cases.single.merchant, 'Example Store');
-    expect(cases.single.riskScore, 91);
-    expect(cases.single.anomalyScore, 0.82);
-    expect(cases.single.fraudPatternScore, 0.88);
-    expect(cases.single.actionCosts, isEmpty);
-    expect(cases.single.whyMetrics.single.title,
+    expect(cases.first.id, 'tx-1');
+    expect(cases.first.merchant, 'Example Store');
+    expect(cases.first.riskScore, 91);
+    expect(cases.first.anomalyScore, 0.82);
+    expect(cases.first.fraudPatternScore, 0.88);
+    expect(cases.first.actionCosts, isEmpty);
+    expect(cases.first.whyMetrics.single.title,
         'Supervised model probability');
   });
+}
+
+Map<String, dynamic> _predictionJson({
+  required String id,
+  required String merchant,
+  required String category,
+  required double amount,
+  required bool isFraud,
+  required double rawProbability,
+  required double supervisedProbability,
+  required double anomalyProbability,
+}) {
+  return {
+    'transaction': {
+      'transaction_id': id,
+      'merchant': merchant,
+      'category': category,
+      'amount': amount,
+      'date_time': '2020-06-21T12:14:25',
+      'card': '•••• 1234',
+    },
+    'prediction': {
+      'is_fraud': isFraud,
+      'selected_system': 'hybrid',
+      'raw_supervised_probability': rawProbability,
+      'calibrated_supervised_probability': supervisedProbability,
+      'calibrated_anomaly_probability': anomalyProbability,
+      'calibrated_hybrid_probability': 0.86,
+      'threshold': 0.5,
+      'transaction_index': 4,
+    },
+  };
 }
 
 class _TestDemoTransactionDataSource extends DemoTransactionDataSource {

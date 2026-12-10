@@ -1,33 +1,61 @@
-# Aegis — Flutter
+# Aegis Flutter app
 
-Flutter application workspace for Aegis.
+The Flutter app is the analyst-facing client for the Aegis fraud-detection API.
 
-## Create the platform project files
+## Features
 
-This repository contains the Dart application entry point and feature-first source structure. Generate the native platform folders with the Flutter SDK from this directory:
+- Firebase email/password sign-in and account creation.
+- Today dashboard backed by the API.
+- Activity list backed by the demo transaction dataset.
+- Triage queue with model predictions, saved analyst decisions, and undo.
+- Manual transaction selection and prediction.
+- Analytics based on saved analyst decisions.
+- Backend and model availability screen.
 
-```bash
-flutter create . --project-name aegis
+OTP is a local preview only. No SMS provider, card controls, push notifications, or live bank feed are connected. Settings currently exposes the signed-in account, backend status, and sign-out.
+
+## Setup
+
+```powershell
 flutter pub get
 flutter run
+```
+
+Configure the Firebase Android app and enable Email/Password authentication in Firebase Console.
+
+The API base URL is configured in `lib/core/network/api_config.dart`. It defaults to the deployed Railway service. Override it for a local Android emulator with:
+
+```powershell
+flutter run --dart-define=AEGIS_API_BASE_URL=http://10.0.2.2:8000
+```
+
+## Validation
+
+Run from this directory:
+
+```powershell
+flutter analyze
+flutter test
 ```
 
 ## Source structure
 
 ```text
 lib/
-├── main.dart
 ├── core/
-│   ├── constants/
-│   ├── errors/
 │   ├── network/
-│   ├── routing/
 │   ├── theme/
 │   ├── utils/
 │   └── widgets/
 └── features/
+    ├── activity/
+    ├── auth/
+    ├── model_health/
+    ├── payment_check/
+    ├── savings/
+    ├── settings/
+    ├── startup/
+    └── triage/
 ```
 
-Feature-specific code will be added under `lib/features/<feature_name>/` when the application requirements are defined. Keep shared code in `core/`.
-
-No backend integration or application features have been implemented yet.
+Each feature keeps its data and presentation code together. Shared networking configuration, theme, utilities, and widgets live under `core/`.

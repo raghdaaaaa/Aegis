@@ -22,8 +22,20 @@ class AuthGate extends StatelessWidget {
           );
         }
 
-        if (snapshot.data != null) {
-          return const TodayScreen();
+        final user = snapshot.data;
+        if (user != null) {
+          final name = user.displayName?.trim().isNotEmpty == true
+              ? user.displayName!.trim()
+              : user.email?.trim() ?? '';
+          final parts = name
+              .split(RegExp(r'\s+'))
+              .where((part) => part.isNotEmpty)
+              .take(2)
+              .toList();
+          final initials = parts.isEmpty
+              ? '—'
+              : parts.map((part) => part[0].toUpperCase()).join();
+          return TodayScreen(profileInitials: initials);
         }
 
         return const OnboardingScreen();
