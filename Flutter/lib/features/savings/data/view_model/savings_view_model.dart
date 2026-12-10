@@ -21,14 +21,15 @@ class SavingsViewModel extends ChangeNotifier {
   SavingsPeriod get selectedPeriod => _selectedPeriod;
   SavingsPeriodSnapshot? get currentSnapshot => _snapshots[_selectedPeriod];
 
-  Future<void> load() async {
+  Future<void> load({SavingsPeriod? period}) async {
     if (_dataSource == null) return;
+    final requestedPeriod = period ?? _selectedPeriod;
     isLoading = true;
     errorMessage = null;
     notifyListeners();
     try {
-      _snapshots[_selectedPeriod] =
-          await _dataSource.getSnapshot(_selectedPeriod);
+      _snapshots[requestedPeriod] =
+          await _dataSource.getSnapshot(requestedPeriod);
     } catch (error) {
       errorMessage = error.toString().replaceFirst('Exception: ', '');
     } finally {
