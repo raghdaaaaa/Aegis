@@ -190,3 +190,20 @@ class TodayAttentionEntry {
   final TriageSignalLevel level;
   final bool opensVerification;
 }
+
+
+class TodayDashboardSnapshot {
+  const TodayDashboardSnapshot({
+    required this.queueCount,
+    required this.confirmedFraudValue,
+    required this.reviewedCount,
+    required this.otpSentCount,
+    required this.attentionEntries,
+  });
+
+  final int queueCount;
+  final double confirmedFraudValue;
+  final int reviewedCount;
+  final int otpSentCount;
+  final List<TodayAttentionEntry> attentionEntries;
+}

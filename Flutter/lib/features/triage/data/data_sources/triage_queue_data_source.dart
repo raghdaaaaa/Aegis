@@ -11,16 +11,68 @@ class TriageQueueDataSource {
   final bool _ownsTransactions;
 
   Future<List<TriageCase>> getFlaggedCases({int limit = 30}) async {
-    final transactions = await _transactions.getTransactions(limit: limit);
-    final cases = <TriageCase>[];
+    final predictions =
+        await _transactions.getFlaggedTransactions(limit: limit);
+    return predictions.map(_toTriageCase).toList();
+  }
 
-    for (final transaction in transactions) {
-      final result = await _transactions.predict(transaction.id);
-      if (!result.isFraud) continue;
-      cases.add(_toTriageCase(result));
-    }
 
-    return cases;
+
+  Future<TodayDashboardSnapshot> getDashboard() async {
+    final payload = await _transactions.getDashboard();
+    final stats = payload['stats'] as Map<String, dynamic>;
+    final rawEntries = payload['needs_attention'] as List<dynamic>;
+    final entries = rawEntries.map((raw) {
+      final prediction = DemoPrediction.fromJson(raw as Map<String, dynamic>);
+      final triageCase = _toTriageCase(prediction);
+      final words = triageCase.merchant
+          .trim()
+          .split(RegExp(r'\s+'))
+          .where((word) => word.isNotEmpty)
+          .toList();
+      final initials = words.isEmpty
+          ? 'TX'
+          : words.take(2).map((word) => word[0].toUpperCase()).join();
+      return TodayAttentionEntry(
+        triageCase: triageCase,
+        initials: initials,
+        displayMerchant: triageCase.merchant,
+        displayDescription:
+            '${triageCase.amountLabel} · ${triageCase.category}',
+        displayStatus: 'Review',
+        level: TriageSignalLevel.critical,
+      );
+    }).toList();
+
+    return TodayDashboardSnapshot(
+      queueCount: payload['queue_count'] as int,
+      confirmedFraudValue:
+          (stats['confirmed_fraud_value'] as num).toDouble(),
+      reviewedCount: stats['reviewed_count'] as int,
+      otpSentCount: stats['otp_sent_count'] as int,
+      attentionEntries: entries,
+    );
+  }
+
+
+  Future<void> deleteDecision(String transactionId) {
+    return _transactions.deleteDecision(transactionId);
+  }
+
+  Future<void> recordDecision(
+    String transactionId,
+    TriageDecision decision,
+  ) {
+    final value = switch (decision) {
+      TriageDecision.fraud => 'fraud',
+      TriageDecision.legit => 'legit',
+      TriageDecision.otpSent => 'otp_sent',
+      TriageDecision.escalated => 'escalated',
+    };
+    return _transactions.recordDecision(
+      transactionId: transactionId,
+      decision: value,
+    );
   }
 
   TriageCase _toTriageCase(DemoPrediction result) {

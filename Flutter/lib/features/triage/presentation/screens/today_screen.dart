@@ -12,6 +12,7 @@ import '../../../activity/presentation/screens/activity_screen.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../data/models/triage_models.dart';
+import '../../data/data_sources/triage_queue_data_source.dart';
 import '../widgets/today_widgets.dart';
 import 'case_details_screen.dart';
 import 'triage_screen.dart';
@@ -48,6 +49,8 @@ class TodayScreen extends StatefulWidget {
 
 class _TodayScreenState extends State<TodayScreen> {
   static final Set<Route<dynamic>> _activeRoutes = <Route<dynamic>>{};
+  final TriageQueueDataSource _dashboardDataSource = TriageQueueDataSource();
+  TodayDashboardSnapshot? _dashboard;
   Route<dynamic>? _route;
 
   @override
@@ -55,6 +58,16 @@ class _TodayScreenState extends State<TodayScreen> {
     super.initState();
     unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
+    unawaited(_loadDashboard());
+  }
+
+  Future<void> _loadDashboard() async {
+    try {
+      final result = await _dashboardDataSource.getDashboard();
+      if (mounted) setState(() => _dashboard = result);
+    } catch (_) {
+      if (mounted) setState(() => _dashboard = null);
+    }
   }
 
   @override
@@ -79,15 +92,17 @@ class _TodayScreenState extends State<TodayScreen> {
       _route = null;
     }
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    _dashboardDataSource.dispose();
     super.dispose();
   }
 
-  void _openTriageQueue(BuildContext context) {
-    Navigator.of(context).push(
+  Future<void> _openTriageQueue(BuildContext context) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const TriageScreen(),
       ),
     );
+    if (mounted) await _loadDashboard();
   }
 
   void _openActivity(BuildContext context) {
@@ -114,21 +129,40 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  void _openAttentionEntry(BuildContext context, TodayAttentionEntry entry) {
-    if (entry.opensVerification) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => VerificationScreen(triageCase: entry.triageCase),
+  Future<void> _openAttentionEntry(
+    BuildContext context,
+    TodayAttentionEntry entry,
+  ) async {
+    final decision = entry.opensVerification
+        ? await Navigator.of(context).push<TriageDecision>(
+            MaterialPageRoute<TriageDecision>(
+              builder: (_) => VerificationScreen(
+                triageCase: entry.triageCase,
+              ),
+            ),
+          )
+        : await Navigator.of(context).push<TriageDecision>(
+            MaterialPageRoute<TriageDecision>(
+              builder: (_) => CaseDetailsScreen(
+                triageCase: entry.triageCase,
+              ),
+            ),
+          );
+
+    if (!mounted || decision == null) return;
+    try {
+      await _dashboardDataSource.recordDecision(entry.triageCase.id, decision);
+      await _loadDashboard();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Could not save this decision: ${error.toString().replaceFirst('Exception: ', '')}',
+          ),
         ),
       );
-      return;
     }
-
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CaseDetailsScreen(triageCase: entry.triageCase),
-      ),
-    );
   }
 
   @override
@@ -163,10 +197,18 @@ class _TodayScreenState extends State<TodayScreen> {
                         SizedBox(height: scale * 17.56),
                         QueueCard(
                           scale: scale,
+                          queueCount: _dashboard?.queueCount,
                           onStartTriage: () => _openTriageQueue(context),
                         ),
                         SizedBox(height: scale * 13.17),
-                        TodayStatistics(scale: scale),
+                        TodayStatistics(
+                          scale: scale,
+                          fraudValue: _dashboard == null
+                              ? '—'
+                              : '\$ ${_dashboard!.confirmedFraudValue.toStringAsFixed(0)}',
+                          reviewedCount: _dashboard?.reviewedCount,
+                          otpSentCount: _dashboard?.otpSentCount,
+                        ),
                         SizedBox(height: scale * 19.76),
                         NeedsAttentionHeader(
                           scale: scale,
@@ -175,6 +217,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         SizedBox(height: scale * 10.97),
                         NeedsAttentionCard(
                           scale: scale,
+                          entries: _dashboard?.attentionEntries ?? const [],
                           onSelectEntry: (entry) =>
                               _openAttentionEntry(context, entry),
                         ),
