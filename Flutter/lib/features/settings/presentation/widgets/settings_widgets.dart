@@ -40,9 +40,9 @@ class SettingsProfileCard extends StatelessWidget {
                 width: scale * 40,
                 height: scale * 40,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.navy,
-                  borderRadius: BorderRadius.circular(scale * 11),
+                  shape: BoxShape.circle,
                 ),
                 child: Text(
                   initials,
