@@ -23,6 +23,23 @@ class TriageQueueDataSource {
     return cases;
   }
 
+
+  Future<void> recordDecision(
+    String transactionId,
+    TriageDecision decision,
+  ) {
+    final value = switch (decision) {
+      TriageDecision.fraud => 'fraud',
+      TriageDecision.legit => 'legit',
+      TriageDecision.otpSent => 'otp_sent',
+      TriageDecision.escalated => 'escalated',
+    };
+    return _transactions.recordDecision(
+      transactionId: transactionId,
+      decision: value,
+    );
+  }
+
   TriageCase _toTriageCase(DemoPrediction result) {
     final transaction = result.transaction;
     final score = result.rawProbability.clamp(0.0, 1.0).toDouble();
