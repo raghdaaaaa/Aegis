@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 
 from backend.services.demo_transactions import (
     DemoTransactionStore,
@@ -41,9 +41,9 @@ class PredictionRequest(BaseModel):
 
 class DemoPredictionRequest(BaseModel):
     transaction_id: StrictStr
-    amount: float | None = None
-    merchant: StrictStr | None = None
-    category: StrictStr | None = None
+    amount: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    merchant: StrictStr | None = Field(default=None, min_length=1, max_length=200)
+    category: StrictStr | None = Field(default=None, min_length=1, max_length=64)
     date_time: datetime | None = None
 
 
