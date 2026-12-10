@@ -200,13 +200,15 @@ void main() {
         Size(480, 900),
       ]) {
         await _setViewport(tester, size);
+        final viewModel = DemoTransactionViewModel(
+          dataSource: _EmptyDemoTransactionDataSource(),
+        );
+        addTearDown(viewModel.dispose);
         await tester.pumpWidget(
           MaterialApp(
             home: CheckPaymentScreen(
               key: ValueKey(size),
-              viewModel: DemoTransactionViewModel(
-                dataSource: _EmptyDemoTransactionDataSource(),
-              ),
+              viewModel: viewModel,
             ),
           ),
         );
