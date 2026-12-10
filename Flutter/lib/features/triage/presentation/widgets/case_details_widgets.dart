@@ -200,7 +200,7 @@ class WhyTabContent extends StatelessWidget {
                       ),
                       TextSpan(
                         text:
-                            '(anomaly model ${triageCase.anomalyScore.toStringAsFixed(2)}).\nKnown fraud pattern score is ${triageCase.fraudPatternScore.toStringAsFixed(2)}.',
+                            '(anomaly model ${triageCase.anomalyScore.toStringAsFixed(2)}).\nSupervised model probability is ${triageCase.fraudPatternScore.toStringAsFixed(2)}.',
                       ),
                     ],
                   ),
