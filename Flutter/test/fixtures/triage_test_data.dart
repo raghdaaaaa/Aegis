@@ -164,7 +164,7 @@ TriageCase _apiCase({
       codeSentSubtitle: 'OTP provider is not connected',
       initialRemaining: initialStatus == VerificationStatus.expired
           ? Duration.zero
-          : const Duration(minutes: 5),
+          : const Duration(minutes: 4, seconds: 12),
       totalDuration: const Duration(minutes: 5),
       initialStatus: initialStatus,
     ),
