@@ -15,53 +15,54 @@ class SavingsViewModel extends ChangeNotifier {
   final bool _ownsDataSource;
 
   SavingsPeriod _selectedPeriod;
-  final Map<SavingsPeriod, SavingsPeriodSnapshot> _snapshots = {};
-
-  bool isLoading = false;
-  String? errorMessage;
+  SavingsPolicyComparison? _policyComparison;
+  final Map<SavingsPeriod, SavingsAnalytics> _analytics = {};
+  final Map<SavingsPeriod, String> _errors = {};
+  SavingsPeriod? _loadingPeriod;
 
   SavingsPeriod get selectedPeriod => _selectedPeriod;
-  SavingsPeriodSnapshot? get currentSnapshot => _snapshots[_selectedPeriod];
+  SavingsPolicyComparison? get policyComparison => _policyComparison;
+  SavingsAnalytics? get currentAnalytics => _analytics[_selectedPeriod];
+  bool get isLoading => _loadingPeriod == _selectedPeriod;
+  String? get errorMessage => _errors[_selectedPeriod];
+  bool get isPolicyTab => _selectedPeriod == SavingsPeriod.halfYear;
 
-  // All tabs display live analyst analytics, including the six-month period.
-  bool get isTestPeriodMode => false;
+  Future<void> load() => _load(_selectedPeriod);
 
-  Future<void> load({SavingsPeriod? period}) async {
-    final requestedPeriod = period ?? _selectedPeriod;
-
-    isLoading = true;
-    errorMessage = null;
-    notifyListeners();
-
-    try {
-      final snapshot = await _dataSource.getSnapshot(requestedPeriod);
-      _snapshots[requestedPeriod] = snapshot;
-    } catch (error) {
-      errorMessage = error.toString().replaceFirst('Exception: ', '');
-    } finally {
-      isLoading = false;
-      notifyListeners();
-    }
-  }
+  Future<void> retry() => _load(_selectedPeriod);
 
   Future<void> selectPeriod(SavingsPeriod period) async {
     if (_selectedPeriod == period) return;
-
     _selectedPeriod = period;
-    errorMessage = null;
+    notifyListeners();
+    if (period == SavingsPeriod.halfYear) {
+      if (_policyComparison == null) await _load(period);
+    } else if (!_analytics.containsKey(period)) {
+      await _load(period);
+    }
+  }
 
-    if (!_snapshots.containsKey(period)) {
-      await load(period: period);
-    } else {
+  Future<void> _load(SavingsPeriod period) async {
+    _loadingPeriod = period;
+    _errors.remove(period);
+    notifyListeners();
+    try {
+      if (period == SavingsPeriod.halfYear) {
+        _policyComparison = await _dataSource.getPolicyComparison();
+      } else {
+        _analytics[period] = await _dataSource.getAnalytics(period);
+      }
+    } catch (error) {
+      _errors[period] = error.toString().replaceFirst('Exception: ', '');
+    } finally {
+      if (_loadingPeriod == period) _loadingPeriod = null;
       notifyListeners();
     }
   }
 
   @override
   void dispose() {
-    if (_ownsDataSource) {
-      _dataSource.dispose();
-    }
+    if (_ownsDataSource) _dataSource.dispose();
     super.dispose();
   }
 }
