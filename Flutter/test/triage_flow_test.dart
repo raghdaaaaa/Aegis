@@ -189,7 +189,7 @@ void main() {
       }
     });
 
-    testWidgets('handles expiry, resend, escalation, and verified state',
+    testWidgets('handles preview expiry, restart, escalation, and verified state',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       final viewModel = VerificationViewModel(
