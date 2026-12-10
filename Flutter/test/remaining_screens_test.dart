@@ -113,7 +113,7 @@ void main() {
       await _setViewport(tester, const Size(360, 799));
       await tester.pumpWidget(const MaterialApp(home: ActivityScreen()));
       await tester.pumpAndSettle();
-      expect(find.text('Activity'), findsOneWidget);
+      expect(find.text('Activity'), findsNWidgets(2));
       expect(find.text('No transactions yet'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -206,120 +206,29 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Check a payment'), findsOneWidget);
-        expect(
-          find.text('Get a decision before you approve it manually'),
-          findsOneWidget,
-        );
-        expect(find.text('Select category'), findsOneWidget);
-        expect(find.text('Card history will be provided by the API.'), findsOneWidget);
+        expect(find.textContaining('Choose a transaction from the test dataset'), findsOneWidget);
+        expect(find.textContaining('The API retrieves the selected card history'), findsOneWidget);
+        expect(find.text('Select transaction'), findsOneWidget);
         expect(find.text('Get decision'), findsOneWidget);
       }
     });
 
-    testWidgets('validates required/coordinate fields, picks category, and shows loading/error states',
-        (tester) async {
-      await _setViewport(tester, const Size(360, 799));
-      final completer = Completer<void>();
-      final viewModel = CheckPaymentViewModel(
-        onSubmit: (_) => completer.future,
-      );
-      addTearDown(viewModel.dispose);
-
-      await tester.pumpWidget(
-        MaterialApp(home: CheckPaymentScreen(viewModel: viewModel)),
-      );
-      await tester.pumpAndSettle();
-
-      // Category picker works.
-      await tester.tap(find.byKey(const ValueKey('check-category-selector')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Grocery'));
-      await tester.pumpAndSettle();
-      expect(viewModel.category, 'Grocery');
-
-      // Invalid fields trigger inline validation errors.
-      await tester.enterText(
-        find.byKey(const ValueKey('check-amount-field')),
-        '0',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('check-merchant-field')),
-        '',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('check-location-field')),
-        'invalid-coords',
-      );
-      await tester.ensureVisible(find.byKey(const ValueKey('check-submit-button')));
-      await tester.tap(find.byKey(const ValueKey('check-submit-button')));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Enter a valid amount greater than 0'), findsOneWidget);
-      expect(find.text('Merchant name is required'), findsOneWidget);
-      expect(
-        find.text('Enter coordinates as latitude, longitude'),
-        findsOneWidget,
-      );
-      expect(completer.isCompleted, isFalse);
-
-      // Valid submission shows loading state then handles error cleanly.
-      await tester.enterText(
-        find.byKey(const ValueKey('check-amount-field')),
-        '150.00',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('check-merchant-field')),
-        'Kozey-Boehm',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('check-location-field')),
-        '41.68, -73.12',
-      );
-      await tester.ensureVisible(find.byKey(const ValueKey('check-submit-button')));
-      await tester.tap(find.byKey(const ValueKey('check-submit-button')));
-      await tester.pump();
-
-      expect(viewModel.isSubmitting, isTrue);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-
-      completer.completeError(Exception('Decision API endpoint unavailable'));
-      await tester.pumpAndSettle();
-
-      expect(viewModel.isSubmitting, isFalse);
-      expect(
-        find.byKey(const ValueKey('check-submission-error')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('default submit reports that the backend is not connected',
+    testWidgets('shows the API empty state and disables decision without a selection',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       await tester.pumpWidget(const MaterialApp(home: CheckPaymentScreen()));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byKey(const ValueKey('check-amount-field')), '125.00');
-      await tester.enterText(find.byKey(const ValueKey('check-merchant-field')), 'Test merchant');
-      await tester.tap(find.byKey(const ValueKey('check-category-selector')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Grocery'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const ValueKey('check-card-field')), '1234');
-      await tester.enterText(find.byKey(const ValueKey('check-when-field')), 'Today');
-      await tester.enterText(find.byKey(const ValueKey('check-location-field')), '30.0, 31.0');
-
-      await tester.ensureVisible(find.byKey(const ValueKey('check-submit-button')));
-      await tester.tap(find.byKey(const ValueKey('check-submit-button')));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.byKey(const ValueKey('check-submission-error')),
-        findsOneWidget,
+      expect(find.text('Select transaction'), findsOneWidget);
+      expect(find.textContaining('Request failed (400)'), findsOneWidget);
+      final decisionButton = tester.widget<FilledButton>(
+        find.ancestor(
+          of: find.text('Get decision'),
+          matching: find.byType(FilledButton),
+        ),
       );
-      expect(
-        find.textContaining('Decision lookup is not connected to the API yet'),
-        findsOneWidget,
-      );
+      expect(decisionButton.onPressed, isNull);
+      expect(tester.takeException(), isNull);
     });
   });
 
