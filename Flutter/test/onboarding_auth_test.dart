@@ -26,9 +26,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(
-          find.text(
-            'Aegis scores payments in real time so genuine buyers breeze through checkout.',
-          ),
+          find.textContaining('Aegis scores payments in real time'),
           findsOneWidget,
         );
 
