@@ -14,32 +14,34 @@ void main() {
       expect(request.url.path, '/api/triage/queue');
       expect(request.url.queryParameters['limit'], '1');
 
-      return http.Response(
-        jsonEncode({
-          'count': 1,
-          'items': [
-            {
-              'transaction': {
-                'transaction_id': 'tx-1',
-                'merchant': 'Example Store',
-                'category': 'shopping',
-                'amount': 120.5,
-                'date_time': '2020-06-21T12:14:25',
-                'card': '•••• 1234',
+      return http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'count': 1,
+            'items': [
+              {
+                'transaction': {
+                  'transaction_id': 'tx-1',
+                  'merchant': 'Example Store',
+                  'category': 'shopping',
+                  'amount': 120.5,
+                  'date_time': '2020-06-21T12:14:25',
+                  'card': '•••• 1234',
+                },
+                'prediction': {
+                  'is_fraud': true,
+                  'selected_system': 'hybrid',
+                  'raw_supervised_probability': 0.91,
+                  'calibrated_supervised_probability': 0.88,
+                  'calibrated_anomaly_probability': 0.82,
+                  'calibrated_hybrid_probability': 0.86,
+                  'threshold': 0.5,
+                  'transaction_index': 4,
+                },
               },
-              'prediction': {
-                'is_fraud': true,
-                'selected_system': 'hybrid',
-                'raw_supervised_probability': 0.91,
-                'calibrated_supervised_probability': 0.88,
-                'calibrated_anomaly_probability': 0.82,
-                'calibrated_hybrid_probability': 0.86,
-                'threshold': 0.5,
-                'transaction_index': 4,
-              },
-            },
-          ],
-        }),
+            ],
+          }),
+        ),
         200,
       );
     });
