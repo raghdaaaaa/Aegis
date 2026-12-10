@@ -139,7 +139,7 @@ class TriageQueueDataSource {
         flaggedTitle: 'Flagged · ${(score * 100).round()} in 100 risk',
         flaggedSubtitle:
             'Supervised model probability ${(score * 100).toStringAsFixed(1)}%',
-        codeSentSubtitle: 'OTP provider is not connected',
+        codeSentSubtitle: 'No SMS is sent; OTP provider is not connected',
         initialRemaining: const Duration(minutes: 5),
         totalDuration: const Duration(minutes: 5),
       ),
