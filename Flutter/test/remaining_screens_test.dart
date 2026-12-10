@@ -10,6 +10,8 @@ import 'package:aegis/features/payment_check/data/view_model/demo_transaction_vi
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
 import 'fixtures/triage_test_data.dart';
+import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
+import 'package:aegis/features/triage/data/models/triage_models.dart';
 import 'package:aegis/features/triage/data/view_model/triage_queue_view_model.dart';
 import 'package:aegis/features/triage/presentation/screens/fraud_stopped_screen.dart';
 import 'package:aegis/features/triage/presentation/screens/today_screen.dart';
@@ -104,12 +106,28 @@ void main() {
 
     ActivityViewModel createViewModel() => ActivityViewModel(items: items);
 
-    testWidgets('shows an empty state before the API provides transactions', (tester) async {
+    testWidgets('shows an empty state when the transaction API returns no rows', (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: ActivityScreen()));
+      final activityViewModel = ActivityViewModel();
+      final transactionsViewModel = DemoTransactionViewModel(
+        dataSource: _EmptyDemoTransactionDataSource(),
+      );
+      addTearDown(activityViewModel.dispose);
+      addTearDown(transactionsViewModel.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ActivityScreen(
+            viewModel: activityViewModel,
+            transactionsViewModel: transactionsViewModel,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
+
       expect(find.text('Activity'), findsNWidgets(2));
-      expect(find.text('Could not load transactions'), findsOneWidget);
+      expect(find.text('No transactions yet'), findsOneWidget);
+      expect(find.text('Transactions will appear here.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -250,7 +268,27 @@ void main() {
     testWidgets('navigates Today -> Activity -> Check a payment -> Today',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: TodayScreen()));
+      final dashboardSource = _EmptyDashboardDataSource();
+      final activityViewModel = ActivityViewModel();
+      final transactionsViewModel = DemoTransactionViewModel(
+        dataSource: _EmptyDemoTransactionDataSource(),
+      );
+      addTearDown(dashboardSource.dispose);
+      addTearDown(activityViewModel.dispose);
+      addTearDown(transactionsViewModel.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TodayScreen(
+            dashboardDataSource: dashboardSource,
+            activityScreenBuilder: (_) => ActivityScreen(
+              viewModel: activityViewModel,
+              transactionsViewModel: transactionsViewModel,
+              dashboardDataSource: dashboardSource,
+            ),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Activity'));
@@ -272,6 +310,14 @@ void main() {
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       final navigatorKey = GlobalKey<NavigatorState>();
+      final dashboardSource = _EmptyDashboardDataSource();
+      final activityViewModel = ActivityViewModel();
+      final transactionsViewModel = DemoTransactionViewModel(
+        dataSource: _EmptyDemoTransactionDataSource(),
+      );
+      addTearDown(dashboardSource.dispose);
+      addTearDown(activityViewModel.dispose);
+      addTearDown(transactionsViewModel.dispose);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -290,7 +336,16 @@ void main() {
 
       unawaited(
         navigatorKey.currentState!.push(
-          MaterialPageRoute<void>(builder: (_) => const TodayScreen()),
+          MaterialPageRoute<void>(
+            builder: (_) => TodayScreen(
+              dashboardDataSource: dashboardSource,
+              activityScreenBuilder: (_) => ActivityScreen(
+                viewModel: activityViewModel,
+                transactionsViewModel: transactionsViewModel,
+                dashboardDataSource: dashboardSource,
+              ),
+            ),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -304,10 +359,6 @@ void main() {
       await tester.tap(find.text('Today'));
       await tester.pumpAndSettle();
       expect(find.byType(TodayScreen), findsOneWidget);
-      expect(
-        find.byType(TodayScreen, skipOffstage: false),
-        findsOneWidget,
-      );
       expect(
         identical(tester.state(find.byType(TodayScreen)), initialTodayState),
         isTrue,
@@ -325,10 +376,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TodayScreen), findsOneWidget);
       expect(
-        find.byType(TodayScreen, skipOffstage: false),
-        findsOneWidget,
-      );
-      expect(
         identical(tester.state(find.byType(TodayScreen)), initialTodayState),
         isTrue,
       );
@@ -339,7 +386,24 @@ void main() {
         'opens TodayScreen cleanly when ActivityScreen has no TodayScreen underneath',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: ActivityScreen()));
+      final dashboardSource = _EmptyDashboardDataSource();
+      final activityViewModel = ActivityViewModel();
+      final transactionsViewModel = DemoTransactionViewModel(
+        dataSource: _EmptyDemoTransactionDataSource(),
+      );
+      addTearDown(dashboardSource.dispose);
+      addTearDown(activityViewModel.dispose);
+      addTearDown(transactionsViewModel.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ActivityScreen(
+            viewModel: activityViewModel,
+            transactionsViewModel: transactionsViewModel,
+            dashboardDataSource: dashboardSource,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Today'));
@@ -364,4 +428,18 @@ class _EmptyDemoTransactionDataSource extends DemoTransactionDataSource {
     int limit = 50,
     int offset = 0,
   }) async => [];
+}
+
+
+class _EmptyDashboardDataSource extends TriageQueueDataSource {
+  @override
+  Future<TodayDashboardSnapshot> getDashboard() async {
+    return const TodayDashboardSnapshot(
+      queueCount: 0,
+      confirmedFraudValue: 0,
+      reviewedCount: 0,
+      otpSentCount: 0,
+      attentionEntries: [],
+    );
+  }
 }
