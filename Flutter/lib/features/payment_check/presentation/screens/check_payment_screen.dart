@@ -12,18 +12,17 @@ import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../data/models/demo_transaction_models.dart';
-import '../../data/view_model/check_payment_view_model.dart';
 import '../../data/view_model/demo_transaction_view_model.dart';
 import 'demo_decision_screen.dart';
 
 class CheckPaymentScreen extends StatefulWidget {
   const CheckPaymentScreen({
     super.key,
-    this.viewModel,
+    this.transactionsViewModel,
     this.initialTransactionId,
   });
 
-  final CheckPaymentViewModel? viewModel;
+  final DemoTransactionViewModel? transactionsViewModel;
   final String? initialTransactionId;
 
   @override
@@ -32,11 +31,14 @@ class CheckPaymentScreen extends StatefulWidget {
 
 class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
   late final DemoTransactionViewModel _viewModel;
+  late final bool _ownsViewModel;
 
   @override
   void initState() {
     super.initState();
-    _viewModel = DemoTransactionViewModel()..addListener(_onViewModelChanged);
+    _ownsViewModel = widget.transactionsViewModel == null;
+    _viewModel = widget.transactionsViewModel ?? DemoTransactionViewModel();
+    _viewModel.addListener(_onViewModelChanged);
     _viewModel.loadTransactions().then((_) {
       if (!mounted || widget.initialTransactionId == null) return;
       _viewModel.selectTransaction(widget.initialTransactionId);
@@ -46,7 +48,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
   @override
   void dispose() {
     _viewModel.removeListener(_onViewModelChanged);
-    _viewModel.dispose();
+    if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
   }
 
