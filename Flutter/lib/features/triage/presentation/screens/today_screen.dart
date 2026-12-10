@@ -96,12 +96,13 @@ class _TodayScreenState extends State<TodayScreen> {
     super.dispose();
   }
 
-  void _openTriageQueue(BuildContext context) {
-    Navigator.of(context).push(
+  Future<void> _openTriageQueue(BuildContext context) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const TriageScreen(),
       ),
     );
+    if (mounted) await _loadDashboard();
   }
 
   void _openActivity(BuildContext context) {
@@ -128,21 +129,40 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  void _openAttentionEntry(BuildContext context, TodayAttentionEntry entry) {
-    if (entry.opensVerification) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => VerificationScreen(triageCase: entry.triageCase),
+  Future<void> _openAttentionEntry(
+    BuildContext context,
+    TodayAttentionEntry entry,
+  ) async {
+    final decision = entry.opensVerification
+        ? await Navigator.of(context).push<TriageDecision>(
+            MaterialPageRoute<TriageDecision>(
+              builder: (_) => VerificationScreen(
+                triageCase: entry.triageCase,
+              ),
+            ),
+          )
+        : await Navigator.of(context).push<TriageDecision>(
+            MaterialPageRoute<TriageDecision>(
+              builder: (_) => CaseDetailsScreen(
+                triageCase: entry.triageCase,
+              ),
+            ),
+          );
+
+    if (!mounted || decision == null) return;
+    try {
+      await _dashboardDataSource.recordDecision(entry.triageCase.id, decision);
+      await _loadDashboard();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Could not save this decision: ${error.toString().replaceFirst('Exception: ', '')}',
+          ),
         ),
       );
-      return;
     }
-
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CaseDetailsScreen(triageCase: entry.triageCase),
-      ),
-    );
   }
 
   @override
