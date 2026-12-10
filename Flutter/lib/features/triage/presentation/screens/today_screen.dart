@@ -166,21 +166,13 @@ class _TodayScreenState extends State<TodayScreen> {
     BuildContext context,
     TodayAttentionEntry entry,
   ) async {
-    final decision = entry.opensVerification
-        ? await Navigator.of(context).push<TriageDecision>(
-            MaterialPageRoute<TriageDecision>(
-              builder: (_) => VerificationScreen(
-                triageCase: entry.triageCase,
-              ),
-            ),
-          )
-        : await Navigator.of(context).push<TriageDecision>(
-            MaterialPageRoute<TriageDecision>(
-              builder: (_) => CaseDetailsScreen(
-                triageCase: entry.triageCase,
-              ),
-            ),
-          );
+    final decision = await Navigator.of(context).push<TriageDecision>(
+      MaterialPageRoute<TriageDecision>(
+        builder: (_) => CaseDetailsScreen(
+          triageCase: entry.triageCase,
+        ),
+      ),
+    );
 
     if (!mounted || decision == null) return;
     try {
