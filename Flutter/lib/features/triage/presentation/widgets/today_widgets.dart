@@ -42,40 +42,11 @@ class TodayHeader extends StatelessWidget {
           ),
         ),
         SizedBox(width: scale * 10),
-        NotificationButton(scale: scale),
-        SizedBox(width: scale * 10.97),
         ProfileButton(
           scale: scale,
           onTap: onTapProfile,
         ),
       ],
-    );
-  }
-}
-
-class NotificationButton extends StatelessWidget {
-  const NotificationButton({required this.scale});
-
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: scale * 38.415,
-      child: Material(
-        color: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(scale * 10.97),
-          side: const BorderSide(color: AppColors.border),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(Icons.notifications_none_rounded,
-                size: scale * 18, color: AppColors.navy),
-          ],
-        ),
-      ),
     );
   }
 }
