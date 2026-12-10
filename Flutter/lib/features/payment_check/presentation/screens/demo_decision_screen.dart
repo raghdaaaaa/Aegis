@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
@@ -43,7 +41,6 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
         widget.viewModel ?? DemoTransactionViewModel(dataSource: widget.dataSource);
     _viewModel.addListener(_onViewModelChanged);
     _viewModel.showPrediction(result);
-    unawaited(_viewModel.loadDecisionFor(result.transaction.id));
   }
 
   @override
@@ -67,13 +64,6 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
       const SnackBar(content: Text('Analyst decision saved')),
     );
   }
-
-  TriageTone _toneFor(String decision) => switch (decision) {
-        'fraud' => TriageTone.red,
-        'legit' => TriageTone.teal,
-        'otp_sent' || 'escalated' => TriageTone.amber,
-        _ => TriageTone.neutral,
-      };
 
   Color get _recommendationTint => AppColors.redTint;
 
@@ -228,63 +218,7 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                             ),
                           ),
                         SizedBox(height: scale * 12),
-                        AppCard(
-                          padding: EdgeInsets.all(scale * 16),
-                          borderRadius: AppRadii.lg,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const TriageSectionLabel('ANALYST DECISION'),
-                              if (viewModel.savedDecision != null) ...[
-                                const SizedBox(height: 7),
-                                TriageStatusPill(
-                                  label:
-                                      'Recorded · ${viewModel.savedDecision!.label}',
-                                  tone: _toneFor(
-                                      viewModel.savedDecision!.decision),
-                                  icon: Icons.check_circle_outline_rounded,
-                                ),
-                              ],
-                              const SizedBox(height: 6),
-                              Text(
-                                'Record your decision',
-                                style: AppTypography.sectionTitle.copyWith(
-                                  fontSize: 16,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'The model prediction above is not an analyst decision. Your choice is saved to the backend decision history.',
-                                style: AppTypography.bodySmall,
-                              ),
-                              if (viewModel.decisionSaveError != null) ...[
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Could not save this decision: ${viewModel.decisionSaveError}',
-                                  style: AppTypography.caption.copyWith(
-                                    color: AppColors.red,
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 14),
-                              TriageDecisionBar(
-                                onLegit: viewModel.isSavingDecision
-                                    ? null
-                                    : () => _record('legit'),
-                                onOtp: viewModel.isSavingDecision
-                                    ? null
-                                    : () => _record('otp_sent'),
-                                onFraud: viewModel.isSavingDecision
-                                    ? null
-                                    : () => _record('fraud'),
-                                otpLabel: 'OTP preview',
-                                helperCaption: viewModel.isSavingDecision
-                                    ? 'Saving decision…'
-                                    : 'Decisions are stored by the backend',
-                              ),
-                            ],
-                          ),
-                        ),
+
                       ],
                     ),
                   ),
@@ -323,34 +257,6 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _MetricRow extends StatelessWidget {
-  const _MetricRow({
-    required this.label,
-    required this.value,
-    this.valueColor,
-  });
-
-  final String label;
-  final String value;
-  final Color? valueColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: AppTypography.bodySmall)),
-          Text(
-            value,
-            style: AppTypography.label.copyWith(color: valueColor),
-          ),
-        ],
       ),
     );
   }
