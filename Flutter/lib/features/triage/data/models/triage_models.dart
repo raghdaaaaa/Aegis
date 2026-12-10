@@ -134,6 +134,7 @@ class TriageCase {
   final double fraudPatternScore;
   final CardHistorySummary cardHistory;
   final OtpSessionConfig otpConfig;
+}
 
 class TriageDecisionRecord {
   const TriageDecisionRecord({
