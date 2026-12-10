@@ -101,7 +101,6 @@ class TriageQueueDataSource {
       dateTimeLabel: dateLabel,
       shortDateTimeLabel: shortDateLabel,
       cardLast4: cardLast4,
-      actionCosts: const [],
       flagReasons: [
         FlagReason(
           label: 'Flagged by ${result.selectedSystem} model',
