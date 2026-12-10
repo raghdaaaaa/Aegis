@@ -150,8 +150,8 @@ group('SavingsScreen', () {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Model health'), findsOneWidget);
-        expect(find.text('Not connected'), findsOneWidget);
-        expect(find.text('Model details unavailable'), findsOneWidget);
+        expect(find.text('Needs attention'), findsOneWidget);
+        expect(find.text('Model details unavailable'), findsNothing);
         expect(find.text('Online'), findsOneWidget);
         expect(find.text('Not available'), findsNWidgets(2));
         expect(find.text('Not ready'), findsOneWidget);
