@@ -55,6 +55,7 @@ class DemoTransactionStore:
             ].tolist()
         ]
         self._prediction_cache: dict[str, dict[str, Any]] = {}
+        self._custom_prediction_cache: dict[str, dict[str, Any]] = {}
 
     def list_transactions(self, limit: int = 30, offset: int = 0) -> list[dict[str, Any]]:
         rows = self.test_transactions.iloc[offset : offset + limit]
@@ -173,8 +174,16 @@ class DemoTransactionStore:
         }
         # Keep the exact prediction associated with this transaction so the
         # analyst decision endpoint records the values shown in the app.
-        self._prediction_cache[transaction_id] = result
+        self._custom_prediction_cache[transaction_id] = result
         return result
+
+    def prediction_for_decision(
+        self,
+        transaction_id: str,
+        service: FraudInferenceService,
+    ) -> dict[str, Any]:
+        custom = self._custom_prediction_cache.pop(transaction_id, None)
+        return custom if custom is not None else self.predict(transaction_id, service)
 
     def flagged_candidates(
         self,
