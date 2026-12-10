@@ -21,7 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('FraudStoppedScreen', () {
-    testWidgets('renders checklist and counts cleanly across viewport sizes',
+    testWidgets('shows the saved-decision notice and queue count across viewport sizes',
         (tester) async {
       for (final size in const [
         Size(320, 480),
