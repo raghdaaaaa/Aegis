@@ -36,7 +36,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Potential fraud detected'), findsOneWidget);
+      expect(find.text('RECOMMENDED'), findsOneWidget);
+      expect(find.text('Send to review'), findsOneWidget);
       expect(find.textContaining('Your choice is saved'), findsOneWidget);
       expect(find.text('Record your decision'), findsOneWidget);
 
@@ -47,6 +48,8 @@ void main() {
       expect(source.recorded, hasLength(1));
       expect(source.recorded.single.$1, 'tx-1');
       expect(source.recorded.single.$2, 'legit');
+      expect(source.saved?.decision, 'legit');
+      expect(source.saved?.isModelFraud, isTrue);
       expect(find.text('Recorded · Legit'), findsOneWidget);
     });
 
