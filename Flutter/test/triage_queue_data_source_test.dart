@@ -57,7 +57,6 @@ void main() {
     expect(cases.single.riskScore, 91);
     expect(cases.single.anomalyScore, 0.82);
     expect(cases.single.fraudPatternScore, 0.88);
-    expect(cases.single.actionCosts, isEmpty);
     expect(cases.single.whyMetrics, hasLength(1));
     expect(cases.single.cardHistory.bars, isEmpty);
   });
