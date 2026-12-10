@@ -214,6 +214,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   SizedBox(height: scale * 16),
                   SettingsProfileCard(
+                    key: const ValueKey('settings-model-health-link'),
                     initials: _profile.initials,
                     roleTitle: _profile.roleTitle,
                     teamSummary: _profile.teamSummary,
