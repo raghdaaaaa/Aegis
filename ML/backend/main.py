@@ -227,3 +227,39 @@ def get_dashboard(request: Request) -> dict[str, Any]:
         "needs_attention": needs_attention[:5],
         "stats": stats,
     }
+
+
+
+@app.get("/api/triage/queue")
+def get_triage_queue(
+    request: Request,
+    limit: int = Query(default=30, ge=1, le=100),
+) -> dict[str, Any]:
+    transactions = get_demo_store(request)
+    service = get_inference_service(request)
+    reviewed_ids = get_decision_store(request).reviewed_ids()
+    items = []
+    offset = 0
+    batch_size = min(max(limit * 2, 30), 100)
+
+    while len(items) < limit:
+        batch = transactions.list_transactions(limit=batch_size, offset=offset)
+        if not batch:
+            break
+        offset += len(batch)
+        for item in batch:
+            transaction_id = item["transaction_id"]
+            if transaction_id in reviewed_ids:
+                continue
+            try:
+                result = transactions.predict(transaction_id, service)
+            except (KeyError, ValueError):
+                continue
+            if result["prediction"]["is_fraud"]:
+                items.append(result)
+                if len(items) >= limit:
+                    break
+        if len(batch) < batch_size:
+            break
+
+    return {"items": items, "count": len(items)}
