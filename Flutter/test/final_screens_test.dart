@@ -272,7 +272,10 @@ group('SavingsScreen', () {
       unawaited(
         navigatorKey.currentState!.push(
           MaterialPageRoute<void>(
-            builder: (_) => TodayScreen(dashboardDataSource: dashboardSource),
+            builder: (_) => TodayScreen(
+              dashboardDataSource: dashboardSource,
+              backendStatusDataSource: _FakeBackendStatusDataSource(),
+            ),
           ),
         ),
       );
