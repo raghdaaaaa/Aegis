@@ -177,13 +177,6 @@ class ModelHealthSummary {
       'hybrid' => 'Hybrid supervised + anomaly model',
       _ => evaluation.selectedSystem,
     };
-    final activeKey = switch (evaluation.selectedSystem) {
-      'xgboost' => 'xgb_best',
-      'random_forest' => 'rf_best',
-      'logistic_regression' => 'log_reg',
-      _ => evaluation.selectedSystem,
-    };
-
     final bestCvKey = evaluation.cvModels.isEmpty
         ? null
         : evaluation.cvModels.reduce((a, b) => a.f1 >= b.f1 ? a : b).key;
