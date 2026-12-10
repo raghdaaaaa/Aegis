@@ -41,9 +41,9 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
 
     // Subtle soft warm background shapes behind the shield.
-    final warmBlobPaint = Paint()..color = const Color(0xFFE7DED7);
-    final blushBlobPaint = Paint()..color = const Color(0xFFD9C7BD);
-    final creamHaloPaint = Paint()..color = const Color(0xFFF0ECE4);
+    final warmBlobPaint = Paint()..color = AppColors.blobWarm;
+    final blushBlobPaint = Paint()..color = AppColors.blobBlush;
+    final creamHaloPaint = Paint()..color = AppColors.blobHalo;
 
     canvas.drawCircle(
       center + Offset(18 * unit, -8 * unit),
@@ -82,7 +82,7 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
 
     canvas.drawPath(
       outerShield,
-      Paint()..color = Colors.white.withAlpha(225),
+      Paint()..color = AppColors.white.withAlpha(225),
     );
     canvas.drawPath(
       outerShield,
@@ -168,7 +168,7 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
     canvas.clipRRect(cardRRect);
 
     // Dark card body
-    canvas.drawRect(cardRect, Paint()..color = const Color(0xFF0E1B2B));
+    canvas.drawRect(cardRect, Paint()..color = AppColors.cardInk);
 
     // Subtle geometric teal facets on the right side of the card.
     final backFacet = Path()
@@ -177,7 +177,7 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
       ..lineTo(cardRect.right, cardRect.top)
       ..lineTo(cardRect.right, cardRect.bottom)
       ..close();
-    canvas.drawPath(backFacet, Paint()..color = const Color(0xFF0D5954));
+    canvas.drawPath(backFacet, Paint()..color = AppColors.cardFacetDeep);
 
     final frontFacet = Path()
       ..moveTo(cardRect.left + cardRect.width * 0.36, cardRect.top)
@@ -194,7 +194,7 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
       ..lineTo(cardRect.right, cardRect.top)
       ..lineTo(cardRect.right, cardRect.top + 22 * unit)
       ..close();
-    canvas.drawPath(innerTriangle, Paint()..color = const Color(0xFF179287));
+    canvas.drawPath(innerTriangle, Paint()..color = AppColors.cardFacetMid);
 
     // Card chip
     final chipRect = RRect.fromRectAndRadius(
@@ -206,11 +206,11 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
       ),
       Radius.circular(2 * unit),
     );
-    canvas.drawRRect(chipRect, Paint()..color = const Color(0xFF97A4B8));
+    canvas.drawRRect(chipRect, Paint()..color = AppColors.cardChip);
 
     // Contactless wave glyph
     final wavePaint = Paint()
-      ..color = const Color(0xFF97A4B8)
+      ..color = AppColors.cardChip
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2 * unit
       ..strokeCap = StrokeCap.round;
@@ -230,7 +230,7 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
     canvas.drawCircle(
       Offset(cardRect.right - 13 * unit, cardRect.bottom - 8 * unit),
       4 * unit,
-      Paint()..color = const Color(0xFF7FA6AE),
+      Paint()..color = AppColors.cardDot,
     );
     canvas.drawCircle(
       Offset(cardRect.right - 8.5 * unit, cardRect.bottom - 8 * unit),

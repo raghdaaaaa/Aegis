@@ -4,10 +4,11 @@ import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
+import 'package:aegis/core/widgets/app_button.dart';
+import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../data/models/triage_models.dart';
 import '../widgets/triage_shared_widgets.dart';
-import '../widgets/fraud_stopped_widgets.dart';
 
 enum FraudStoppedAction { undo, nextCase }
 
@@ -15,18 +16,25 @@ class FraudStoppedScreen extends StatelessWidget {
   const FraudStoppedScreen({
     super.key,
     required this.triageCase,
-    required this.remainingCasesCount,
+    required this.nextCaseLabel,
+    this.onUndo,
   });
 
   final TriageCase triageCase;
-  final int remainingCasesCount;
+
+  /// Pre-built by the queue view model, e.g. 'Next case · 12 left'.
+  final String nextCaseLabel;
+  final VoidCallback? onUndo;
+
+  static const _followUps = [
+    (Icons.block_rounded, 'Block this card for online use'),
+    (Icons.credit_card_off_rounded, 'Notify the cardholder by SMS'),
+    (Icons.receipt_long_rounded, 'Open a recovery case for the amount'),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final scale = AppResponsive.scale(context, 1);
     final pagePadding = AppResponsive.pagePadding(context);
-
-
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -34,99 +42,157 @@ class FraudStoppedScreen extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      pagePadding.left,
-                      AppSpacing.md,
-                      pagePadding.right,
-                      AppSpacing.md,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                pagePadding.left,
+                AppSpacing.md,
+                pagePadding.right,
+                AppSpacing.lg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: BackButton(),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Center(
+                    child: Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: AppColors.redTint,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.verified_user_rounded,
+                        size: 44,
+                        color: AppColors.red,
+                      ),
                     ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'Fraud stopped',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.sectionTitle.copyWith(fontSize: 26),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    triageCase.merchantIdLabel,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.bodySmall.copyWith(height: 1.4),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    triageCase.amountLabel,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.display.copyWith(
+                      fontSize: 34,
+                      height: 1.08,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'kept from being lost',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.caption.copyWith(fontSize: 12),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  AppCard(
+                    padding: const EdgeInsets.all(18),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        FraudHeroCard(triageCase: triageCase, scale: scale),
-                        SizedBox(height: scale * 14),
-                        FraudDecisionInfoCard(scale: scale),
-                        SizedBox(height: scale * 12),
+                        for (var i = 0; i < _followUps.length; i++)
+                          FraudFollowUpRow(
+                            icon: _followUps[i].$1,
+                            title: _followUps[i].$2,
+                            isLast: i == _followUps.length - 1,
+                          ),
                       ],
                     ),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    pagePadding.left,
-                    AppSpacing.xs,
-                    pagePadding.right,
-                    AppSpacing.md,
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Follow-up steps are proposals; not in the notebook',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 11,
+                      letterSpacing: 0,
+                    ),
                   ),
-                  child: Row(
+                  const SizedBox(height: AppSpacing.lg),
+                  Row(
                     children: [
-                      SizedBox(
-                        width: scale * 48,
-                        height: scale * 48,
-                        child: Tooltip(
-                          message: 'Undo decision',
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.of(context)
-                                .maybePop(FraudStoppedAction.undo),
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: AppColors.white,
-                              foregroundColor: AppColors.navy,
-                              side: const BorderSide(color: AppColors.border),
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(AppRadii.md),
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.undo_rounded,
-                              size: scale * 18,
-                              color: AppColors.navy,
-                            ),
-                          ),
+                      if (onUndo != null)
+                        TriageIconButton(
+                          icon: Icons.undo_rounded,
+                          tooltip: 'Undo decision',
+                          onPressed: onUndo,
                         ),
-                      ),
-                      SizedBox(width: scale * 10),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: SizedBox(
-                          height: scale * 48,
-                          child: FilledButton(
-                            onPressed: () => Navigator.of(context)
-                                .maybePop(FraudStoppedAction.nextCase),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.navy,
-                              foregroundColor: AppColors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(AppRadii.md),
-                              ),
-                              textStyle: AppTypography.button.copyWith(
-                                fontSize: 14,
-                                color: AppColors.white,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                'Next case · ${formatGroupedInt(remainingCasesCount)} left',
-                              ),
-                            ),
-                          ),
+                        child: AppPrimaryButton(
+                          label: nextCaseLabel,
+                          onPressed: () =>
+                              Navigator.of(context).pop(FraudStoppedAction.nextCase),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class FraudFollowUpRow extends StatelessWidget {
+  const FraudFollowUpRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.isLast,
+  });
+
+  final IconData icon;
+  final String title;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: const BoxDecoration(
+              color: AppColors.tealTint,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 17, color: AppColors.teal),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              title,
+              style: AppTypography.label.copyWith(
+                color: AppColors.navy,
+                fontSize: 13.5,
+                letterSpacing: 0,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Icon(Icons.check_circle_rounded, size: 17, color: AppColors.teal),
+        ],
       ),
     );
   }

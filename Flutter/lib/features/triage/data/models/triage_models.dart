@@ -1,19 +1,45 @@
+import 'cost_policy.dart';
+
+export 'cost_policy.dart'
+    show CostAction, CostActionRow, CostBreakdown, CostPolicy;
+
 enum TriageSignalLevel { neutral, positive, warning, critical }
 
 enum TriageDecision { legit, fraud, otpSent, escalated }
 
 enum VerificationStatus { waiting, verified, expired, escalated }
 
+enum CaseDetailsTab { why, costs, cardHistory }
+
+enum VerificationStepState { completed, activeAmber, activeRed, pending }
+
+/// One row of the verification "Progress" card, built by the view model.
+class VerificationProgressStep {
+  const VerificationProgressStep({
+    required this.title,
+    required this.subtitle,
+    required this.state,
+  });
+
+  final String title;
+  final String subtitle;
+  final VerificationStepState state;
+}
+
 class TriageQueuePage {
   const TriageQueuePage({
     required this.cases,
     required this.scanOffset,
     required this.hasMore,
+    this.queueCount,
   });
 
   final List<TriageCase> cases;
   final int scanOffset;
   final bool hasMore;
+
+  /// `queue_count` reported by the API for this queue, when available.
+  final int? queueCount;
 }
 
 class FlagReason {
@@ -31,18 +57,24 @@ class WhyMetric {
     required this.title,
     required this.valueLabel,
     required this.usualLabel,
-    required this.normalStart,
-    required this.normalEnd,
-    required this.markerPosition,
-    required this.level,
+    this.normalStart,
+    this.normalEnd,
+    this.markerPosition,
+    this.level = TriageSignalLevel.neutral,
   });
 
   final String title;
   final String valueLabel;
   final String usualLabel;
-  final double normalStart;
-  final double normalEnd;
-  final double markerPosition;
+
+  /// Usual range for this card, as fractions of the track. Null when the
+  /// backend does not return the data needed to derive it.
+  final double? normalStart;
+  final double? normalEnd;
+
+  /// Where the transaction's own value sits on the track; null when the
+  /// backend does not return a value for the metric.
+  final double? markerPosition;
   final TriageSignalLevel level;
 }
 
@@ -92,6 +124,9 @@ class CardHistorySummary {
   final String timeSinceLast;
   final String usualDistance;
   final List<RecentPayment> recentPayments;
+
+  /// e.g. 'LAST 16 PAYMENTS', derived from the number of bars returned.
+  String get headerLabel => 'LAST ${bars.length} PAYMENTS';
 }
 
 class OtpSessionConfig {
@@ -123,6 +158,7 @@ class TriageCase {
     required this.dateTimeLabel,
     required this.shortDateTimeLabel,
     required this.cardLast4,
+    required this.costs,
     required this.flagReasons,
     required this.whyMetrics,
     required this.anomalyScore,
@@ -132,6 +168,8 @@ class TriageCase {
   });
 
   final String id;
+
+  /// Recommended action from [CostPolicy]: 'Allow' / 'Verify' / 'Review'.
   final String statusLabel;
   final double riskScore;
   final String amountLabel;
@@ -140,12 +178,43 @@ class TriageCase {
   final String dateTimeLabel;
   final String shortDateTimeLabel;
   final String cardLast4;
+
+  /// Cost of each action for this case (see [CostPolicy]).
+  final CostBreakdown costs;
   final List<FlagReason> flagReasons;
   final List<WhyMetric> whyMetrics;
   final double anomalyScore;
   final double fraudPatternScore;
   final CardHistorySummary cardHistory;
   final OtpSessionConfig otpConfig;
+
+  /// '76 in 100 risk', rounded from calibrated_hybrid_probability.
+  String get riskBadgeLabel => '${riskScore.round()} in 100 risk';
+
+  String get idLabel => 'ID $id';
+
+  String get caseTitleLabel => 'Case $id';
+
+  String get cardTitleLabel => 'Card ••$cardLast4';
+
+  String get merchantIdLabel => '$merchant · ID $id';
+
+  String get metaLabel =>
+      '$category · $dateTimeLabel · card ••$cardLast4';
+
+  String get shortMetaLabel => '$category · $shortDateTimeLabel';
+
+  /// 'grocery_pos · 22 Jun 2020, 01:25'
+  String get transactionMetaLabel => '$category · $dateTimeLabel';
+
+  /// Attention-list row: category, short time and card number.
+  String get attentionMetaLabel =>
+      '$category · $shortDateTimeLabel · $cardLast4';
+
+  /// Info box on the Why tab, built from the calibrated probabilities.
+  String get modelSignalsLabel =>
+      'Unusual for this card (anomaly model ${anomalyScore.toStringAsFixed(2)}). '
+      'Known fraud pattern score is ${fraudPatternScore.toStringAsFixed(2)}.';
 }
 
 class TriageDecisionRecord {
@@ -166,7 +235,7 @@ class TodayAttentionEntry {
     required this.initials,
     required this.displayMerchant,
     required this.displayDescription,
-    required this.displayStatus,
+    required this.atRiskLabel,
     required this.level,
     this.opensVerification = false,
   });
@@ -175,7 +244,7 @@ class TodayAttentionEntry {
   final String initials;
   final String displayMerchant;
   final String displayDescription;
-  final String displayStatus;
+  final String atRiskLabel;
   final TriageSignalLevel level;
   final bool opensVerification;
 }
@@ -184,15 +253,17 @@ class TodayAttentionEntry {
 class TodayDashboardSnapshot {
   const TodayDashboardSnapshot({
     required this.queueCount,
-    required this.confirmedFraudValue,
+    required this.recall,
     required this.reviewedCount,
     required this.otpSentCount,
     required this.attentionEntries,
   });
 
-  final int queueCount;
-  final double confirmedFraudValue;
-  final int reviewedCount;
-  final int otpSentCount;
+  final int? queueCount;
+
+  /// Test-set recall from GET /api/status -> evaluation.test.recall (0..1).
+  final double? recall;
+  final int? reviewedCount;
+  final int? otpSentCount;
   final List<TodayAttentionEntry> attentionEntries;
 }

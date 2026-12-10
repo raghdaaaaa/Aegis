@@ -51,7 +51,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         'Every transaction, weighed in dollars.',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySmall.copyWith(
-                          color: const Color.fromARGB(166, 255, 255, 255),
+                          color: AppColors.onNavyFaint,
                           letterSpacing: 0,
                         ),
                       ),
@@ -65,7 +65,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     child: Text(
                       "Loading today's queue...",
                       style: AppTypography.caption.copyWith(
-                        color: const Color.fromARGB(128, 255, 255, 255),
+                        color: AppColors.onNavyWhisper,
                         letterSpacing: 0,
                       ),
                     ),
@@ -86,7 +86,7 @@ class _SplashOrbitPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color.fromARGB(13, 255, 255, 255)
+      ..color = AppColors.onNavyRing
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     final center = Offset(size.width / 2, size.height * 0.447);

@@ -1,3 +1,4 @@
+import math
 from typing import Any
 
 import pandas as pd
@@ -6,6 +7,7 @@ from backend.services.fraud_inference import (
     RAW_REQUIRED_FIELDS,
     FraudInferenceService,
     dataset_path,
+    haversine_km,
 )
 
 
@@ -13,7 +15,137 @@ TEST_PATH = dataset_path("fraudTest")
 TRAIN_PATH = dataset_path("fraudTrain")
 
 TEST_COLUMNS = RAW_REQUIRED_FIELDS + ["trans_num", "merchant", "is_fraud"]
-TRAIN_COLUMNS = RAW_REQUIRED_FIELDS
+# The train frame also carries the merchant so card summaries can name the
+# recent payments; the model only reads RAW_REQUIRED_FIELDS from each row.
+TRAIN_COLUMNS = RAW_REQUIRED_FIELDS + ["merchant"]
+
+
+def _finite(value: Any) -> Any:
+    """Return a JSON-safe value: NaN/inf and missing data become ``None``."""
+    if value is None:
+        return None
+    if hasattr(value, "item"):
+        try:
+            value = value.item()
+        except (ValueError, AttributeError):
+            pass
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return value
+
+
+def _percentile(values: list[float], fraction: float) -> float | None:
+    """Percentile of ``values`` (linear interpolation), or None when empty."""
+    if not values:
+        return None
+    return _finite(float(pd.Series(values, dtype="float64").quantile(fraction)))
+
+
+def build_card_summary(
+    card_history: list[dict[str, Any]],
+    current: dict[str, Any],
+) -> dict[str, Any]:
+    """Compact per-card statistics for the UI.
+
+    ``card_history`` holds only the transactions of the same card *before*
+    the current one, oldest first. The raw history is never returned; only
+    the aggregates below are.
+    """
+    current_time = pd.Timestamp(current["trans_date_trans_time"])
+    current_amount = float(current["amt"])
+    current_category = str(current["category"])
+
+    recent_payments = [
+        {
+            "merchant": str(row.get("merchant") or ""),
+            "category": str(row["category"]),
+            "amount": _finite(float(row["amt"])),
+            "date_time": pd.Timestamp(row["trans_date_trans_time"]).isoformat(),
+        }
+        for row in reversed(card_history[-16:])
+    ]
+
+    amounts = [float(row["amt"]) for row in card_history]
+    average_amount = sum(amounts) / len(amounts) if amounts else None
+
+    amount_ratio: float | None = None
+    usual_amount_low: float | None = None
+    usual_amount_high: float | None = None
+    if average_amount is not None and average_amount > 0:
+        amount_ratio = current_amount / average_amount
+        row_ratios = [amount / average_amount for amount in amounts]
+        usual_amount_low = _percentile(row_ratios, 0.10)
+        usual_amount_high = _percentile(row_ratios, 0.90)
+
+    hours = [
+        float(pd.Timestamp(row["trans_date_trans_time"]).hour)
+        for row in card_history
+    ]
+
+    category_share: float | None = None
+    if card_history:
+        matches = sum(
+            1 for row in card_history if str(row["category"]) == current_category
+        )
+        category_share = matches / len(card_history)
+
+    distance_km: float | None = None
+    usual_distance_km: float | None = None
+    location_fields = ("lat", "long", "merch_lat", "merch_long")
+    if all(field in current for field in location_fields):
+        distance_km = _finite(
+            float(
+                haversine_km(
+                    current["lat"],
+                    current["long"],
+                    current["merch_lat"],
+                    current["merch_long"],
+                )
+            )
+        )
+        history_distances = [
+            float(
+                haversine_km(
+                    row["lat"],
+                    row["long"],
+                    row["merch_lat"],
+                    row["merch_long"],
+                )
+            )
+            for row in card_history
+            if all(field in row for field in location_fields)
+        ]
+        # The "usual" distance for the card: its median.
+        usual_distance_km = _percentile(history_distances, 0.50)
+
+    window_start = current_time - pd.Timedelta(hours=24)
+    payments_last_24h = sum(
+        1
+        for row in card_history
+        if window_start
+        <= pd.Timestamp(row["trans_date_trans_time"])
+        < current_time
+    )
+
+    hours_since_last: float | None = None
+    if card_history:
+        last_time = pd.Timestamp(card_history[-1]["trans_date_trans_time"])
+        hours_since_last = (current_time - last_time).total_seconds() / 3600.0
+
+    return {
+        "recent_payments": recent_payments,
+        "average_amount": _finite(average_amount),
+        "amount_ratio": _finite(amount_ratio),
+        "usual_amount_low": usual_amount_low,
+        "usual_amount_high": usual_amount_high,
+        "usual_hour_start": _percentile(hours, 0.10),
+        "usual_hour_end": _percentile(hours, 0.90),
+        "category_share": category_share,
+        "usual_distance_km": usual_distance_km,
+        "distance_km": distance_km,
+        "payments_last_24h": payments_last_24h,
+        "hours_since_last": _finite(hours_since_last),
+    }
 
 
 class DemoTransactionStore:
@@ -115,6 +247,9 @@ class DemoTransactionStore:
             },
             "prediction": prediction,
         }
+        # Compact card statistics for the Why / Card history tabs; the raw
+        # history stays server-side. Cached together with the prediction.
+        result["card_summary"] = build_card_summary(card_history, transaction)
         self._prediction_cache[transaction_id] = result
         return result
 

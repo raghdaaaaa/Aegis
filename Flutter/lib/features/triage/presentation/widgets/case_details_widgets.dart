@@ -9,8 +9,6 @@ import '../../data/models/triage_models.dart';
 
 import 'triage_shared_widgets.dart';
 
-enum CaseDetailsTab { why, costs, cardHistory }
-
 class CaseDetailsTopBar extends StatelessWidget {
   const CaseDetailsTopBar({
     required this.title,
@@ -24,7 +22,11 @@ class CaseDetailsTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = statusLabel == 'Verify' ? TriageTone.amber : TriageTone.red;
+    final tone = switch (statusLabel) {
+      'Verify' => TriageTone.amber,
+      'Allow' => TriageTone.teal,
+      _ => TriageTone.red,
+    };
 
     return Row(
       children: [
@@ -185,24 +187,13 @@ class WhyTabContent extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.navy,
-                      fontSize: 12,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                    children: [
-                      const TextSpan(
-                        text: 'Model signals ',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      TextSpan(
-                        text:
-                            '(anomaly probability ${triageCase.anomalyScore.toStringAsFixed(2)}).\nSupervised probability is ${triageCase.fraudPatternScore.toStringAsFixed(2)}.',
-                      ),
-                    ],
+                child: Text(
+                  triageCase.modelSignalsLabel,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.navy,
+                    fontSize: 12,
+                    height: 1.4,
+                    letterSpacing: 0,
                   ),
                 ),
               ),
@@ -257,8 +248,7 @@ class WhyMetricRow extends StatelessWidget {
           normalEnd: metric.normalEnd,
           markerPosition: metric.markerPosition,
           markerColor: markerColor,
-        ),
-        const SizedBox(height: 6),
+        ),        const SizedBox(height: 6),
         Text(
           metric.usualLabel,
           style: AppTypography.caption.copyWith(
@@ -279,27 +269,35 @@ class RangeMarkerTrack extends StatelessWidget {
     required this.markerColor,
   });
 
-  final double normalStart;
-  final double normalEnd;
-  final double markerPosition;
+  /// Null when the backend does not return the data for this metric.
+  final double? normalStart;
+  final double? normalEnd;
+  final double? markerPosition;
   final Color markerColor;
 
   @override
   Widget build(BuildContext context) {
     const dotSize = 10.0;
     const trackHeight = 4.5;
+    final start = normalStart;
+    final end = normalEnd;
+    final marker = markerPosition;
 
     return SizedBox(
       height: 12,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
-          final clampedStart = normalStart.clamp(0.0, 1.0);
-          final clampedEnd = normalEnd.clamp(clampedStart, 1.0);
-          final rangeLeft = clampedStart * width;
-          final rangeWidth = (clampedEnd - clampedStart) * width;
-          final dotLeft = (markerPosition.clamp(0.0, 1.0) * width - dotSize / 2)
-              .clamp(0.0, (width - dotSize).clamp(0.0, width));
+          final rangeLeft = start == null ? 0.0 : start.clamp(0.0, 1.0) * width;
+          final rangeWidth = start == null || end == null
+              ? 0.0
+              : (end.clamp(start.clamp(0.0, 1.0), 1.0) -
+                      start.clamp(0.0, 1.0)) *
+                  width;
+          final dotLeft = marker == null
+              ? null
+              : (marker.clamp(0.0, 1.0) * width - dotSize / 2)
+                  .clamp(0.0, (width - dotSize).clamp(0.0, width));
 
           return Stack(
             alignment: Alignment.centerLeft,
@@ -312,29 +310,31 @@ class RangeMarkerTrack extends StatelessWidget {
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
-              Positioned(
-                left: rangeLeft,
-                width: rangeWidth,
-                child: Container(
-                  height: trackHeight,
-                  decoration: BoxDecoration(
-                    color: AppColors.teal.withAlpha(80),
-                    borderRadius: BorderRadius.circular(99),
+              if (rangeWidth > 0)
+                Positioned(
+                  left: rangeLeft,
+                  width: rangeWidth,
+                  child: Container(
+                    height: trackHeight,
+                    decoration: BoxDecoration(
+                      color: AppColors.teal.withAlpha(80),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
                   ),
                 ),
-              ),
-              Positioned(
-                left: dotLeft,
-                child: Container(
-                  width: dotSize,
-                  height: dotSize,
-                  decoration: BoxDecoration(
-                    color: markerColor,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.white, width: 1.5),
+              if (dotLeft != null)
+                Positioned(
+                  left: dotLeft,
+                  child: Container(
+                    width: dotSize,
+                    height: dotSize,
+                    decoration: BoxDecoration(
+                      color: markerColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.white, width: 1.5),
+                    ),
                   ),
                 ),
-              ),
             ],
           );
         },

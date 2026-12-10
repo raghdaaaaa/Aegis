@@ -4,11 +4,14 @@ import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
+import 'package:aegis/core/widgets/app_button.dart';
+import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../data/models/triage_models.dart';
 import '../../data/view_model/verification_view_model.dart';
-import '../widgets/verification_widgets.dart';
+import '../widgets/triage_queue_widgets.dart';
 import '../widgets/triage_shared_widgets.dart';
+import '../widgets/verification_widgets.dart';
 
 class VerificationScreen extends StatefulWidget {
   const VerificationScreen({
@@ -17,6 +20,7 @@ class VerificationScreen extends StatefulWidget {
     this.viewModel,
   });
 
+  /// The case under verification; ignored when [viewModel] is supplied.
   final TriageCase? triageCase;
   final VerificationViewModel? viewModel;
 
@@ -31,52 +35,51 @@ class _VerificationScreenState extends State<VerificationScreen> {
   @override
   void initState() {
     super.initState();
-    _ownsViewModel = widget.viewModel == null;
-    _viewModel = widget.viewModel ??
-        VerificationViewModel(triageCase: widget.triageCase!);
+    final injected = widget.viewModel;
+    _ownsViewModel = injected == null;
+    _viewModel = injected ??
+        VerificationViewModel(
+          triageCase: widget.triageCase ??
+              (throw StateError('Provide either triageCase or viewModel')),
+        );
     _viewModel.addListener(_onViewModelChanged);
   }
 
   @override
   void dispose() {
     _viewModel.removeListener(_onViewModelChanged);
-    if (_ownsViewModel) {
-      _viewModel.dispose();
-    }
+    if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
   }
 
   void _onViewModelChanged() {
-    if (mounted) {
-      setState(() {});
-    }
+    if (mounted) setState(() {});
   }
 
-  void _finishWithResult(TriageDecision decision) {
+  void _restartPreview() {
+    _viewModel.restartPreview();
+  }
+
+  void _escalateNow() {
+    _viewModel.escalateNow();
+  }
+
+  void _finish(TriageDecision decision) {
     final navigator = Navigator.of(context);
-    if (navigator.canPop()) {
-      navigator.pop(decision);
-    }
-  }
-
-  String _formatDuration(Duration duration) {
-    final totalSeconds = duration.inSeconds.clamp(0, 3599);
-    final minutes = totalSeconds ~/ 60;
-    final seconds = totalSeconds % 60;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
+    if (navigator.canPop()) navigator.pop(decision);
   }
 
   @override
   Widget build(BuildContext context) {
+    final viewModel = _viewModel;
     final scale = AppResponsive.scale(context, 1);
     final pagePadding = AppResponsive.pagePadding(context);
-    final status = _viewModel.status;
-
-    final badgeInfo = switch (status) {
-      VerificationStatus.waiting => (label: 'Verify', tone: TriageTone.amber),
-      VerificationStatus.verified => (label: 'Verified', tone: TriageTone.teal),
-      VerificationStatus.expired => (label: 'Expired', tone: TriageTone.amber),
-      VerificationStatus.escalated => (label: 'Review', tone: TriageTone.red),
+    final status = viewModel.status;
+    final tone = switch (status) {
+      VerificationStatus.waiting => TriageTone.amber,
+      VerificationStatus.verified => TriageTone.teal,
+      VerificationStatus.expired => TriageTone.amber,
+      VerificationStatus.escalated => TriageTone.red,
     };
 
     return Scaffold(
@@ -85,100 +88,169 @@ class _VerificationScreenState extends State<VerificationScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      pagePadding.left,
-                      AppSpacing.md,
-                      pagePadding.right,
-                      AppSpacing.md,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                pagePadding.left,
+                AppSpacing.md,
+                pagePadding.right,
+                AppSpacing.lg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TriageTopBar(
+                    caseLabel: viewModel.triageCase.caseTitleLabel,
+                    progress: 1,
+                    canUndo: false,
+                    onClose: () => Navigator.of(context).maybePop(),
+                    onUndo: null,
+                  ),
+                  SizedBox(height: scale * 24),
+                  Center(
+                    child: TriageStatusPill(
+                      label: viewModel.badgeLabel,
+                      tone: tone,
                     ),
+                  ),
+                  SizedBox(height: scale * 26),
+                  Center(
+                    child: OtpCountdownRing(
+                      remainingLabel: viewModel.remainingLabel,
+                      progress: viewModel.progressFraction,
+                      tone: tone,
+                      showMinutesSuffix: true,
+                    ),
+                  ),
+                  SizedBox(height: scale * 24),
+                  Text(
+                    viewModel.headline,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.sectionTitle.copyWith(fontSize: 21),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    viewModel.subtitle,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.bodySmall.copyWith(height: 1.4),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  // The OTP provider is not connected; the note keeps the
+                  // countdown from being read as a real SMS round trip.
+                  Text(
+                    viewModel.previewNote,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 11,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                  SizedBox(height: scale * 22),
+                  AppCard(
+                    padding: const EdgeInsets.all(16),
+                    borderRadius: AppRadii.lg,
+                    boxShadow: subtleCardShadow(),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            TriageIconButton(
-                              icon: Icons.chevron_left_rounded,
-                              tooltip: 'Back',
-                              onPressed: () => Navigator.of(context).maybePop(),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                'Verification',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.title.copyWith(
-                                  fontSize: 16.5,
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            TriageStatusPill(
-                              label: badgeInfo.label,
-                              tone: badgeInfo.tone,
-                              horizontalPadding: 11,
-                              verticalPadding: 5,
-                              fontSize: 11,
-                            ),
-                          ],
+                        TriageStatusPill(
+                          label: viewModel.codeSentLabel,
+                          tone: TriageTone.amber,
+                          icon: Icons.sms_outlined,
                         ),
-                        SizedBox(height: scale * 16),
-                        VerificationStatusCard(
-                          status: status,
-                          remainingText: _formatDuration(_viewModel.remaining),
-                          progress: _viewModel.progressFraction,
-                          previewRestartCount: _viewModel.previewRestartCount,
-                          scale: scale,
-                        ),
-                        SizedBox(height: scale * 12),
-                        TransactionSummaryCard(
-                          triageCase: _viewModel.triageCase,
-                          scale: scale,
-                        ),
-                        SizedBox(height: scale * 18),
+                        const SizedBox(height: 12),
                         Text(
-                          'Progress',
-                          style: AppTypography.title.copyWith(
-                            fontSize: 15.5,
-                            letterSpacing: -0.1,
+                          viewModel.triageCase.amountLabel,
+                          style: AppTypography.display.copyWith(
+                            fontSize: 26,
+                            height: 1.1,
                           ),
                         ),
-                        SizedBox(height: scale * 10),
-                        VerificationProgressCard(
-                          config: _viewModel.config,
-                          status: status,
-                          previewRestartCount: _viewModel.previewRestartCount,
-                          scale: scale,
+                        const SizedBox(height: 4),
+                        Text(
+                          viewModel.triageCase.merchant,
+                          style: AppTypography.title.copyWith(fontSize: 14.5),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          viewModel.triageCase.metaLabel,
+                          style: AppTypography.caption.copyWith(
+                            fontSize: 11.5,
+                            letterSpacing: 0,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    pagePadding.left,
-                    AppSpacing.xs,
-                    pagePadding.right,
-                    AppSpacing.md,
+                  SizedBox(height: scale * 18),
+                  const TriageSectionLabel('PROGRESS'),
+                  SizedBox(height: scale * 10),
+                  VerificationProgressCard(steps: viewModel.steps),
+                  SizedBox(height: scale * 18),
+                  const TriageSectionLabel('WHY OTP IS CHEAPER'),
+                  SizedBox(height: scale * 10),
+                  AppCard(
+                    color: AppColors.amberTint,
+                    borderRadius: AppRadii.md,
+                    padding: const EdgeInsets.all(14),
+                    child: Text(
+                      viewModel.costLineLabel,
+                      style: AppTypography.caption.copyWith(
+                        fontSize: 12,
+                        height: 1.45,
+                        letterSpacing: 0,
+                      ),
+                    ),
                   ),
-                  child: VerificationBottomBar(
-                    status: status,
-                    scale: scale,
-                    onRestartPreview: _viewModel.restartPreview,
-                    onEscalate: _viewModel.escalateNow,
-                    onCompleteVerified: () =>
-                        _finishWithResult(TriageDecision.legit),
-                    onCompleteEscalated: () =>
-                        _finishWithResult(TriageDecision.escalated),
-                  ),
-                ),
-              ],
+                  SizedBox(height: scale * 24),
+                  if (status == VerificationStatus.waiting ||
+                      status == VerificationStatus.expired) ...[
+                    AppSecondaryButton(
+                      label: 'Resend code',
+                      onPressed: _restartPreview,
+                    ),
+                    const SizedBox(height: 10),
+                    AppPrimaryButton(
+                      label: 'Escalate now',
+                      onPressed: _escalateNow,
+                    ),
+                  ] else if (status == VerificationStatus.verified) ...[
+                    AppPrimaryButton(
+                      label: 'Confirm fraud',
+                      onPressed: () => _finish(TriageDecision.fraud),
+                    ),
+                    const SizedBox(height: 10),
+                    AppSecondaryButton(
+                      label: 'Back to case',
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                  ] else ...[
+                    AppPrimaryButton(
+                      label: 'Escalate to review',
+                      onPressed: _escalateNow,
+                    ),
+                    const SizedBox(height: 10),
+                    AppSecondaryButton(
+                      label: 'Back to case',
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                  ],
+                  if (status == VerificationStatus.escalated) ...[
+                    const SizedBox(height: 10),
+                    Center(
+                      child: TextButton(
+                        onPressed: () => _finish(TriageDecision.escalated),
+                        child: Text(
+                          'Record review decision and return',
+                          style: AppTypography.label.copyWith(
+                            color: AppColors.navy,
+                            letterSpacing: 0,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ),

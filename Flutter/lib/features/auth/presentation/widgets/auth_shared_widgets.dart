@@ -81,7 +81,7 @@ class AuthTextField extends StatelessWidget {
     final inputTheme = Theme.of(context).inputDecorationTheme;
     final hasError = errorText != null && errorText!.isNotEmpty;
     final errorBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12.62),
+      borderRadius: BorderRadius.circular(14),
       borderSide: const BorderSide(color: AppColors.red, width: 1.1),
     );
 

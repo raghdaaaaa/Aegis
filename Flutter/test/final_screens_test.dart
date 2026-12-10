@@ -15,6 +15,7 @@ import 'package:aegis/features/settings/presentation/screens/settings_screen.dar
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
 import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
 import 'package:aegis/features/triage/data/models/triage_models.dart';
+import 'package:aegis/features/triage/data/view_model/today_view_model.dart';
 import 'package:aegis/features/triage/presentation/screens/today_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -218,7 +219,9 @@ void main() {
       unawaited(
         navigatorKey.currentState!.push(
           MaterialPageRoute<void>(
-            builder: (_) => TodayScreen(dashboardDataSource: dashboardDataSource),
+            builder: (_) => TodayScreen(
+              viewModel: TodayViewModel(dataSource: dashboardDataSource),
+            ),
           ),
         ),
       );
@@ -299,7 +302,7 @@ class _FakeTriageQueueDataSource extends TriageQueueDataSource {
   Future<TodayDashboardSnapshot> getDashboard() async {
     return const TodayDashboardSnapshot(
       queueCount: 0,
-      confirmedFraudValue: 0,
+      recall: 0,
       reviewedCount: 0,
       otpSentCount: 0,
       attentionEntries: [],

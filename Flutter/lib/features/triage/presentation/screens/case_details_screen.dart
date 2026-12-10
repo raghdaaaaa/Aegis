@@ -6,13 +6,14 @@ import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 
 import '../../data/models/triage_models.dart';
+import '../../data/view_model/case_details_view_model.dart';
 import '../widgets/card_history_view.dart';
 import '../widgets/case_details_widgets.dart';
 import '../widgets/costs_view.dart';
 import '../widgets/triage_shared_widgets.dart';
 import 'verification_screen.dart';
 
-export '../widgets/case_details_widgets.dart' show CaseDetailsTab;
+export '../../data/models/triage_models.dart' show CaseDetailsTab;
 
 class CaseDetailsScreen extends StatefulWidget {
   const CaseDetailsScreen({
@@ -29,12 +30,27 @@ class CaseDetailsScreen extends StatefulWidget {
 }
 
 class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
-  late CaseDetailsTab _selectedTab;
+  late final CaseDetailsViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-    _selectedTab = widget.initialTab;
+    _viewModel = CaseDetailsViewModel(
+      triageCase: widget.triageCase,
+      initialTab: widget.initialTab,
+    );
+    _viewModel.addListener(_onViewModelChanged);
+  }
+
+  @override
+  void dispose() {
+    _viewModel.removeListener(_onViewModelChanged);
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  void _onViewModelChanged() {
+    if (mounted) setState(() {});
   }
 
   void _handleDecision(TriageDecision decision) {
@@ -60,7 +76,9 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
   Widget build(BuildContext context) {
     final scale = AppResponsive.scale(context, 1);
     final pagePadding = AppResponsive.pagePadding(context);
-    final isHistoryTab = _selectedTab == CaseDetailsTab.cardHistory;
+    final viewModel = _viewModel;
+    final triageCase = viewModel.triageCase;
+    final isHistoryTab = viewModel.isHistoryTab;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -83,12 +101,8 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         CaseDetailsTopBar(
-                          title: isHistoryTab
-                              ? 'Card ••${widget.triageCase.cardLast4}'
-                              : 'Case ${widget.triageCase.id}',
-                          statusLabel: isHistoryTab
-                              ? null
-                              : widget.triageCase.statusLabel,
+                          title: viewModel.title,
+                          statusLabel: viewModel.statusLabel,
                           onBack: () => Navigator.of(context).maybePop(),
                         ),
                         if (!isHistoryTab) ...[
@@ -97,7 +111,7 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              widget.triageCase.amountLabel,
+                              triageCase.amountLabel,
                               style: AppTypography.display.copyWith(
                                 fontSize: 32,
                                 height: 1.08,
@@ -106,7 +120,7 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            widget.triageCase.merchant,
+                            triageCase.merchant,
                             style: AppTypography.title.copyWith(
                               fontSize: 15.5,
                               letterSpacing: -0.2,
@@ -114,7 +128,7 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            '${widget.triageCase.category} · ${widget.triageCase.dateTimeLabel} · card ••${widget.triageCase.cardLast4}',
+                            triageCase.metaLabel,
                             style: AppTypography.caption.copyWith(
                               fontSize: 11.5,
                               letterSpacing: 0,
@@ -123,20 +137,20 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                         ],
                         SizedBox(height: scale * 16),
                         SegmentedCaseTabs(
-                          selectedTab: _selectedTab,
-                          onChanged: (tab) =>
-                              setState(() => _selectedTab = tab),
+                          selectedTab: viewModel.selectedTab,
+                          onChanged: viewModel.selectTab,
                         ),
                         SizedBox(height: scale * 16),
-                        switch (_selectedTab) {
+                        switch (viewModel.selectedTab) {
                           CaseDetailsTab.why => WhyTabContent(
-                              triageCase: widget.triageCase,
+                              triageCase: triageCase,
                               scale: scale,
                             ),
-                          CaseDetailsTab.costs =>
-                            const CostsView(),
+                          CaseDetailsTab.costs => CostsView(
+                              costs: triageCase.costs,
+                            ),
                           CaseDetailsTab.cardHistory => CardHistoryView(
-                              history: widget.triageCase.cardHistory,
+                              history: triageCase.cardHistory,
                             ),
                         },
                       ],
@@ -153,7 +167,7 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                     ),
                     child: TriageDecisionBar(
                       onLegit: () => _handleDecision(TriageDecision.legit),
-                      otpLabel: 'OTP preview',
+                      otpLabel: 'Send OTP',
                       onOtp: _openVerification,
                       onFraud: () => _handleDecision(TriageDecision.fraud),
                     ),

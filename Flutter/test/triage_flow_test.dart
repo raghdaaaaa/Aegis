@@ -1,6 +1,7 @@
 import 'fixtures/triage_test_data.dart';
 import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
 import 'package:aegis/features/triage/data/models/triage_models.dart';
+import 'package:aegis/features/triage/data/view_model/today_view_model.dart';
 import 'package:aegis/features/triage/data/view_model/triage_queue_view_model.dart';
 import 'package:aegis/features/triage/data/view_model/verification_view_model.dart';
 import 'package:aegis/features/triage/presentation/screens/case_details_screen.dart';
@@ -38,7 +39,8 @@ void main() {
         expect(find.text('Legit'), findsOneWidget);
         expect(find.byTooltip('Open OTP preview'), findsOneWidget);
         expect(find.text('Fraud'), findsOneWidget);
-        expect(find.text('COST OF EACH ACTION'), findsNothing);
+        expect(find.text('COST OF EACH ACTION'), findsOneWidget);
+        expect(find.text('Recommended'), findsNothing);
       }
     });
 
@@ -71,7 +73,7 @@ void main() {
       await tester.tap(find.text('Fraud'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Fraud decision saved'), findsOneWidget);
+      expect(find.text('Fraud stopped'), findsOneWidget);
       await tester.tap(find.text('Next case · 0 left'));
       await tester.pumpAndSettle();
 
@@ -109,7 +111,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(viewModel.history.last.decision, TriageDecision.fraud);
-      expect(find.text('Fraud decision saved'), findsOneWidget);
+      expect(find.text('Fraud stopped'), findsOneWidget);
 
       await tester.tap(find.text('Next case · 1 left'));
       await tester.pumpAndSettle();
@@ -138,20 +140,19 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Case tx-001'), findsOneWidget);
-        expect(find.text('Supervised model probability'), findsOneWidget);
-        expect(find.textContaining('anomaly probability 0.82'), findsOneWidget);
+        expect(find.text('Amount vs card average'), findsOneWidget);
+        expect(find.textContaining('anomaly model 0.82'), findsOneWidget);
 
         await tester.tap(find.text('Costs'));
         await tester.pumpAndSettle();
-        expect(
-          find.text('Cost estimates are not provided by the prediction API.'),
-          findsOneWidget,
-        );
+        expect(find.text('COST OF EACH ACTION'), findsOneWidget);
+        expect(find.text('Recommended: Review'), findsOneWidget);
+        expect(find.textContaining('Expected loss'), findsNWidgets(2));
 
         await tester.tap(find.text('Card history'));
         await tester.pumpAndSettle();
         expect(
-          find.text('Card history is not included in the prediction response.'),
+          find.text('No card history is available for this card.'),
           findsOneWidget,
         );
       }
@@ -179,12 +180,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Verification'), findsOneWidget);
+        expect(find.text('Waiting for the cardholder'), findsOneWidget);
         expect(find.text('Verify'), findsOneWidget);
         expect(find.text('5:00'), findsOneWidget);
         expect(find.text('Grocery Store'), findsOneWidget);
         expect(find.text('\$ 107.23'), findsOneWidget);
-        expect(find.text('Progress'), findsOneWidget);
+        expect(find.text('PROGRESS'), findsOneWidget);
       }
     });
 
@@ -207,10 +208,14 @@ void main() {
       expect(find.text('Expired'), findsOneWidget);
       expect(find.text('Verification code expired'), findsOneWidget);
 
-      await tester.tap(find.text('Restart preview'));
+      await tester.ensureVisible(find.text('Resend code'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Resend code'));
       await tester.pumpAndSettle();
       expect(find.text('5:00'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Escalate now'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Escalate now'));
       await tester.pumpAndSettle();
       expect(find.text('Review'), findsOneWidget);
@@ -221,7 +226,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Verified'), findsOneWidget);
       expect(find.text('Cardholder verified'), findsOneWidget);
-      expect(find.text('Done'), findsOneWidget);
+      expect(find.text('Confirm fraud'), findsOneWidget);
     });
   });
 
@@ -233,7 +238,9 @@ void main() {
       addTearDown(source.dispose);
 
       await tester.pumpWidget(
-        MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+        MaterialApp(
+          home: TodayScreen(viewModel: TodayViewModel(dataSource: source)),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -245,7 +252,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(CaseDetailsScreen), findsOneWidget);
 
-      await tester.tap(find.text('OTP preview'));
+      await tester.tap(find.text('Send OTP'));
       await tester.pumpAndSettle();
       expect(find.byType(VerificationScreen), findsOneWidget);
       expect(find.text('Example Store'), findsOneWidget);
@@ -258,7 +265,9 @@ void main() {
       addTearDown(source.dispose);
 
       await tester.pumpWidget(
-        MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+        MaterialApp(
+          home: TodayScreen(viewModel: TodayViewModel(dataSource: source)),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -278,7 +287,9 @@ void main() {
       addTearDown(source.dispose);
 
       await tester.pumpWidget(
-        MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+        MaterialApp(
+          home: TodayScreen(viewModel: TodayViewModel(dataSource: source)),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -332,7 +343,7 @@ class _TestTriageDataSource extends TriageQueueDataSource {
   Future<TodayDashboardSnapshot> getDashboard() async {
     return TodayDashboardSnapshot(
       queueCount: 3,
-      confirmedFraudValue: 0,
+      recall: 0,
       reviewedCount: 0,
       otpSentCount: 0,
       attentionEntries: TriageTestData.attentionEntries,

@@ -1,4 +1,5 @@
 import csv
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,7 +11,7 @@ from fastapi import HTTPException
 from backend import main
 from backend.services.analyst_decisions import AnalystDecisionStore
 from backend.services.demo_transactions import DemoTransactionStore
-from backend.services.fraud_inference import RAW_REQUIRED_FIELDS
+from backend.services.fraud_inference import RAW_REQUIRED_FIELDS, haversine_km
 
 
 TEST_ROWS = [
@@ -200,6 +201,62 @@ class DemoTransactionStoreTests(unittest.TestCase):
         result = self.store.predict("tx-early", self.service)
         self.assertEqual(result["prediction"]["transaction_index"], 1)
 
+    def test_card_summary_summarises_one_card_without_leaking_history(self) -> None:
+        # tx-early (2020-03-01, $25, grocery_pos, card 1234) sees exactly one
+        # earlier payment on that card: train-1 (2020-01-01, $20).
+        result = self.store.predict("tx-early", self.service)
+        summary = result["card_summary"]
+
+        self.assertEqual(len(summary["recent_payments"]), 1)
+        payment = summary["recent_payments"][0]
+        self.assertEqual(payment["merchant"], "Merchant train-1")
+        self.assertEqual(payment["category"], "grocery_pos")
+        self.assertEqual(payment["amount"], 20.0)
+        self.assertEqual(payment["date_time"], "2020-01-01T08:00:00")
+
+        self.assertEqual(summary["average_amount"], 20.0)
+        self.assertEqual(summary["amount_ratio"], 1.25)  # 25 / 20
+        self.assertEqual(summary["usual_amount_low"], 1.0)
+        self.assertEqual(summary["usual_amount_high"], 1.0)
+        self.assertEqual(summary["usual_hour_start"], 8.0)
+        self.assertEqual(summary["usual_hour_end"], 8.0)
+        self.assertEqual(summary["category_share"], 1.0)
+        self.assertEqual(summary["payments_last_24h"], 0)
+        self.assertEqual(summary["hours_since_last"], 1440.0)  # 60 days
+
+        expected_distance = float(haversine_km(35.0, -80.0, 35.1, -80.1))
+        self.assertAlmostEqual(summary["distance_km"], expected_distance, places=6)
+        self.assertAlmostEqual(
+            summary["usual_distance_km"], expected_distance, places=6
+        )
+
+        # No raw history rows and no NaN anywhere in the payload.
+        self.assertNotIn("card_history", summary)
+        json.dumps(result, allow_nan=False)
+
+    def test_card_summary_is_null_for_a_card_without_history(self) -> None:
+        # Card 5678 has no training history, so every aggregate is null.
+        result = self.store.predict("tx-legit-mid", self.service)
+        summary = result["card_summary"]
+
+        self.assertEqual(summary["recent_payments"], [])
+        self.assertEqual(summary["payments_last_24h"], 0)
+        for key in (
+            "average_amount",
+            "amount_ratio",
+            "usual_amount_low",
+            "usual_amount_high",
+            "usual_hour_start",
+            "usual_hour_end",
+            "category_share",
+            "usual_distance_km",
+            "hours_since_last",
+        ):
+            self.assertIsNone(summary[key], key)
+        # The current transaction's own distance does not need a history.
+        self.assertIsNotNone(summary["distance_km"])
+        json.dumps(result, allow_nan=False)
+
     def test_custom_payment_uses_selected_card_history_and_overrides(self) -> None:
         result = self.store.predict_with_overrides(
             "tx-fraud-first",
@@ -241,6 +298,9 @@ class DemoTransactionStoreTests(unittest.TestCase):
         self.assertEqual(
             response["candidate_source"], "benchmark_fraud_labels"
         )
+        # Queue items carry the compact summary alongside the prediction.
+        self.assertIn("card_summary", response["items"][0])
+        self.assertIn("recent_payments", response["items"][0]["card_summary"])
 
     def test_dashboard_builds_queue_without_fastapi_query_defaults(self) -> None:
         request = SimpleNamespace(

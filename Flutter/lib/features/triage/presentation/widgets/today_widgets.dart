@@ -9,11 +9,17 @@ import 'triage_shared_widgets.dart';
 class TodayHeader extends StatelessWidget {
   const TodayHeader({
     required this.scale,
+    required this.dateLabel,
+    required this.greeting,
+    required this.initials,
     required this.onTapProfile,
     required this.onTapNotifications,
   });
 
   final double scale;
+  final String dateLabel;
+  final String greeting;
+  final String initials;
   final VoidCallback onTapProfile;
   final VoidCallback onTapNotifications;
 
@@ -27,12 +33,14 @@ class TodayHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Today',
+                dateLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.caption.copyWith(fontSize: 10),
               ),
               const SizedBox(height: 1),
               Text(
-                'Good morning',
+                greeting,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.sectionTitle.copyWith(
@@ -51,6 +59,7 @@ class TodayHeader extends StatelessWidget {
         SizedBox(width: scale * 10.97),
         ProfileButton(
           scale: scale,
+          initials: initials,
           onTap: onTapProfile,
         ),
       ],
@@ -73,34 +82,27 @@ class NotificationButton extends StatelessWidget {
       message: 'Notifications',
       child: SizedBox.square(
         dimension: scale * 38.415,
-        child: Material(
-          color: AppColors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(scale * 10.97),
-            side: const BorderSide(color: AppColors.border),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(scale * 10.97),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(Icons.notifications_none_rounded,
-                    size: scale * 18, color: AppColors.navy),
-                Positioned(
-                  top: scale * 5,
-                  right: scale * 5,
-                  child: Container(
-                    width: scale * 6,
-                    height: scale * 6,
-                    decoration: const BoxDecoration(
-                      color: AppColors.red,
-                      shape: BoxShape.circle,
-                    ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(scale * 19.21),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(Icons.notifications_none_rounded,
+                  size: scale * 18, color: AppColors.navy),
+              Positioned(
+                top: scale * 7,
+                right: scale * 7,
+                child: Container(
+                  width: scale * 6,
+                  height: scale * 6,
+                  decoration: const BoxDecoration(
+                    color: AppColors.red,
+                    shape: BoxShape.circle,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -111,10 +113,12 @@ class NotificationButton extends StatelessWidget {
 class ProfileButton extends StatelessWidget {
   const ProfileButton({
     required this.scale,
+    required this.initials,
     required this.onTap,
   });
 
   final double scale;
+  final String initials;
   final VoidCallback onTap;
 
   @override
@@ -125,13 +129,15 @@ class ProfileButton extends StatelessWidget {
         dimension: scale * 38.415,
         child: Material(
           color: AppColors.navy,
-          borderRadius: BorderRadius.circular(scale * 10.97),
+          shape: const CircleBorder(),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(scale * 10.97),
+            customBorder: const CircleBorder(),
             child: Center(
               child: Text(
-                '—',
+                initials,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.label.copyWith(
                   color: AppColors.white,
                   fontSize: 11,
@@ -151,12 +157,14 @@ class QueueCard extends StatelessWidget {
   const QueueCard({
     required this.scale,
     required this.onStartTriage,
-    this.queueCount,
+    required this.queueCountLabel,
+    required this.expectedLossLabel,
   });
 
   final double scale;
   final VoidCallback onStartTriage;
-  final int? queueCount;
+  final String queueCountLabel;
+  final String expectedLossLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -175,7 +183,7 @@ class QueueCard extends StatelessWidget {
             Text(
               'YOUR QUEUE',
               style: AppTypography.label.copyWith(
-                color: const Color(0xFFB8C0D0),
+                color: AppColors.onNavySoft,
                 fontSize: 9,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.6,
@@ -187,7 +195,7 @@ class QueueCard extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  queueCount?.toString() ?? '—',
+                  queueCountLabel,
                   style: AppTypography.splashTitle.copyWith(
                     fontSize: 36,
                     letterSpacing: -0.5,
@@ -196,11 +204,11 @@ class QueueCard extends StatelessWidget {
                 SizedBox(width: scale * 5),
                 Flexible(
                   child: Text(
-                    'transactions waiting for review',
+                    'cases to review',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption.copyWith(
-                      color: const Color(0xFFD8DDE7),
+                      color: AppColors.onNavyBody,
                       fontSize: 11,
                       letterSpacing: 0,
                     ),
@@ -209,11 +217,11 @@ class QueueCard extends StatelessWidget {
               ],
             ),
             Text(
-              'Flagged transactions not yet reviewed by an analyst.',
+              expectedLossLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.caption.copyWith(
-                color: const Color(0xFFCED4E0),
+                color: AppColors.onNavyMuted,
                 fontSize: 10,
                 letterSpacing: 0,
               ),
@@ -221,7 +229,7 @@ class QueueCard extends StatelessWidget {
             SizedBox(height: scale * 11),
             SizedBox(
               width: double.infinity,
-              height: scale * 40,
+              height: scale * 44,
               child: FilledButton.icon(
                 onPressed: onStartTriage,
                 iconAlignment: IconAlignment.end,
@@ -250,15 +258,15 @@ class QueueCard extends StatelessWidget {
 class TodayStatistics extends StatelessWidget {
   const TodayStatistics({
     required this.scale,
-    required this.fraudValue,
-    this.reviewedCount,
-    this.otpSentCount,
+    required this.recallLabel,
+    required this.reviewedLabel,
+    required this.otpLabel,
   });
 
   final double scale;
-  final String fraudValue;
-  final int? reviewedCount;
-  final int? otpSentCount;
+  final String recallLabel;
+  final String reviewedLabel;
+  final String otpLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -267,8 +275,8 @@ class TodayStatistics extends StatelessWidget {
         Expanded(
           child: StatisticCard(
             scale: scale,
-            value: fraudValue,
-            label: 'Confirmed fraud',
+            value: recallLabel,
+            label: 'Fraud caught',
             valueColor: AppColors.teal,
           ),
         ),
@@ -276,8 +284,8 @@ class TodayStatistics extends StatelessWidget {
         Expanded(
           child: StatisticCard(
             scale: scale,
-            value: reviewedCount?.toString() ?? '—',
-            label: 'Reviewed',
+            value: reviewedLabel,
+            label: 'Reviewed today',
             valueColor: AppColors.navy,
           ),
         ),
@@ -285,9 +293,9 @@ class TodayStatistics extends StatelessWidget {
         Expanded(
           child: StatisticCard(
             scale: scale,
-            value: otpSentCount?.toString() ?? '—',
-            label: 'OTP previews',
-            valueColor: const Color(0xFFB96B00),
+            value: otpLabel,
+            label: 'OTPs sent',
+            valueColor: AppColors.amber,
           ),
         ),
       ],
@@ -455,7 +463,7 @@ class AttentionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tone = colorsForTone(toneForSignal(entry.level));
     final initialsColor = entry.level == TriageSignalLevel.critical
-        ? const Color(0xFFE5574C)
+        ? AppColors.red
         : tone.foreground;
 
     return InkWell(
@@ -500,7 +508,7 @@ class AttentionRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  entry.displayDescription,
+                  entry.triageCase.attentionMetaLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.caption.copyWith(
@@ -531,12 +539,12 @@ class AttentionRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  entry.displayStatus,
+                  '${entry.atRiskLabel} at risk',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
                   style: AppTypography.caption.copyWith(
-                    color: tone.foreground,
+                    color: AppColors.red,
                     fontSize: 8.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0,

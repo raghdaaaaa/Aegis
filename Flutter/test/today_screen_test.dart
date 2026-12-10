@@ -1,5 +1,6 @@
 import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
 import 'package:aegis/features/triage/data/models/triage_models.dart';
+import 'package:aegis/features/triage/data/view_model/today_view_model.dart';
 import 'package:aegis/features/triage/presentation/screens/today_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,7 +58,9 @@ Future<void> _pumpToday(WidgetTester tester, Size size) async {
   final source = _EmptyDashboardDataSource();
   addTearDown(source.dispose);
   await tester.pumpWidget(
-    MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+    MaterialApp(
+      home: TodayScreen(viewModel: TodayViewModel(dataSource: source)),
+    ),
   );
   await tester.pumpAndSettle();
   expect(tester.takeException(), isNull);
@@ -65,7 +68,10 @@ Future<void> _pumpToday(WidgetTester tester, Size size) async {
 
 void _expectTodayContent() {
   expect(find.text('Today'), findsWidgets);
-  expect(find.text('Good morning'), findsOneWidget);
+  expect(
+    find.textContaining(RegExp(r'^Good (morning|afternoon|evening)$')),
+    findsOneWidget,
+  );
   expect(find.text('YOUR QUEUE'), findsOneWidget);
   expect(find.text('0'), findsNWidgets(3));
   expect(find.text('Start triage'), findsOneWidget);
@@ -79,7 +85,7 @@ class _EmptyDashboardDataSource extends TriageQueueDataSource {
   Future<TodayDashboardSnapshot> getDashboard() async {
     return const TodayDashboardSnapshot(
       queueCount: 0,
-      confirmedFraudValue: 0,
+      recall: 0,
       reviewedCount: 0,
       otpSentCount: 0,
       attentionEntries: [],

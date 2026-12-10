@@ -16,7 +16,7 @@ class AppPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 50,
+      height: 52,
       width: double.infinity,
       child: FilledButton(
         onPressed: onPressed,

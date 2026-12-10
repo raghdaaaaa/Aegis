@@ -22,7 +22,7 @@ class CardHistoryView extends StatelessWidget {
     if (history.bars.isEmpty) {
       return const AppCard(
         padding: EdgeInsets.all(16),
-        child: Text('Card history is not included in the prediction response.'),
+        child: Text('No card history is available for this card.'),
       );
     }
     final scale = AppResponsive.scale(context, 1);
@@ -107,7 +107,7 @@ class _LastPaymentsChartCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'LAST ${history.bars.length} PAYMENTS',
+                      history.headerLabel,
                       style: AppTypography.label.copyWith(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,

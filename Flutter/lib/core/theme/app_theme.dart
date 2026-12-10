@@ -47,16 +47,22 @@ class AppTheme {
         fillColor: AppColors.white,
         hintStyle: AppTypography.body.copyWith(color: AppColors.muted),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.62),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.62),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.62),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.navy, width: 1.1),
+        ),
+      ),
+      // Spec: secondary buttons are white-filled with a thin border.
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.white,
         ),
       ),
     );

@@ -41,6 +41,7 @@ class DemoPrediction {
     required this.calibratedHybridProbability,
     required this.threshold,
     required this.transactionIndex,
+    this.cardSummary,
   });
 
   final DemoTransaction transaction;
@@ -53,9 +54,14 @@ class DemoPrediction {
   final double threshold;
   final int transactionIndex;
 
+  /// Compact per-card aggregates from the backend; null when the response
+  /// does not include it (older payloads).
+  final CardSummary? cardSummary;
+
   factory DemoPrediction.fromJson(Map<String, dynamic> json) {
     final transactionJson = json['transaction'] as Map<String, dynamic>;
     final predictionJson = json['prediction'] as Map<String, dynamic>;
+    final summaryJson = json['card_summary'];
 
     return DemoPrediction(
       transaction: DemoTransaction.fromJson(transactionJson),
@@ -72,6 +78,92 @@ class DemoPrediction {
           (predictionJson['calibrated_hybrid_probability'] as num).toDouble(),
       threshold: (predictionJson['threshold'] as num).toDouble(),
       transactionIndex: predictionJson['transaction_index'] as int,
+      cardSummary: summaryJson is Map<String, dynamic>
+          ? CardSummary.fromJson(summaryJson)
+          : null,
+    );
+  }
+}
+
+/// One payment from the card's earlier history, as stored by the backend.
+class CardPayment {
+  const CardPayment({
+    required this.merchant,
+    required this.category,
+    required this.amount,
+    this.dateTime,
+  });
+
+  final String merchant;
+  final String category;
+  final double amount;
+  final DateTime? dateTime;
+
+  factory CardPayment.fromJson(Map<String, dynamic> json) {
+    final rawDate = json['date_time'];
+    return CardPayment(
+      merchant: json['merchant'] as String? ?? '',
+      category: json['category'] as String? ?? '',
+      amount: (json['amount'] as num?)?.toDouble() ?? 0,
+      dateTime: rawDate is String ? DateTime.tryParse(rawDate) : null,
+    );
+  }
+}
+
+/// `card_summary` from the backend: aggregates only, never the raw history.
+/// Every numeric field is nullable — missing data stays null.
+class CardSummary {
+  const CardSummary({
+    this.recentPayments = const [],
+    this.averageAmount,
+    this.amountRatio,
+    this.usualAmountLow,
+    this.usualAmountHigh,
+    this.usualHourStart,
+    this.usualHourEnd,
+    this.categoryShare,
+    this.usualDistanceKm,
+    this.distanceKm,
+    this.paymentsLast24h,
+    this.hoursSinceLast,
+  });
+
+  /// Newest first, at most 16 entries.
+  final List<CardPayment> recentPayments;
+  final double? averageAmount;
+  final double? amountRatio;
+  final double? usualAmountLow;
+  final double? usualAmountHigh;
+  final double? usualHourStart;
+  final double? usualHourEnd;
+  final double? categoryShare;
+  final double? usualDistanceKm;
+  final double? distanceKm;
+  final int? paymentsLast24h;
+  final double? hoursSinceLast;
+
+  factory CardSummary.fromJson(Map<String, dynamic> json) {
+    double? asDouble(String key) => (json[key] as num?)?.toDouble();
+    final rawPayments = json['recent_payments'];
+
+    return CardSummary(
+      recentPayments: rawPayments is List
+          ? rawPayments
+              .whereType<Map<String, dynamic>>()
+              .map(CardPayment.fromJson)
+              .toList(growable: false)
+          : const [],
+      averageAmount: asDouble('average_amount'),
+      amountRatio: asDouble('amount_ratio'),
+      usualAmountLow: asDouble('usual_amount_low'),
+      usualAmountHigh: asDouble('usual_amount_high'),
+      usualHourStart: asDouble('usual_hour_start'),
+      usualHourEnd: asDouble('usual_hour_end'),
+      categoryShare: asDouble('category_share'),
+      usualDistanceKm: asDouble('usual_distance_km'),
+      distanceKm: asDouble('distance_km'),
+      paymentsLast24h: json['payments_last_24h'] as int?,
+      hoursSinceLast: asDouble('hours_since_last'),
     );
   }
 }
@@ -82,12 +174,17 @@ class FlaggedTransactionPage {
     required this.scanOffset,
     required this.hasMore,
     this.candidateCount = 0,
+    this.queueCount,
   });
 
   final List<DemoPrediction> items;
   final int scanOffset;
   final bool hasMore;
   final int candidateCount;
+
+  /// `count` from the queue response — the same value the dashboard exposes
+  /// as `queue_count`. Null when the response omits it.
+  final int? queueCount;
 }
 
 class AnalystDecision {

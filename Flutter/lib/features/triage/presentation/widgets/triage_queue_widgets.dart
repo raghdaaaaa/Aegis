@@ -12,16 +12,14 @@ import 'triage_shared_widgets.dart';
 
 class TriageTopBar extends StatelessWidget {
   const TriageTopBar({
-    required this.caseNumber,
-    required this.totalCases,
+    required this.caseLabel,
     required this.progress,
     required this.canUndo,
     required this.onClose,
     required this.onUndo,
   });
 
-  final int caseNumber;
-  final int totalCases;
+  final String caseLabel;
   final double progress;
   final bool canUndo;
   final VoidCallback onClose;
@@ -44,7 +42,7 @@ class TriageTopBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Case $caseNumber of ${formatGroupedInt(totalCases)}',
+                caseLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.label.copyWith(
@@ -126,14 +124,14 @@ class TriageCaseCard extends StatelessWidget {
                 children: [
                   Flexible(
                     child: TriageStatusPill(
-                      label: formatRiskBadge(triageCase),
+                      label: triageCase.riskBadgeLabel,
                       tone: TriageTone.red,
-                      icon: Icons.cancel_outlined,
+                      icon: Icons.visibility_outlined,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'ID ${triageCase.id}',
+                    triageCase.idLabel,
                     style: AppTypography.caption.copyWith(
                       fontSize: 11,
                       letterSpacing: 0,
@@ -163,12 +161,16 @@ class TriageCaseCard extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                '${triageCase.category} · ${triageCase.dateTimeLabel}',
+                triageCase.transactionMetaLabel,
                 style: AppTypography.caption.copyWith(
                   fontSize: 11.5,
                   letterSpacing: 0,
                 ),
               ),
+              SizedBox(height: scale * 18),
+              const TriageSectionLabel('COST OF EACH ACTION'),
+              SizedBox(height: scale * 10),
+              CostActionRows(rows: triageCase.costs.rows),
               SizedBox(height: scale * 18),
               const TriageSectionLabel('WHY IT WAS FLAGGED'),
               SizedBox(height: scale * 10),
@@ -245,11 +247,6 @@ class CompletedQueueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final legitCount = viewModel.countByDecision(TriageDecision.legit);
-    final fraudCount = viewModel.countByDecision(TriageDecision.fraud);
-    final otpCount = viewModel.countByDecision(TriageDecision.otpSent) +
-        viewModel.countByDecision(TriageDecision.escalated);
-
     return Center(
       child: SingleChildScrollView(
         child: AppCard(
@@ -261,24 +258,22 @@ class CompletedQueueCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TriageStatusPill(
-                label: viewModel.cases.isEmpty ? 'No flagged transactions' : 'API queue reviewed',
+                label: viewModel.completionPillLabel,
                 tone: TriageTone.teal,
                 icon: Icons.check_circle_outline_rounded,
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                viewModel.cases.isEmpty ? 'No cases available' : 'Queue reviewed',
+                viewModel.completionTitle,
                 style: AppTypography.sectionTitle.copyWith(fontSize: 22),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                viewModel.cases.isEmpty
-                    ? 'No transactions in the current API batch were flagged by the model.'
-                    : 'All ${viewModel.cases.length} flagged transactions in this queue have been reviewed. Your decisions are saved by the backend.',
+                viewModel.completionMessage,
                 style: AppTypography.bodySmall.copyWith(height: 1.4),
               ),
               const SizedBox(height: AppSpacing.md),
-              if (viewModel.cases.isNotEmpty) Container(
+              if (viewModel.hasCases) Container(
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: AppColors.warm,
@@ -288,17 +283,17 @@ class CompletedQueueCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     QueueSummaryStat(
-                      count: legitCount,
+                      valueLabel: viewModel.legitCountLabel,
                       label: 'Legit',
                       color: AppColors.teal,
                     ),
                     QueueSummaryStat(
-                      count: fraudCount,
+                      valueLabel: viewModel.fraudCountLabel,
                       label: 'Fraud',
                       color: AppColors.red,
                     ),
                     QueueSummaryStat(
-                      count: otpCount,
+                      valueLabel: viewModel.otpCountLabel,
                       label: 'OTP / Review',
                       color: AppColors.amber,
                     ),
@@ -306,12 +301,12 @@ class CompletedQueueCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              if (viewModel.cases.isNotEmpty)
+              if (viewModel.hasCases)
                 AppPrimaryButton(
                   label: 'Review these cases again',
                   onPressed: onReset,
                 ),
-              if (viewModel.cases.isNotEmpty && onUndo != null) ...[
+              if (viewModel.hasCases && onUndo != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 AppSecondaryButton(
                   label: 'Undo last decision',
@@ -348,12 +343,12 @@ class CompletedQueueCard extends StatelessWidget {
 
 class QueueSummaryStat extends StatelessWidget {
   const QueueSummaryStat({
-    required this.count,
+    required this.valueLabel,
     required this.label,
     required this.color,
   });
 
-  final int count;
+  final String valueLabel;
   final String label;
   final Color color;
 
@@ -363,7 +358,7 @@ class QueueSummaryStat extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          '$count',
+          valueLabel,
           style: AppTypography.title.copyWith(color: color),
         ),
         const SizedBox(height: 2),

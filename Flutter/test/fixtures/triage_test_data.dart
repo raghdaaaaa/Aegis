@@ -69,7 +69,7 @@ class TriageTestData {
   }) {
     return TriageCase(
       id: id,
-      statusLabel: status == VerificationStatus.waiting ? 'Review' : 'Verify',
+      statusLabel: _costs(risk, amount).recommendedLabel,
       riskScore: risk,
       amountLabel: '\$ ${amount.toStringAsFixed(2)}',
       merchant: merchant,
@@ -77,6 +77,7 @@ class TriageTestData {
       dateTimeLabel: '21 Jun 2020, 12:14',
       shortDateTimeLabel: '21 Jun, 12:14',
       cardLast4: card,
+      costs: _costs(risk, amount),
       flagReasons: [
         FlagReason(
           label: 'Flagged by hybrid model',
@@ -87,22 +88,36 @@ class TriageTestData {
           level: TriageSignalLevel.warning,
         ),
       ],
+      // Mirrors the API mapper: four Why rows, dashes where the queue
+      // response carries no card history or merchant location.
       whyMetrics: [
+        const WhyMetric(
+          title: 'Amount vs card average',
+          valueLabel: '—',
+          usualLabel: 'Usual for this card: —',
+        ),
         WhyMetric(
-          title: 'Supervised model probability',
-          valueLabel: '${risk.toStringAsFixed(1)}%',
-          usualLabel: 'Raw supervised output · 0–100%',
-          normalStart: 0,
-          normalEnd: 1,
-          markerPosition: risk / 100,
-          level: TriageSignalLevel.critical,
+          title: 'Time of day',
+          valueLabel: '12:14',
+          usualLabel: 'Usual for this card: —',
+          markerPosition: (12 * 60 + 14) / (24 * 60),
+        ),
+        const WhyMetric(
+          title: 'Distance to merchant',
+          valueLabel: '—',
+          usualLabel: 'Usual for this card: —',
+        ),
+        const WhyMetric(
+          title: 'Category share',
+          valueLabel: '—',
+          usualLabel: 'Usual for this card: —',
         ),
       ],
       anomalyScore: anomaly,
       fraudPatternScore: supervised,
       cardHistory: CardHistorySummary(
         cardLast4: card,
-        averageLabel: 'Not returned by the API',
+        averageLabel: '—',
         latestBadgeLabel: 'Current transaction',
         bars: const [],
         axisLabels: const [],
@@ -112,9 +127,9 @@ class TriageTestData {
         recentPayments: const [],
       ),
       otpConfig: OtpSessionConfig(
-        flaggedTitle: 'Flagged · ${risk.toStringAsFixed(1)} in 100 risk',
+        flaggedTitle: 'Flagged · ${risk.round()} in 100 risk',
         flaggedSubtitle:
-            'Supervised model probability ${risk.toStringAsFixed(1)}%',
+            'Hybrid risk ${risk.round()}% · recommended ${_costs(risk, amount).recommendedLabel}',
         otpPreviewSubtitle: 'No SMS is sent; OTP provider is not connected',
         initialRemaining: status == VerificationStatus.expired
             ? Duration.zero
@@ -124,6 +139,9 @@ class TriageTestData {
       ),
     );
   }
+
+  static CostBreakdown _costs(double risk, double amount) =>
+      CostPolicy.evaluate(probability: risk / 100, amount: amount);
 
   static TodayAttentionEntry _attention(
     TriageCase triageCase, {
@@ -135,7 +153,7 @@ class TriageTestData {
       initials: words.take(2).map((word) => word[0]).join().toUpperCase(),
       displayMerchant: triageCase.merchant,
       displayDescription: '${triageCase.category} · ${triageCase.dateTimeLabel}',
-      displayStatus: triageCase.statusLabel,
+      atRiskLabel: triageCase.amountLabel,
       level: TriageSignalLevel.critical,
       opensVerification: opensVerification,
     );

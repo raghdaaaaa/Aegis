@@ -18,13 +18,6 @@ TriageTone toneForSignal(TriageSignalLevel level) {
   };
 }
 
-String formatRiskScore(double riskScore) => riskScore % 1 == 0
-    ? riskScore.toInt().toString()
-    : riskScore.toStringAsFixed(1);
-
-String formatRiskBadge(TriageCase triageCase) =>
-    '${formatRiskScore(triageCase.riskScore)} in 100 risk';
-
 ({Color foreground, Color background}) colorsForTone(TriageTone tone) {
   return switch (tone) {
     TriageTone.red => (foreground: AppColors.red, background: AppColors.redTint),
@@ -50,18 +43,6 @@ List<BoxShadow> subtleCardShadow() => [
         offset: const Offset(0, 6),
       ),
     ];
-
-String formatGroupedInt(int value) {
-  final digits = value.toString();
-  final buffer = StringBuffer();
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) {
-      buffer.write(',');
-    }
-    buffer.write(digits[i]);
-  }
-  return buffer.toString();
-}
 
 class TriageIconButton extends StatelessWidget {
   const TriageIconButton({
@@ -328,6 +309,88 @@ class TriageDecisionBar extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Renders the CostPolicy comparison: label, bar and price per action.
+/// The cheapest action is drawn in teal with the shortest bar.
+class CostActionRows extends StatelessWidget {
+  const CostActionRows({
+    super.key,
+    required this.rows,
+  });
+
+  final List<CostActionRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = AppResponsive.scale(context, 1);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0) SizedBox(height: scale * 10),
+          _CostActionRow(row: rows[i]),
+        ],
+      ],
+    );
+  }
+}
+
+class _CostActionRow extends StatelessWidget {
+  const _CostActionRow({required this.row});
+
+  final CostActionRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = row.isCheapest ? AppColors.teal : AppColors.navy;
+
+    return Row(
+      children: [
+        SizedBox(
+          width: 48,
+          child: Text(
+            row.label,
+            style: AppTypography.label.copyWith(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: row.fraction.clamp(0.0, 1.0),
+            child: Container(
+              height: 8,
+              decoration: BoxDecoration(
+                color: row.isCheapest ? AppColors.teal : AppColors.border,
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 64,
+          child: Text(
+            row.priceLabel,
+            textAlign: TextAlign.right,
+            style: AppTypography.label.copyWith(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0,
+            ),
+          ),
+        ),
       ],
     );
   }

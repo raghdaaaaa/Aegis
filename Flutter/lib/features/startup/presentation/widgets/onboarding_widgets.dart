@@ -21,9 +21,9 @@ class OnboardingProtectPage extends StatelessWidget {
             TextSpan(
               style: style,
               children: [
-                const TextSpan(text: 'Review suspicious\ntransactions\n'),
+                const TextSpan(text: 'Protect every\ntransaction\n'),
                 TextSpan(
-                  text: 'with clear model\nsignals.',
+                  text: 'without slowing\ngood customers.',
                   style: style.copyWith(color: AppColors.teal),
                 ),
               ],
@@ -31,8 +31,8 @@ class OnboardingProtectPage extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Aegis evaluates transaction records and surfaces model signals to '
-            'support analyst review.',
+            'Aegis scores payments in real time so genuine buyers breeze '
+            'through checkout.',
             style: AppTypography.bodySmall.copyWith(height: 1.4),
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -62,15 +62,15 @@ class OnboardingSignalsPage extends StatelessWidget {
           const OnboardingHeadline(),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Review the supervised and anomaly signals returned by the model, '
-            'then record an analyst decision.',
+            'For every payment, Aegis compares the cost of three actions and '
+            'picks the lowest.',
             style: AppTypography.bodySmall.copyWith(height: 1.4),
           ),
           const SizedBox(height: AppSpacing.xl),
           Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: scale * 323.781),
-              child: const OnboardingModelSignalsCard(),
+              child: const OnboardingCostComparisonCard(),
             ),
           ),
         ],
@@ -90,9 +90,9 @@ class OnboardingHeadline extends StatelessWidget {
       TextSpan(
         style: style,
         children: [
-          const TextSpan(text: 'Review with\nclear model\n'),
+          const TextSpan(text: 'Don\'t ask\n"is it fraud?"\n'),
           TextSpan(
-            text: 'signals.',
+            text: 'Ask "what\'s cheapest?"',
             style: style.copyWith(color: AppColors.teal),
           ),
         ],
@@ -101,8 +101,8 @@ class OnboardingHeadline extends StatelessWidget {
   }
 }
 
-class OnboardingModelSignalsCard extends StatelessWidget {
-  const OnboardingModelSignalsCard({super.key});
+class OnboardingCostComparisonCard extends StatelessWidget {
+  const OnboardingCostComparisonCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +118,7 @@ class OnboardingModelSignalsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'MODEL OUTPUT',
+            'EXAMPLE · \$4,152.73 AT 76% RISK',
             style: AppTypography.label.copyWith(
               color: AppColors.muted,
               fontSize: 10,
@@ -126,14 +126,33 @@ class OnboardingModelSignalsCard extends StatelessWidget {
               letterSpacing: 0.5,
             ),
           ),
-          const SizedBox(height: 18),
-          _ModelSignalRow(label: 'Supervised probability'),
+          const SizedBox(height: 16),
+          const _CostActionRow(
+            label: 'Allow',
+            price: '\$3,173',
+            fraction: 0.95,
+          ),
+          const SizedBox(height: 12),
+          const _CostActionRow(
+            label: 'Verify',
+            price: '\$477',
+            fraction: 0.55,
+          ),
+          const SizedBox(height: 12),
+          const _CostActionRow(
+            label: 'Review',
+            price: '\$8',
+            fraction: 0.16,
+            highlight: true,
+          ),
           const SizedBox(height: 14),
-          _ModelSignalRow(label: 'Anomaly probability'),
-          const SizedBox(height: 18),
           Text(
-            'Values appear after the API evaluates a transaction.',
-            style: AppTypography.caption.copyWith(fontSize: 10.5),
+            'Review costs \$8, which is far below the expected loss, '
+            'so it gets reviewed.',
+            style: AppTypography.caption.copyWith(
+              fontSize: 10.5,
+              height: 1.35,
+            ),
           ),
         ],
       ),
@@ -141,32 +160,61 @@ class OnboardingModelSignalsCard extends StatelessWidget {
   }
 }
 
-class _ModelSignalRow extends StatelessWidget {
-  const _ModelSignalRow({required this.label});
+class _CostActionRow extends StatelessWidget {
+  const _CostActionRow({
+    required this.label,
+    required this.price,
+    required this.fraction,
+    this.highlight = false,
+  });
 
   final String label;
+  final String price;
+  final double fraction;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(
+        SizedBox(
+          width: 48,
           child: Text(
             label,
             style: AppTypography.label.copyWith(
               color: AppColors.navy,
               fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0,
             ),
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          'API output',
-          style: AppTypography.caption.copyWith(
-            color: AppColors.teal,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w700,
+        Expanded(
+          child: FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: fraction,
+            child: Container(
+              height: 8,
+              decoration: BoxDecoration(
+                color: highlight ? AppColors.teal : AppColors.border,
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 52,
+          child: Text(
+            price,
+            textAlign: TextAlign.right,
+            style: AppTypography.label.copyWith(
+              color: highlight ? AppColors.teal : AppColors.navy,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0,
+            ),
           ),
         ),
       ],

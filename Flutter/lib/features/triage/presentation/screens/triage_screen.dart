@@ -32,93 +32,33 @@ class TriageScreen extends StatefulWidget {
 class _TriageScreenState extends State<TriageScreen> {
   late final TriageQueueViewModel _viewModel;
   late final bool _ownsViewModel;
-  late final TriageQueueDataSource _dataSource;
+  late final TriageQueueDataSource? _dataSource;
   late final bool _ownsDataSource;
-  static const int _pageSize = 30;
-  bool _isLoading = false;
-  bool _isLoadingMore = false;
-  bool _hasMore = true;
-  int _scanOffset = 0;
-  String? _loadError;
   double _dragOffset = 0;
 
   @override
   void initState() {
     super.initState();
     _ownsViewModel = widget.viewModel == null;
-    _viewModel = widget.viewModel ?? TriageQueueViewModel();
-    _dataSource = widget.dataSource ?? TriageQueueDataSource();
-    _ownsDataSource = widget.dataSource == null;
-    _hasMore = _ownsViewModel;
+    if (_ownsViewModel) {
+      _ownsDataSource = widget.dataSource == null;
+      _dataSource = widget.dataSource ?? TriageQueueDataSource();
+      _viewModel = TriageQueueViewModel(dataSource: _dataSource);
+    } else {
+      _ownsDataSource = false;
+      _dataSource = widget.dataSource;
+      _viewModel = widget.viewModel!;
+    }
     _viewModel.addListener(_onQueueChanged);
-    if (_ownsViewModel) unawaited(_loadQueue());
+    if (_viewModel.autoLoads) unawaited(_viewModel.load());
   }
 
   @override
   void dispose() {
     _viewModel.removeListener(_onQueueChanged);
-    if (_ownsViewModel) {
-      _viewModel.dispose();
-    }
-    if (_ownsDataSource) _dataSource.dispose();
+    if (_ownsViewModel) _viewModel.dispose();
+    if (_ownsDataSource) _dataSource?.dispose();
     super.dispose();
-  }
-
-  Future<void> _loadQueue() async {
-    setState(() {
-      _isLoading = true;
-      _loadError = null;
-      _hasMore = true;
-      _scanOffset = 0;
-    });
-    try {
-      final page = await _dataSource.getFlaggedCasePage(limit: _pageSize);
-      if (!mounted) return;
-      _scanOffset = page.scanOffset;
-      _hasMore = page.hasMore;
-      _viewModel.replaceCases(page.cases);
-      _maybeLoadMore();
-    } catch (error) {
-      _loadError = error.toString().replaceFirst('Exception: ', '');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _loadNextPage() async {
-    if (_isLoadingMore || !_hasMore) return;
-    setState(() => _isLoadingMore = true);
-    try {
-      final page = await _dataSource.getFlaggedCasePage(
-        limit: _pageSize,
-        scanOffset: _scanOffset,
-      );
-      if (!mounted) return;
-      _scanOffset = page.scanOffset;
-      _hasMore = page.hasMore;
-      _viewModel.appendCases(page.cases);
-      if (_viewModel.isCompleted && _hasMore) {
-        _isLoadingMore = false;
-        await _loadNextPage();
-        return;
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _loadError = error.toString().replaceFirst('Exception: ', '');
-          _hasMore = false;
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _isLoadingMore = false);
-    }
-  }
-
-  void _maybeLoadMore() {
-    if (!_ownsViewModel) return;
-    if (_viewModel.isCompleted && _hasMore && !_isLoadingMore) {
-      unawaited(_loadNextPage());
-    }
   }
 
   void _onQueueChanged() {
@@ -130,57 +70,48 @@ class _TriageScreenState extends State<TriageScreen> {
   Future<void> _recordDecision(TriageDecision decision) async {
     final activeCase = _viewModel.currentCase;
     if (activeCase == null) return;
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _dragOffset = 0);
-    if (!await _persistDecision(activeCase, decision)) return;
-    _viewModel.applyDecision(decision);
-    _maybeLoadMore();
 
-    if (decision == TriageDecision.fraud) {
+    final result = await _viewModel.decide(decision);
+    if (!mounted) return;
+    if (result.error != null) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Could not save this decision: ${result.error}')),
+      );
+      return;
+    }
+    if (decision == TriageDecision.fraud && result.applied) {
       await _showFraudStopped(activeCase);
     }
   }
 
   Future<void> _showFraudStopped(TriageCase triageCase) async {
-    final remaining =
-        (_viewModel.displayTotalCount - _viewModel.reviewedCount)
-            .clamp(0, _viewModel.displayTotalCount);
     final action = await Navigator.of(context).push<FraudStoppedAction>(
       MaterialPageRoute<FraudStoppedAction>(
-        builder: (_) => FraudStoppedScreen(
+        builder: (routeContext) => FraudStoppedScreen(
           triageCase: triageCase,
-          remainingCasesCount: remaining,
+          nextCaseLabel: _viewModel.nextCaseLabel,
+          onUndo: () => Navigator.of(routeContext).pop(FraudStoppedAction.undo),
         ),
       ),
     );
     if (!mounted) return;
     if (action == FraudStoppedAction.undo) {
-      _handleUndo();
+      await _handleUndo();
     }
   }
 
   Future<void> _handleUndo() async {
     if (!_viewModel.canUndo) return;
-    final lastDecision = _viewModel.lastDecision;
-    if (lastDecision == null) return;
-    if (_ownsViewModel) {
-      try {
-        await _dataSource.deleteDecision(lastDecision.triageCase.id);
-      } catch (error) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Could not undo this decision: ${error.toString().replaceFirst('Exception: ', '')}',
-              ),
-            ),
-          );
-        }
-        return;
-      }
-    }
-    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _dragOffset = 0);
-    _viewModel.undoLast();
+
+    final error = await _viewModel.undo();
+    if (!mounted || error == null) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text('Could not undo this decision: $error')),
+    );
   }
 
   Future<void> _openFullCase(TriageCase triageCase) async {
@@ -190,13 +121,20 @@ class _TriageScreenState extends State<TriageScreen> {
       ),
     );
     if (!mounted || decision == null) return;
-    if (!await _persistDecision(triageCase, decision)) return;
-    final applied = _viewModel.applyDecisionIfActive(triageCase.id, decision);
-    if (applied) {
-      _maybeLoadMore();
-      if (decision == TriageDecision.fraud) {
-        await _showFraudStopped(triageCase);
-      }
+    final messenger = ScaffoldMessenger.of(context);
+
+    final result = await _viewModel.decideIfActive(triageCase.id, decision);
+    if (!mounted) return;
+    if (result.error != null) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Could not save this decision: ${result.error}'),
+        ),
+      );
+      return;
+    }
+    if (result.applied && decision == TriageDecision.fraud) {
+      await _showFraudStopped(triageCase);
     }
   }
 
@@ -207,30 +145,14 @@ class _TriageScreenState extends State<TriageScreen> {
       ),
     );
     if (!mounted || result == null) return;
-    if (!await _persistDecision(triageCase, result)) return;
-    _viewModel.applyDecisionIfActive(triageCase.id, result);
-    _maybeLoadMore();
-  }
+    final messenger = ScaffoldMessenger.of(context);
 
-  Future<bool> _persistDecision(
-    TriageCase triageCase,
-    TriageDecision decision,
-  ) async {
-    if (!_ownsViewModel) return true;
-    try {
-      await _dataSource.recordDecision(triageCase.id, decision);
-      return true;
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Could not save this decision: ${error.toString().replaceFirst('Exception: ', '')}',
-            ),
-          ),
-        );
-      }
-      return false;
+    final outcome = await _viewModel.decideIfActive(triageCase.id, result);
+    if (!mounted) return;
+    if (outcome.error != null) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Could not save this decision: ${outcome.error}')),
+      );
     }
   }
 
@@ -255,7 +177,6 @@ class _TriageScreenState extends State<TriageScreen> {
   Widget build(BuildContext context) {
     final scale = AppResponsive.scale(context, 1);
     final pagePadding = AppResponsive.pagePadding(context);
-    final activeCase = _viewModel.currentCase;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -270,64 +191,84 @@ class _TriageScreenState extends State<TriageScreen> {
                 pagePadding.right,
                 AppSpacing.md,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TriageTopBar(
-                    caseNumber: _viewModel.currentDisplayNumber,
-                    totalCases: _viewModel.displayTotalCount,
-                    progress: _viewModel.progressFraction,
-                    canUndo: _viewModel.canUndo,
-                    onClose: () => Navigator.of(context).maybePop(),
-                    onUndo: _viewModel.canUndo ? _handleUndo : null,
-                  ),
-                  SizedBox(height: scale * 16),
-                  Expanded(
-                    child: _isLoading
-                        ? const Center(child: CircularProgressIndicator())
-                        : _loadError != null
-                            ? Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Text('Could not load triage cases'),
-                                    const SizedBox(height: 8),
-                                    Text(_loadError!, textAlign: TextAlign.center),
-                                    const SizedBox(height: 12),
-                                    FilledButton(
-                                      onPressed: _loadQueue,
-                                      child: const Text('Retry'),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            : activeCase == null
-                        ? (_isLoadingMore || _hasMore)
-                            ? const Center(child: CircularProgressIndicator())
-                            : CompletedQueueCard(
-                                viewModel: _viewModel,
-                                onReset: _viewModel.reset,
-                                onUndo: _viewModel.canUndo ? _handleUndo : null,
-                              )
-                        : _buildStackedCaseDeck(activeCase, scale),
-                  ),
-                  if (activeCase != null) ...[
-                    SizedBox(height: scale * 14),
-                    TriageDecisionBar(
-                      onLegit: () => _recordDecision(TriageDecision.legit),
-                      onOtp: () => _openVerification(activeCase),
-                      onFraud: () => _recordDecision(TriageDecision.fraud),
-                      helperCaption:
-                          'Swipe right for legit · left for fraud · OTP is a local preview',
-                    ),
-                  ],
-                ],
+              child: ListenableBuilder(
+                listenable: _viewModel,
+                builder: (context, _) => _buildContent(context, scale),
               ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildContent(BuildContext context, double scale) {
+    final activeCase = _viewModel.currentCase;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TriageTopBar(
+          caseLabel: _viewModel.caseProgressLabel,
+          progress: _viewModel.progressFraction,
+          canUndo: _viewModel.canUndo,
+          onClose: () => Navigator.of(context).maybePop(),
+          onUndo: _viewModel.canUndo ? _handleUndo : null,
+        ),
+        SizedBox(height: scale * 16),
+        Expanded(
+          child: _buildDeck(activeCase, scale),
+        ),
+        if (activeCase != null) ...[
+          SizedBox(height: scale * 14),
+          TriageDecisionBar(
+            onLegit: () => _recordDecision(TriageDecision.legit),
+            onOtp: () => _openVerification(activeCase),
+            onFraud: () => _recordDecision(TriageDecision.fraud),
+            helperCaption:
+                'Swipe right for legit · left for fraud · message sends an OTP',
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildDeck(TriageCase? activeCase, double scale) {
+    if (_viewModel.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final loadError = _viewModel.loadError;
+    if (loadError != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Could not load triage cases'),
+            const SizedBox(height: 8),
+            Text(loadError, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _viewModel.load,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (activeCase == null) {
+      if (_viewModel.isLoadingMore || _viewModel.hasMore) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      return CompletedQueueCard(
+        viewModel: _viewModel,
+        onReset: _viewModel.reset,
+        onUndo: _viewModel.canUndo ? _handleUndo : null,
+      );
+    }
+
+    return _buildStackedCaseDeck(activeCase, scale);
   }
 
   Widget _buildStackedCaseDeck(TriageCase activeCase, double scale) {

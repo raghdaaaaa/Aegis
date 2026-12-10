@@ -32,24 +32,27 @@ void main() {
             home: FraudStoppedScreen(
               key: ValueKey(size),
               triageCase: TriageTestData.primaryCase,
-              remainingCasesCount: 2,
+              nextCaseLabel: 'Next case · 2 left',
             ),
           ),
         );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Fraud decision saved'), findsOneWidget);
+        expect(find.text('Fraud stopped'), findsOneWidget);
         expect(find.text('Example Store · ID tx-001'), findsOneWidget);
         expect(find.text('\$ 120.50'), findsOneWidget);
-        expect(find.textContaining('The analyst decision is saved.'), findsOneWidget);
-        expect(find.text('Analyst decision recorded'), findsOneWidget);
-        expect(find.text('External actions are not connected'), findsOneWidget);
-        expect(find.textContaining('Card freezing and customer notifications are not performed'), findsOneWidget);
+        expect(find.text('kept from being lost'), findsOneWidget);
+        expect(
+          find.text('Follow-up steps are proposals; not in the notebook'),
+          findsOneWidget,
+        );
+        expect(find.text('Block this card for online use'), findsOneWidget);
+        expect(find.text('Notify the cardholder by SMS'), findsOneWidget);
+        expect(find.text('Open a recovery case for the amount'), findsOneWidget);
         expect(find.text('Cardholder told'), findsNothing);
         expect(find.text('SMS and email'), findsNothing);
         expect(find.text('Saved as a label'), findsNothing);
-        expect(find.text('Follow-up steps are proposals; local preview only'), findsNothing);
         expect(find.text('Next case · 2 left'), findsOneWidget);
       }
     });

@@ -96,6 +96,7 @@ class DemoTransactionDataSource {
       scanOffset: body['scan_offset'] as int? ?? 0,
       hasMore: body['scan_has_more'] as bool? ?? false,
       candidateCount: body['candidate_count'] as int? ?? 0,
+      queueCount: body['count'] is int ? body['count'] as int : null,
     );
   }
 
