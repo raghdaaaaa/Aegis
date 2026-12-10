@@ -244,7 +244,7 @@ class _TodayScreenState extends State<TodayScreen> {
                               ? '—'
                               : '\$ ${_dashboard!.confirmedFraudValue.toStringAsFixed(0)}',
                           reviewedCount: _dashboard?.reviewedCount,
-                          otpSentCount: _dashboard?.otpSentCount,
+                          otpPreviewCount: _dashboard?.otpPreviewCount,
                         ),
                         SizedBox(height: scale * 19.76),
                         NeedsAttentionHeader(
