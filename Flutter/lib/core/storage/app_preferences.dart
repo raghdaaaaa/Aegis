@@ -1,8 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Small, injectable wrapper around the preferences the startup and auth
-/// flows need. Storage failures are treated as "not stored yet" so a broken
-/// preferences backend never blocks sign-in.
+/// flows need. Storage failures never block sign-in.
 class AppPreferences {
   static const _onboardingKey = 'aegis.onboarding_complete.v1';
   static const _staySignedInKey = 'aegis.stay_signed_in.v1';
@@ -16,12 +15,12 @@ class AppPreferences {
     }
   }
 
-  Future<void> setOnboardingComplete(bool value) async {
+  Future<bool> setOnboardingComplete(bool value) async {
     try {
       final preferences = await SharedPreferences.getInstance();
-      await preferences.setBool(_onboardingKey, value);
+      return await preferences.setBool(_onboardingKey, value);
     } catch (_) {
-      // Onboarding completion remains in memory for this run.
+      return false;
     }
   }
 
