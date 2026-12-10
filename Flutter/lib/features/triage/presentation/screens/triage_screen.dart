@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/utils/responsive.dart';
 
+import '../../data/data_sources/triage_queue_data_source.dart';
 import '../../data/models/triage_models.dart';
 import '../../data/view_model/triage_queue_view_model.dart';
 import '../widgets/triage_shared_widgets.dart';
@@ -16,9 +19,11 @@ class TriageScreen extends StatefulWidget {
   const TriageScreen({
     super.key,
     this.viewModel,
+    this.dataSource,
   });
 
   final TriageQueueViewModel? viewModel;
+  final TriageQueueDataSource? dataSource;
 
   @override
   State<TriageScreen> createState() => _TriageScreenState();
@@ -27,6 +32,10 @@ class TriageScreen extends StatefulWidget {
 class _TriageScreenState extends State<TriageScreen> {
   late final TriageQueueViewModel _viewModel;
   late final bool _ownsViewModel;
+  late final TriageQueueDataSource _dataSource;
+  late final bool _ownsDataSource;
+  bool _isLoading = false;
+  String? _loadError;
   double _dragOffset = 0;
 
   @override
@@ -34,7 +43,10 @@ class _TriageScreenState extends State<TriageScreen> {
     super.initState();
     _ownsViewModel = widget.viewModel == null;
     _viewModel = widget.viewModel ?? TriageQueueViewModel();
+    _dataSource = widget.dataSource ?? TriageQueueDataSource();
+    _ownsDataSource = widget.dataSource == null;
     _viewModel.addListener(_onQueueChanged);
+    if (_ownsViewModel) unawaited(_loadQueue());
   }
 
   @override
@@ -43,7 +55,23 @@ class _TriageScreenState extends State<TriageScreen> {
     if (_ownsViewModel) {
       _viewModel.dispose();
     }
+    if (_ownsDataSource) _dataSource.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadQueue() async {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+    try {
+      final cases = await _dataSource.getFlaggedCases();
+      if (mounted) _viewModel.replaceCases(cases);
+    } catch (error) {
+      _loadError = error.toString().replaceFirst('Exception: ', '');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   void _onQueueChanged() {
@@ -159,7 +187,25 @@ class _TriageScreenState extends State<TriageScreen> {
                   ),
                   SizedBox(height: scale * 16),
                   Expanded(
-                    child: activeCase == null
+                    child: _isLoading
+                        ? const Center(child: CircularProgressIndicator())
+                        : _loadError != null
+                            ? Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Text('Could not load triage cases'),
+                                    const SizedBox(height: 8),
+                                    Text(_loadError!, textAlign: TextAlign.center),
+                                    const SizedBox(height: 12),
+                                    FilledButton(
+                                      onPressed: _loadQueue,
+                                      child: const Text('Retry'),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : activeCase == null
                         ? CompletedQueueCard(
                             viewModel: _viewModel,
                             onReset: _viewModel.reset,
@@ -174,7 +220,7 @@ class _TriageScreenState extends State<TriageScreen> {
                       onOtp: () => _openVerification(activeCase),
                       onFraud: () => _recordDecision(TriageDecision.fraud),
                       helperCaption:
-                          'Swipe right for legit · left for fraud · message sends an OTP',
+                          'Swipe right for legit · left for fraud · OTP is a local preview',
                     ),
                   ],
                 ],

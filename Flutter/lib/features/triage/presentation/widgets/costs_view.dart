@@ -19,6 +19,12 @@ class CostsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (triageCase.actionCosts.isEmpty) {
+      return const AppCard(
+        padding: EdgeInsets.all(16),
+        child: Text('Cost estimates are not provided by the prediction API.'),
+      );
+    }
     final scale = AppResponsive.scale(context, 1);
     final recommended = triageCase.recommendedAction;
 
