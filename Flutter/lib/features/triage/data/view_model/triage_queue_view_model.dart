@@ -19,8 +19,8 @@ class TriageQueueViewModel extends ChangeNotifier {
         displayTotalCount =
             displayTotalCount ?? 0;
 
-  final List<TriageCase> _cases;
-  final int displayTotalCount;
+  List<TriageCase> _cases;
+  int displayTotalCount;
   final List<TriageDecisionRecord> _history = [];
 
   int _currentIndex;
@@ -51,6 +51,14 @@ class TriageQueueViewModel extends ChangeNotifier {
     if (_cases.isEmpty) return 0.0;
     if (isCompleted) return 1.0;
     return ((_currentIndex + 1) / _cases.length).clamp(0.12, 1.0);
+  }
+
+  void replaceCases(List<TriageCase> cases) {
+    _cases = List<TriageCase>.unmodifiable(cases);
+    _currentIndex = 0;
+    _history.clear();
+    displayTotalCount = cases.length;
+    notifyListeners();
   }
 
   void applyDecision(TriageDecision decision) {
