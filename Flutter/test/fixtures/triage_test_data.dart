@@ -78,7 +78,6 @@ class TriageTestData {
       dateTimeLabel: '21 Jun 2020, 12:14',
       shortDateTimeLabel: '21 Jun, 12:14',
       cardLast4: card,
-      actionCosts: const [],
       flagReasons: [
         FlagReason(
           label: 'Flagged by hybrid model',
