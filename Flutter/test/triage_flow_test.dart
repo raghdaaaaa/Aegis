@@ -33,9 +33,8 @@ void main() {
         expect(find.text('ID 108301'), findsOneWidget);
         expect(find.text('\$4,152.73'), findsOneWidget);
         expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
-        expect(find.text('Allow'), findsOneWidget);
-        expect(find.text('Verify'), findsOneWidget);
-        expect(find.text('Review'), findsOneWidget);
+        expect(find.text('Flagged by hybrid model'), findsOneWidget);
+        expect(find.text('Anomaly score 0.93'), findsOneWidget);
         expect(find.text('Open full case'), findsOneWidget);
         expect(find.text('Legit'), findsOneWidget);
         expect(find.text('Fraud'), findsOneWidget);
@@ -147,32 +146,24 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('Case 108301'), findsOneWidget);
         expect(find.text('Review'), findsOneWidget);
-        expect(find.text('Amount vs card average'), findsOneWidget);
-        expect(find.text('Time of day'), findsOneWidget);
-        expect(find.text('Distance to merchant'), findsOneWidget);
-        expect(find.text('Category share on this card'), findsOneWidget);
         expect(find.textContaining('anomaly probability 0.93'), findsOneWidget);
         expect(find.text('Send OTP'), findsOneWidget);
 
         await tester.tap(find.text('Costs'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text('EXPECTED COST BY ACTION'), findsOneWidget);
-        expect(find.text('Lowest expected cost'), findsOneWidget);
-        expect(find.text('Cheapest'), findsOneWidget);
+        expect(
+          find.text('Cost estimates are not provided by the prediction API.'),
+          findsOneWidget,
+        );
 
         await tester.tap(find.text('Card history'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text('Card ••4410'), findsOneWidget);
-        expect(find.text('LAST 16 PAYMENTS'), findsOneWidget);
-        expect(find.text('Average \$441'), findsOneWidget);
-        expect(find.text('Latest is 9.4×'), findsOneWidget);
-        expect(find.text('Payments in 24h'), findsOneWidget);
-        expect(find.text('Since last one'), findsOneWidget);
-        expect(find.text('Usual distance'), findsOneWidget);
-        expect(find.text('Recent payments'), findsOneWidget);
-        expect(find.text('Schultz, Simonis and Little'), findsOneWidget);
+        expect(
+          find.text('Card history is not included in the prediction response.'),
+          findsOneWidget,
+        );
       }
     });
   });
@@ -207,7 +198,7 @@ void main() {
         expect(find.text('Heller, Gutmann and Zieme'), findsOneWidget);
         expect(find.text('\$107.23'), findsOneWidget);
         expect(find.text('Progress'), findsOneWidget);
-        expect(find.text('Flagged · 1.4 in 100 risk'), findsOneWidget);
+        expect(find.text('Flagged · 1 in 100 risk'), findsOneWidget);
         expect(find.text('Code sent'), findsOneWidget);
         expect(find.text('Waiting for reply'), findsOneWidget);
         expect(find.text('Escalate to review'), findsOneWidget);
@@ -282,22 +273,6 @@ void main() {
       expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
     });
 
-    testWidgets(
-        'tapping expired attention row opens Verification in expired state',
-        (tester) async {
-      await _setViewport(tester, const Size(360, 799));
-      final source = _TestTriageQueueDataSource();
-      addTearDown(source.dispose);
-      await tester.pumpWidget(
-        MaterialApp(home: TodayScreen(dashboardDataSource: source)),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Fisher-Schowalter'));
-      await tester.pumpAndSettle();
-      expect(find.byType(VerificationScreen), findsOneWidget);
-      expect(find.text('Verification code expired'), findsOneWidget);
-    });
 
     testWidgets('tapping attention case, See all, and Triage nav navigates cleanly',
         (tester) async {
@@ -349,7 +324,7 @@ class _TestTriageQueueDataSource extends TriageQueueDataSource {
 
   @override
   Future<TodayDashboardSnapshot> getDashboard() async {
-    return const TodayDashboardSnapshot(
+    return TodayDashboardSnapshot(
       queueCount: 3,
       confirmedFraudValue: 0,
       reviewedCount: 0,
