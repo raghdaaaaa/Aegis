@@ -67,7 +67,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Savings'), findsWidgets);
-        expect(find.text('6 months'), findsOneWidget);
+        expect(find.text('Jun–Dec 2020'), findsOneWidget);
         expect(find.text('Test period · from model evaluation'), findsNothing);
       }
     });
@@ -83,18 +83,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('6 months'), findsOneWidget);
-      expect(find.text('Test period · from model evaluation'), findsNothing);
+      expect(find.text('Jun–Dec 2020'), findsOneWidget);
+      expect(find.text('SAVED PER 100K PAYMENTS'), findsOneWidget);
 
       await tester.tap(find.text('Week'));
       await tester.pumpAndSettle();
       expect(viewModel.selectedPeriod, SavingsPeriod.week);
-      expect(viewModel.currentSnapshot?.periodLabel, 'Last 7 days');
+      expect(viewModel.currentAnalytics?.reviewed, 12);
 
       await tester.tap(find.text('Month'));
       await tester.pumpAndSettle();
       expect(viewModel.selectedPeriod, SavingsPeriod.month);
-      expect(viewModel.currentSnapshot?.periodLabel, 'Last 30 days');
+      expect(viewModel.currentAnalytics?.reviewed, 28);
     });
   });
 
@@ -277,21 +277,35 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
 
 class _FakeSavingsDataSource extends SavingsDataSource {
   @override
-  Future<SavingsPeriodSnapshot> getSnapshot(SavingsPeriod period) async {
-    return SavingsPeriodSnapshot(
-      period: period,
-      periodLabel: switch (period) {
-        SavingsPeriod.week => 'Last 7 days',
-        SavingsPeriod.month => 'Last 30 days',
-        SavingsPeriod.halfYear => 'Last 6 months',
-      },
-      savedPer100kLabel: '\$ 0.00',
-      totalSavingsLabel: '\$ 0.00',
-      comparisonLine: '0 analyst decisions · 0 confirmed fraud cases',
-      aegisCostLabel: 'review outcomes',
-      comparisons: const [],
-      costBreakdown: const [],
-    );
+  Future<SavingsPolicyComparison> getPolicyComparison() async {
+    return SavingsPolicyComparison.fromApiJson({
+      'period_label': 'Test period',
+      'test_frauds': 2145,
+      'strategies': [
+        {
+          'key': 'no_model', 'name': 'No model', 'cost_per_100k': 203938,
+          'prevention_rate': 0.0, 'fraud_loss': 203938, 'otp_cost': 0,
+          'review_cost': 0, 'adopted': false,
+        },
+        {
+          'key': 'cost_aware', 'name': 'Aegis (cost-aware)', 'cost_per_100k': 4395,
+          'prevention_rate': 0.936, 'fraud_loss': 793, 'otp_cost': 516,
+          'review_cost': 3086, 'adopted': true,
+        },
+      ],
+    });
+  }
+
+  @override
+  Future<SavingsAnalytics> getAnalytics(SavingsPeriod period) async {
+    return SavingsAnalytics.fromApiJson({
+      'reviewed_count': period == SavingsPeriod.week ? 12 : 28,
+      'fraud_confirmed_count': 4,
+      'legit_count': 6,
+      'otp_sent_count': 1,
+      'escalated_count': 1,
+      'confirmed_fraud_value': 1250.50,
+    });
   }
 }
 
