@@ -112,7 +112,7 @@ class SavingsHeroCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'SAVED PER 100K PAYMENTS',
+            'CONFIRMED FRAUD VALUE',
             style: AppTypography.label.copyWith(
               color: Colors.white.withAlpha(205),
               fontSize: 9.5,
@@ -145,7 +145,7 @@ class SavingsHeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Total savings (${snapshot.periodLabel}): ${snapshot.totalSavingsLabel}',
+            'Confirmed fraud value (${snapshot.periodLabel}): ${snapshot.totalSavingsLabel}',
             style: AppTypography.caption.copyWith(
               color: Colors.white.withAlpha(190),
               fontSize: 10.5,
