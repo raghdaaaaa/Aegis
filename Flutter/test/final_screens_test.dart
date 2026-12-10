@@ -126,7 +126,7 @@ void main() {
   });
 
   group('SettingsScreen', () {
-    testWidgets('renders profile, costs, switches, and sign out without overflow',
+    testWidgets('renders profile, API status, and sign out without overflow',
         (tester) async {
       for (final size in const [
         Size(320, 480),
