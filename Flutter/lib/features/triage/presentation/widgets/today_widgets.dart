@@ -202,13 +202,13 @@ class TodayStatistics extends StatelessWidget {
     required this.scale,
     required this.fraudValue,
     this.reviewedCount,
-    this.otpSentCount,
+    this.otpPreviewCount,
   });
 
   final double scale;
   final String fraudValue;
   final int? reviewedCount;
-  final int? otpSentCount;
+  final int? otpPreviewCount;
 
   @override
   Widget build(BuildContext context) {
@@ -235,7 +235,7 @@ class TodayStatistics extends StatelessWidget {
         Expanded(
           child: StatisticCard(
             scale: scale,
-            value: otpSentCount?.toString() ?? '—',
+            value: otpPreviewCount?.toString() ?? '—',
             label: 'OTP previews',
             valueColor: const Color(0xFFB96B00),
           ),
