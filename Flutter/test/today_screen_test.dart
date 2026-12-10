@@ -106,7 +106,7 @@ class _EmptyDashboardDataSource extends TriageQueueDataSource {
       queueCount: 0,
       confirmedFraudValue: 0,
       reviewedCount: 2,
-      otpSentCount: 1,
+      otpPreviewCount: 1,
       attentionEntries: [],
     );
   }
