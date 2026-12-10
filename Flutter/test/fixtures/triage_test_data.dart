@@ -115,7 +115,7 @@ class TriageTestData {
         flaggedTitle: 'Flagged · ${risk.toStringAsFixed(1)} in 100 risk',
         flaggedSubtitle:
             'Supervised model probability ${risk.toStringAsFixed(1)}%',
-        codeSentSubtitle: 'No SMS is sent; OTP provider is not connected',
+        otpPreviewSubtitle: 'No SMS is sent; OTP provider is not connected',
         initialRemaining: status == VerificationStatus.expired
             ? Duration.zero
             : const Duration(minutes: 5),
