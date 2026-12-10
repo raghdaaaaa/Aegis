@@ -245,7 +245,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(CaseDetailsScreen), findsOneWidget);
 
-      await tester.tap(find.text('Send OTP'));
+      await tester.tap(find.text('OTP preview'));
       await tester.pumpAndSettle();
       expect(find.byType(VerificationScreen), findsOneWidget);
       expect(find.text('Example Store'), findsOneWidget);
