@@ -147,7 +147,7 @@ void main() {
         expect(find.text('Case 108301'), findsOneWidget);
         expect(find.text('Review'), findsOneWidget);
         expect(find.textContaining('anomaly probability 0.93'), findsOneWidget);
-        expect(find.text('Send OTP'), findsOneWidget);
+        expect(find.text('OTP preview'), findsOneWidget);
 
         await tester.tap(find.text('Costs'));
         await tester.pumpAndSettle();
@@ -194,15 +194,15 @@ void main() {
         expect(find.text('Verification'), findsOneWidget);
         expect(find.text('Verify'), findsOneWidget);
         expect(find.text('4:12'), findsOneWidget);
-        expect(find.text('Waiting for the cardholder'), findsOneWidget);
+        expect(find.text('Waiting for analyst confirmation'), findsOneWidget);
         expect(find.text('Heller, Gutmann and Zieme'), findsOneWidget);
         expect(find.text('\$107.23'), findsOneWidget);
         expect(find.text('Progress'), findsOneWidget);
         expect(find.text('Flagged · 1 in 100 risk'), findsOneWidget);
-        expect(find.text('Code sent'), findsOneWidget);
-        expect(find.text('Waiting for reply'), findsOneWidget);
+        expect(find.text('Preview started'), findsOneWidget);
+        expect(find.text('Waiting for local confirmation'), findsOneWidget);
         expect(find.text('Escalate to review'), findsOneWidget);
-        expect(find.text('Resend code'), findsOneWidget);
+        expect(find.text('Restart preview'), findsOneWidget);
         expect(find.text('Escalate now'), findsOneWidget);
       }
     });
