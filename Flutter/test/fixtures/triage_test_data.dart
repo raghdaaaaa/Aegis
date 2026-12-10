@@ -14,7 +14,7 @@ class TriageTestData {
     supervised: 0.88,
   );
 
-  static final lindBuckridgeCase = _case(
+  static final secondCase = _case(
     id: 'tx-002',
     merchant: 'City Market',
     category: 'grocery',
@@ -25,7 +25,7 @@ class TriageTestData {
     supervised: 0.06,
   );
 
-  static final fisherSchowalterCase = _case(
+  static final expiredOtpCase = _case(
     id: 'tx-003',
     merchant: 'Online Retailer',
     category: 'shopping',
@@ -37,7 +37,7 @@ class TriageTestData {
     status: VerificationStatus.expired,
   );
 
-  static final verificationSampleCase = _case(
+  static final verificationCase = _case(
     id: 'tx-004',
     merchant: 'Grocery Store',
     category: 'grocery',
@@ -48,13 +48,12 @@ class TriageTestData {
     supervised: 0.14,
   );
 
-  static final keelingCristCase = primaryCase;
-  static final queue = [primaryCase, lindBuckridgeCase, fisherSchowalterCase];
+  static final queue = [primaryCase, secondCase, expiredOtpCase];
 
   static final attentionEntries = [
     _attention(primaryCase),
-    _attention(lindBuckridgeCase),
-    _attention(fisherSchowalterCase, opensVerification: true),
+    _attention(secondCase),
+    _attention(expiredOtpCase, opensVerification: true),
   ];
 
   static TriageCase _case({
