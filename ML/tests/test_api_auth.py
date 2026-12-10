@@ -74,6 +74,19 @@ class ApiAuthTests(unittest.TestCase):
                     "Bearer",
                 )
 
+    def test_analyst_identity_cannot_be_supplied_by_client(self) -> None:
+        response = self.client.post(
+            "/api/decisions",
+            headers={"Authorization": "Bearer valid-token"},
+            json={
+                "transaction_id": "123",
+                "decision": "fraud",
+                "analyst_id": "forged-user",
+            },
+        )
+
+        self.assertEqual(response.status_code, 422)
+
     def test_post_route_rejects_missing_token(self) -> None:
         response = self.client.post(
             "/demo/predict",
