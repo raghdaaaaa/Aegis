@@ -204,12 +204,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'Settings',
-                    style: AppTypography.sectionTitle.copyWith(
-                      fontSize: 28,
-                      height: 1.1,
-                    ),
+                  Row(
+                    children: [
+                      if (Navigator.of(context).canPop()) ...[
+                        IconButton(
+                          tooltip: 'Back',
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          color: AppColors.navy,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 40,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Expanded(
+                        child: Text(
+                          'Settings',
+                          style: AppTypography.sectionTitle.copyWith(
+                            fontSize: 28,
+                            height: 1.1,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   SizedBox(height: scale * 16),
                   SettingsProfileCard(
