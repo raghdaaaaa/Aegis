@@ -175,7 +175,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           Switch.adaptive(
             value: value,
-            activeColor: AppColors.teal,
+            activeThumbColor: AppColors.teal,
             onChanged: onChanged,
           ),
         ],
