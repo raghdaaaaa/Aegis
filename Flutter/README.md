@@ -38,6 +38,7 @@ The app uses a feature-first structure:
 - The OTP flow is a local UI preview. It does not send SMS or contact a cardholder.
 - A fraud decision is recorded for analyst review. The app does not freeze cards or send customer notifications.
 - Cost estimates and card-history analytics are shown as unavailable when the API does not return those fields. The UI does not invent values.
+- Decision-cost automation and notification delivery are not connected, so Settings does not expose placeholder controls.
 - The Savings screen reports confirmed fraud transaction value; it does not claim that this amount is actual money saved.
 
 Test fixtures live under `test/fixtures/` and are used only by automated tests. They are not application data.
