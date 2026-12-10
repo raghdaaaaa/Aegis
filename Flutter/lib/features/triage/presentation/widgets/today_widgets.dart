@@ -135,12 +135,12 @@ class QueueCard extends StatelessWidget {
   const QueueCard({
     required this.scale,
     required this.onStartTriage,
-    this.queueCount = 0,
+    this.queueCount,
   });
 
   final double scale;
   final VoidCallback onStartTriage;
-  final int queueCount;
+  final int? queueCount;
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +171,7 @@ class QueueCard extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  '$queueCount',
+                  queueCount?.toString() ?? '—',
                   style: AppTypography.splashTitle.copyWith(
                     fontSize: 36,
                     letterSpacing: -0.5,
@@ -235,14 +235,14 @@ class TodayStatistics extends StatelessWidget {
   const TodayStatistics({
     required this.scale,
     required this.fraudValue,
-    required this.reviewedCount,
-    required this.otpSentCount,
+    this.reviewedCount,
+    this.otpSentCount,
   });
 
   final double scale;
   final String fraudValue;
-  final int reviewedCount;
-  final int otpSentCount;
+  final int? reviewedCount;
+  final int? otpSentCount;
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +260,7 @@ class TodayStatistics extends StatelessWidget {
         Expanded(
           child: StatisticCard(
             scale: scale,
-            value: reviewedCount.toString(),
+            value: reviewedCount?.toString() ?? '—',
             label: 'Reviewed',
             valueColor: AppColors.navy,
           ),
@@ -269,7 +269,7 @@ class TodayStatistics extends StatelessWidget {
         Expanded(
           child: StatisticCard(
             scale: scale,
-            value: otpSentCount.toString(),
+            value: otpSentCount?.toString() ?? '—',
             label: 'OTPs sent',
             valueColor: const Color(0xFFB96B00),
           ),
