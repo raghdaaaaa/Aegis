@@ -45,7 +45,7 @@ class FraudHeroCard extends StatelessWidget {
           ),
           SizedBox(height: scale * 16),
           Text(
-            'Fraud stopped',
+            'Fraud marked',
             textAlign: TextAlign.center,
             style: AppTypography.sectionTitle.copyWith(
               color: AppColors.white,
@@ -77,79 +77,13 @@ class FraudHeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            'kept from being lost',
+            'Analyst decision saved',
             textAlign: TextAlign.center,
             style: AppTypography.caption.copyWith(
               color: Colors.white.withAlpha(210),
               fontSize: 11.5,
               letterSpacing: 0,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class FollowUpChecklistRow extends StatelessWidget {
-  const FollowUpChecklistRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.scale,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: scale * 11),
-      child: Row(
-        children: [
-          Container(
-            width: scale * 36,
-            height: scale * 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.tealTint,
-              borderRadius: BorderRadius.circular(scale * 10),
-            ),
-            child: Icon(icon, size: scale * 17, color: AppColors.teal),
-          ),
-          SizedBox(width: scale * 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTypography.label.copyWith(
-                    color: AppColors.navy,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: AppTypography.caption.copyWith(
-                    fontSize: 10.5,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Icon(
-            Icons.check_rounded,
-            size: scale * 16,
-            color: AppColors.teal,
           ),
         ],
       ),
@@ -164,43 +98,24 @@ class FollowUpChecklistCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const items = [
-      (
-        icon: Icons.credit_card_outlined,
-        title: 'Card frozen',
-        subtitle: 'Replacement requested',
-      ),
-      (
-        icon: Icons.send_outlined,
-        title: 'Cardholder told',
-        subtitle: 'SMS and email',
-      ),
-      (
-        icon: Icons.storage_outlined,
-        title: 'Saved as a label',
-        subtitle: 'Used next time the model is retrained',
-      ),
-    ];
-
     return AppCard(
-      padding: EdgeInsets.symmetric(
-        horizontal: scale * 16,
-        vertical: scale * 4,
-      ),
+      padding: EdgeInsets.all(scale * 16),
       borderRadius: AppRadii.lg,
       boxShadow: subtleCardShadow(),
-      child: Column(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (var i = 0; i < items.length; i++) ...[
-            FollowUpChecklistRow(
-              icon: items[i].icon,
-              title: items[i].title,
-              subtitle: items[i].subtitle,
-              scale: scale,
+          const Icon(
+            Icons.info_outline_rounded,
+            color: AppColors.teal,
+            size: 18,
+          ),
+          SizedBox(width: scale * 10),
+          const Expanded(
+            child: Text(
+              'This records the analyst decision only. Card freezing, replacement requests, and customer notifications are not connected.',
             ),
-            if (i != items.length - 1)
-              const Divider(height: 1, color: AppColors.border),
-          ],
+          ),
         ],
       ),
     );
