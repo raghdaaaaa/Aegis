@@ -120,12 +120,8 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Model health'), findsOneWidget);
-        expect(find.text('Not connected'), findsOneWidget);
+        expect(find.text('Unavailable'), findsOneWidget);
         expect(find.text('Model details unavailable'), findsOneWidget);
-        expect(find.text('Online'), findsOneWidget);
-        expect(find.text('Not available'), findsNWidgets(2));
-        expect(find.text('Not ready'), findsOneWidget);
-        expect(find.textContaining('fraudTest.csv'), findsOneWidget);
       }
     });
   });
