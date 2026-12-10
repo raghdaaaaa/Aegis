@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'features/auth/data/services/auth_service.dart';
 import 'features/auth/presentation/screens/auth_gate.dart';
 import 'core/theme/app_theme.dart';
 
@@ -11,7 +12,9 @@ Future<void> main() async {
 }
 
 class AegisApp extends StatelessWidget {
-  const AegisApp({super.key});
+  const AegisApp({super.key, this.authService});
+
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +22,7 @@ class AegisApp extends StatelessWidget {
       title: 'Aegis',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const AuthGate(),
+      home: AuthGate(authService: authService),
     );
   }
 }
