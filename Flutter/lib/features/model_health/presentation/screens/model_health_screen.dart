@@ -138,11 +138,19 @@ class _ModelHealthScreenState extends State<ModelHealthScreen> {
                         children: [
                           const TriageSectionLabel('ACTIVE MODEL'),
                           const SizedBox(height: 7),
-                          Text(
-                            summary.activeModelTitle,
-                            style: AppTypography.sectionTitle.copyWith(
-                              fontSize: 19,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  summary.activeModelTitle,
+                                  style: AppTypography.sectionTitle.copyWith(fontSize: 19),
+                                ),
+                              ),
+                              Text(
+                                summary.thresholdLabel,
+                                style: AppTypography.label.copyWith(color: AppColors.muted),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 12),
                           Row(
@@ -159,26 +167,20 @@ class _ModelHealthScreenState extends State<ModelHealthScreen> {
                               ],
                             ],
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            summary.thresholdLabel,
-                            style: AppTypography.label.copyWith(
-                              color: AppColors.muted,
-                            ),
-                          ),
+
                         ],
                       ),
                     ),
                     SizedBox(height: scale * 18),
                     Text(
-                      'Confusion matrix',
+                      'Test period outcomes',
                       style: AppTypography.title.copyWith(fontSize: 15),
                     ),
                     SizedBox(height: scale * 10),
                     OutcomeGrid(outcomes: summary.outcomes, scale: scale),
                     SizedBox(height: scale * 18),
                     Text(
-                      'Cross-validation models',
+                      'Compared models · 3-fold CV',
                       style: AppTypography.title.copyWith(fontSize: 15),
                     ),
                     SizedBox(height: scale * 10),
