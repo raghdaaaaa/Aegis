@@ -8,8 +8,6 @@ import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
-import '../../../triage/data/models/cost_policy.dart';
-import '../../../triage/presentation/widgets/costs_view.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 import '../../data/data_sources/demo_transaction_data_source.dart';
 import '../../data/models/demo_transaction_models.dart';
@@ -77,20 +75,9 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
         _ => TriageTone.neutral,
       };
 
-  Color get _recommendationTint => switch (_viewModel.costs?.recommendedAction) {
-        CostAction.review => AppColors.redTint,
-        CostAction.verify => AppColors.amberTint,
-        CostAction.allow => AppColors.tealTint,
-        null => AppColors.warm,
-      };
+  Color get _recommendationTint => AppColors.redTint;
 
-  Color get _recommendationColor =>
-      switch (_viewModel.costs?.recommendedAction) {
-        CostAction.review => AppColors.red,
-        CostAction.verify => AppColors.amber,
-        CostAction.allow => AppColors.teal,
-        null => AppColors.navy,
-      };
+  Color get _recommendationColor => AppColors.red;
 
   @override
   Widget build(BuildContext context) {
@@ -149,19 +136,13 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                costs?.recommendedLabel ?? 'Decision unavailable',
-                                style: AppTypography.sectionTitle.copyWith(
-                                  fontSize: 24,
+                                viewModel.recommendationLabel ?? '—',
+                                style: AppTypography.display.copyWith(
+                                  fontSize: 27,
                                   color: _recommendationColor,
                                 ),
                               ),
-                              const SizedBox(height: 5),
-                              Text(
-                                viewModel.riskHeadline ?? '',
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.navy,
-                                ),
-                              ),
+
                               if (viewModel.recommendationCostLine != null) ...[
                                 const SizedBox(height: 9),
                                 Text(
@@ -169,15 +150,6 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                                   style: AppTypography.bodySmall.copyWith(
                                     color: AppColors.navy,
                                   ),
-                                ),
-                              ],
-                              if (viewModel.riskFrequencyLabel != null) ...[
-                                const SizedBox(height: 12),
-                                TriageStatusPill(
-                                  label: viewModel.riskFrequencyLabel!,
-                                  tone: _viewModel.riskIsHigh
-                                      ? TriageTone.red
-                                      : TriageTone.teal,
                                 ),
                               ],
                             ],
@@ -191,23 +163,29 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                viewModel.amountLabel ?? '',
-                                style: AppTypography.display.copyWith(
-                                  fontSize: 27,
-                                ),
+                                viewModel.amountLabel ?? '—',
+                                style: AppTypography.display.copyWith(fontSize: 27),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                viewModel.merchantLabel ?? '',
+                                '${viewModel.merchantLabel ?? '—'} · ${viewModel.transactionCaptionLabel ?? '—'}',
                                 style: AppTypography.body,
                               ),
-                              Text(
-                                viewModel.transactionCaptionLabel ?? '',
-                                style: AppTypography.caption,
-                              ),
-                              const SizedBox(height: 14),
-                              for (final row in viewModel.decisionMetricRows)
-                                _MetricRow(label: row.label, value: row.value),
+                              const SizedBox(height: 12),
+                              if (viewModel.riskFrequencyLabel != null)
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: TriageStatusPill(
+                                    label: viewModel.riskFrequencyLabel!,
+                                    tone: viewModel.riskIsHigh ? TriageTone.red : TriageTone.teal,
+                                  ),
+                                ),
+                              if (costs != null) ...[
+                                const SizedBox(height: 16),
+                                const TriageSectionLabel('COST OF EACH ACTION'),
+                                const SizedBox(height: 10),
+                                CostActionRows(rows: costs.rows),
+                              ],
                             ],
                           ),
                         ),
@@ -225,33 +203,30 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                                 ),
                               ),
                               const SizedBox(height: 10),
-                              for (final row in viewModel.decisionScoreRows)
-                                _MetricRow(
-                                  label: row.label,
-                                  value: row.value,
-                                  valueColor: row.isHighRisk
-                                      ? AppColors.red
-                                      : AppColors.teal,
-                                ),
+                              Row(
+                                children: [
+                                  for (var index = 0; index < viewModel.decisionScoreRows.length; index++) ...[
+                                    if (index > 0) const SizedBox(width: 8),
+                                    Expanded(
+                                      child: _ScoreTile(row: viewModel.decisionScoreRows[index]),
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ],
                           ),
                         ),
-                        if (viewModel.mainReasonLabel != null) ...[
-                          SizedBox(height: scale * 12),
-                          AppCard(
+                        SizedBox(height: scale * 12),
+                        AppCard(
+                            color: AppColors.warm,
                             padding: EdgeInsets.all(scale * 15),
                             child: Text(
-                              viewModel.mainReasonLabel!,
+                              viewModel.mainReasonLabel ?? 'Main reason: —',
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.navy,
                               ),
                             ),
                           ),
-                        ],
-                        if (costs != null) ...[
-                          SizedBox(height: scale * 12),
-                          CostsView(costs: costs),
-                        ],
                         SizedBox(height: scale * 12),
                         AppCard(
                           padding: EdgeInsets.all(scale * 16),
@@ -375,6 +350,33 @@ class _MetricRow extends StatelessWidget {
             value,
             style: AppTypography.label.copyWith(color: valueColor),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScoreTile extends StatelessWidget {
+  const _ScoreTile({required this.row});
+  final ({String label, String value, bool isHighRisk}) row;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: AppColors.warm,
+        borderRadius: BorderRadius.circular(AppRadii.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(row.value, style: AppTypography.title.copyWith(
+            fontSize: 18,
+            color: row.isHighRisk ? AppColors.red : AppColors.teal,
+          )),
+          const SizedBox(height: 4),
+          Text(row.label, style: AppTypography.caption.copyWith(fontSize: 10)),
         ],
       ),
     );
