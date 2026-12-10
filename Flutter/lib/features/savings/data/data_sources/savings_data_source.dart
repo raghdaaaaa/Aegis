@@ -70,10 +70,10 @@ class SavingsDataSource {
           subtitle: 'Transactions confirmed as legitimate',
         ),
         SavingsModelComparison(
-          name: 'OTP requested',
+          name: 'OTP preview',
           costLabel: countLabel(otp),
           barFraction: otp / maximum,
-          subtitle: 'Cases where verification was requested',
+          subtitle: 'Local OTP preview flow was opened',
         ),
         SavingsModelComparison(
           name: 'Escalated',
@@ -97,7 +97,7 @@ class SavingsDataSource {
         ),
         SavingsCostBreakdownItem(
           amountLabel: countLabel(otp),
-          label: 'OTP',
+          label: 'OTP preview',
           weight: otp == 0 ? 1 : otp,
           level: TriageSignalLevel.warning,
         ),
