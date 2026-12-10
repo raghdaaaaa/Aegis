@@ -110,8 +110,27 @@ class _TriageScreenState extends State<TriageScreen> {
     }
   }
 
-  void _handleUndo() {
+  Future<void> _handleUndo() async {
     if (!_viewModel.canUndo) return;
+    final lastDecision = _viewModel.lastDecision;
+    if (lastDecision == null) return;
+    if (_ownsViewModel) {
+      try {
+        await _dataSource.deleteDecision(lastDecision.triageCase.id);
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Could not undo this decision: ${error.toString().replaceFirst('Exception: ', '')}',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+    }
+    if (!mounted) return;
     setState(() => _dragOffset = 0);
     _viewModel.undoLast();
   }
