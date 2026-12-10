@@ -189,7 +189,7 @@ group('SavingsScreen', () {
     });
 
     testWidgets(
-        'updates thresholds, notification toggles, opens Model Health, and signs out',
+        'keeps local preferences interactive, opens Model Health, and signs out',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       final viewModel = SettingsViewModel();
