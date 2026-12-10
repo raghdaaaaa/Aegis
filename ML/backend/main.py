@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 
 from backend.services.demo_transactions import (
     DemoTransactionStore,
@@ -41,6 +41,10 @@ class PredictionRequest(BaseModel):
 
 class DemoPredictionRequest(BaseModel):
     transaction_id: StrictStr
+    amount: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    merchant: StrictStr | None = Field(default=None, min_length=1, max_length=200)
+    category: StrictStr | None = Field(default=None, min_length=1, max_length=64)
+    date_time: datetime | None = None
 
 
 class AnalystDecisionRequest(BaseModel):
@@ -149,6 +153,18 @@ def predict_demo_transaction(
     store = get_demo_store(request)
     service = get_inference_service(request)
     try:
+        if any(
+            value is not None
+            for value in (payload.amount, payload.merchant, payload.category, payload.date_time)
+        ):
+            return store.predict_with_overrides(
+                payload.transaction_id,
+                service,
+                amount=payload.amount,
+                merchant=payload.merchant,
+                category=payload.category,
+                date_time=payload.date_time,
+            )
         return store.predict(payload.transaction_id, service)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Transaction ID was not found") from exc
@@ -186,7 +202,10 @@ def record_analyst_decision(
     service = get_inference_service(request)
     decisions = get_decision_store(request)
     try:
-        prediction = transactions.predict(payload.transaction_id, service)
+        prediction = transactions.prediction_for_decision(
+            payload.transaction_id,
+            service,
+        )
         return decisions.record(
             transaction_id=payload.transaction_id,
             decision=payload.decision,

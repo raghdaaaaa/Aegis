@@ -99,7 +99,12 @@ class DemoTransactionViewModel extends ChangeNotifier {
     }
   }
 
-  Future<DemoPrediction?> submit() async {
+  Future<DemoPrediction?> submit({
+    required double amount,
+    required String merchant,
+    required String category,
+    required DateTime dateTime,
+  }) async {
     final selected = selectedTransaction;
     if (selected == null || isSubmitting) return null;
 
@@ -108,7 +113,13 @@ class DemoTransactionViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      return await _dataSource.predict(selected.id);
+      return await _dataSource.predict(
+        selected.id,
+        amount: amount,
+        merchant: merchant,
+        category: category,
+        dateTime: dateTime,
+      );
     } catch (error) {
       errorMessage = error.toString().replaceFirst('Exception: ', '');
       return null;

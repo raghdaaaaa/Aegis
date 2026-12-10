@@ -55,6 +55,7 @@ class DemoTransactionStore:
             ].tolist()
         ]
         self._prediction_cache: dict[str, dict[str, Any]] = {}
+        self._custom_prediction_cache: dict[str, dict[str, Any]] = {}
 
     def list_transactions(self, limit: int = 30, offset: int = 0) -> list[dict[str, Any]]:
         rows = self.test_transactions.iloc[offset : offset + limit]
@@ -66,6 +67,10 @@ class DemoTransactionStore:
                 "amount": float(row["amt"]),
                 "date_time": row["trans_date_trans_time"].isoformat(),
                 "card": f"•••• {str(row['cc_num'])[-4:]}",
+                "merchant_location": (
+                    f"{float(row['merch_lat']):.2f}, "
+                    f"{float(row['merch_long']):.2f}"
+                ),
             }
             for _, row in rows.iterrows()
         ]
@@ -112,6 +117,73 @@ class DemoTransactionStore:
         }
         self._prediction_cache[transaction_id] = result
         return result
+
+    def predict_with_overrides(
+        self,
+        transaction_id: str,
+        service: FraudInferenceService,
+        *,
+        amount: float | None = None,
+        merchant: str | None = None,
+        category: str | None = None,
+        date_time: Any | None = None,
+    ) -> dict[str, Any]:
+        if transaction_id not in self.test_transactions.index:
+            raise KeyError(transaction_id)
+
+        selected = self.test_transactions.loc[transaction_id]
+        if isinstance(selected, pd.DataFrame):
+            selected = selected.iloc[0]
+
+        transaction = selected[RAW_REQUIRED_FIELDS].to_dict()
+        transaction["cc_num"] = str(transaction["cc_num"])
+        if amount is not None:
+            transaction["amt"] = amount
+        if category:
+            transaction["category"] = category
+        if date_time is not None:
+            transaction["trans_date_trans_time"] = pd.Timestamp(date_time)
+
+        current_time = pd.Timestamp(transaction["trans_date_trans_time"])
+        card_transactions = self._train_by_card.get(transaction["cc_num"])
+        if card_transactions is None:
+            card_history: list[dict[str, Any]] = []
+        else:
+            card_history = card_transactions[
+                card_transactions["trans_date_trans_time"] < current_time
+            ].to_dict(orient="records")
+
+        prediction = service.predict_transaction(
+            transaction=transaction,
+            card_history=card_history,
+        )
+        result = {
+            "transaction": {
+                "transaction_id": str(selected["trans_num"]),
+                "merchant": merchant or str(selected["merchant"]),
+                "category": str(transaction["category"]),
+                "amount": float(transaction["amt"]),
+                "date_time": current_time.isoformat(),
+                "card": f"•••• {transaction['cc_num'][-4:]}",
+                "merchant_location": (
+                    f"{float(transaction['merch_lat']):.2f}, "
+                    f"{float(transaction['merch_long']):.2f}"
+                ),
+            },
+            "prediction": prediction,
+        }
+        # Keep the exact prediction associated with this transaction so the
+        # analyst decision endpoint records the values shown in the app.
+        self._custom_prediction_cache[transaction_id] = result
+        return result
+
+    def prediction_for_decision(
+        self,
+        transaction_id: str,
+        service: FraudInferenceService,
+    ) -> dict[str, Any]:
+        custom = self._custom_prediction_cache.pop(transaction_id, None)
+        return custom if custom is not None else self.predict(transaction_id, service)
 
     def flagged_candidates(
         self,

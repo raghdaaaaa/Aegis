@@ -6,6 +6,7 @@ class DemoTransaction {
     required this.amount,
     required this.dateTime,
     required this.card,
+    this.merchantLocation = '',
   });
 
   final String id;
@@ -14,6 +15,7 @@ class DemoTransaction {
   final double amount;
   final DateTime dateTime;
   final String card;
+  final String merchantLocation;
 
   factory DemoTransaction.fromJson(Map<String, dynamic> json) {
     return DemoTransaction(
@@ -23,6 +25,7 @@ class DemoTransaction {
       amount: (json['amount'] as num).toDouble(),
       dateTime: DateTime.parse(json['date_time'] as String),
       card: json['card'] as String,
+      merchantLocation: json['merchant_location'] as String? ?? '',
     );
   }
 }
