@@ -28,28 +28,25 @@ void main() {
           MaterialApp(
             home: FraudStoppedScreen(
               key: ValueKey(size),
-              triageCase: TriageTestData.keelingCristCase,
-              remainingCasesCount: 1977,
+              triageCase: TriageTestData.primaryCase,
+              remainingCasesCount: 2,
             ),
           ),
         );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Fraud stopped'), findsOneWidget);
-        expect(find.text('Keeling-Crist · ID 274178'), findsOneWidget);
-        expect(find.text('\$1,320.92'), findsOneWidget);
-        expect(find.text('kept from being lost'), findsOneWidget);
-        expect(find.text('Card frozen'), findsOneWidget);
-        expect(find.text('Replacement requested'), findsOneWidget);
-        expect(find.text('Cardholder told'), findsOneWidget);
-        expect(find.text('SMS and email'), findsOneWidget);
-        expect(find.text('Saved as a label'), findsOneWidget);
-        expect(
-          find.text('Used next time the model is retrained'),
-          findsOneWidget,
-        );
-        expect(find.text('Next case · 1,977 left'), findsOneWidget);
+        expect(find.text('Fraud decision saved'), findsOneWidget);
+        expect(find.text('Example Store · ID tx-001'), findsOneWidget);
+        expect(find.text('\$ 120.50'), findsOneWidget);
+        expect(find.text('Decision saved for this transaction'), findsOneWidget);
+        expect(find.text('External actions are not connected'), findsOneWidget);
+        expect(find.text('Card freezing and customer notifications are not performed by this app.'), findsOneWidget);
+        expect(find.text('Cardholder told'), findsNothing);
+        expect(find.text('SMS and email'), findsNothing);
+        expect(find.text('Saved as a label'), findsNothing);
+        expect(find.text('Follow-up steps are proposals; local preview only'), findsNothing);
+        expect(find.text('Next case · 2 left'), findsOneWidget);
       }
     });
 
@@ -61,7 +58,7 @@ void main() {
           TriageTestData.primaryCase,
           TriageTestData.lindBuckridgeCase,
         ],
-        displayTotalCount: 1978,
+        displayTotalCount: 2,
       );
       addTearDown(viewModel.dispose);
 
@@ -73,13 +70,13 @@ void main() {
       await tester.tap(find.text('Fraud'));
       await tester.pumpAndSettle();
       expect(find.byType(FraudStoppedScreen), findsOneWidget);
-      expect(find.text('Next case · 1,977 left'), findsOneWidget);
+      expect(find.text('Next case · 1 left'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Undo decision'));
       await tester.pumpAndSettle();
 
       expect(find.byType(TriageScreen), findsOneWidget);
-      expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
+      expect(find.text('Example Store'), findsOneWidget);
       expect(viewModel.reviewedCount, 0);
     });
   });
