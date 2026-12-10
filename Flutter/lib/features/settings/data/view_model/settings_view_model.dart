@@ -96,7 +96,15 @@ class SettingsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> signOut() => _authService.signOut();
+  Future<String?> signOut() async {
+    try {
+      await _authService.signOut();
+      return null;
+    } catch (error) {
+      if (error is AuthServiceException) return error.message;
+      return 'Could not sign out. Please try again.';
+    }
+  }
 
   @override
   void dispose() {
