@@ -8,6 +8,7 @@ import 'package:aegis/features/payment_check/data/data_sources/demo_transaction_
 import 'package:aegis/features/payment_check/data/models/demo_transaction_models.dart';
 import 'package:aegis/features/payment_check/data/view_model/demo_transaction_view_model.dart';
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
+import 'package:aegis/features/savings/data/data_sources/savings_data_source.dart';
 import 'package:aegis/features/savings/data/models/savings_models.dart';
 import 'package:aegis/features/savings/data/view_model/savings_view_model.dart';
 import 'package:aegis/features/savings/presentation/screens/savings_screen.dart';
@@ -52,7 +53,7 @@ void main() {
         Size(480, 900),
       ]) {
         await _setViewport(tester, size);
-        final viewModel = SavingsViewModel();
+        final viewModel = SavingsViewModel(dataSource: _FakeSavingsDataSource());
         addTearDown(viewModel.dispose);
         await tester.pumpWidget(
           MaterialApp(
@@ -66,15 +67,15 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Savings'), findsWidgets);
-        // Test period shows policy comparison data from the notebook evaluation
-        expect(find.text('Test period · from model evaluation'), findsOneWidget);
+        expect(find.text('6 months'), findsOneWidget);
+        expect(find.text('Test period · from model evaluation'), findsNothing);
       }
     });
 
-    testWidgets('period selector remains interactive without API data',
+    testWidgets('period selector remains interactive with local analytics data',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      final viewModel = SavingsViewModel();
+      final viewModel = SavingsViewModel(dataSource: _FakeSavingsDataSource());
       addTearDown(viewModel.dispose);
 
       await tester.pumpWidget(
@@ -82,20 +83,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Test period (default) shows policy comparison data
-      expect(find.text('Test period · from model evaluation'), findsOneWidget);
+      expect(find.text('6 months'), findsOneWidget);
+      expect(find.text('Test period · from model evaluation'), findsNothing);
 
       await tester.tap(find.text('Week'));
       await tester.pumpAndSettle();
       expect(viewModel.selectedPeriod, SavingsPeriod.week);
-      // Week period shows "No savings data yet" when API is unavailable
-      expect(find.text('No savings data yet'), findsOneWidget);
+      expect(find.text('Last 7 days'), findsOneWidget);
 
       await tester.tap(find.text('Month'));
       await tester.pumpAndSettle();
       expect(viewModel.selectedPeriod, SavingsPeriod.month);
-      // Month period also shows "No savings data yet" when API is unavailable
-      expect(find.text('No savings data yet'), findsOneWidget);
+      expect(find.text('Last 30 days'), findsOneWidget);
     });
   });
 
@@ -274,6 +273,26 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+class _FakeSavingsDataSource extends SavingsDataSource {
+  @override
+  Future<SavingsPeriodSnapshot> getSnapshot(SavingsPeriod period) async {
+    return SavingsPeriodSnapshot(
+      period: period,
+      periodLabel: switch (period) {
+        SavingsPeriod.week => 'Last 7 days',
+        SavingsPeriod.month => 'Last 30 days',
+        SavingsPeriod.halfYear => 'Last 6 months',
+      },
+      savedPer100kLabel: '\$ 0.00',
+      totalSavingsLabel: '\$ 0.00',
+      comparisonLine: '0 analyst decisions · 0 confirmed fraud cases',
+      aegisCostLabel: 'review outcomes',
+      comparisons: const [],
+      costBreakdown: const [],
+    );
+  }
 }
 
 class _FakeBackendStatusDataSource extends BackendStatusDataSource {
