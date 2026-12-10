@@ -48,7 +48,7 @@ void main() {
       await _setViewport(tester, const Size(360, 799));
       final viewModel = _queueViewModel(cases: [
         TriageTestData.primaryCase,
-        TriageTestData.lindBuckridgeCase,
+        TriageTestData.secondCase,
       ]);
       addTearDown(viewModel.dispose);
 
@@ -169,7 +169,7 @@ void main() {
       ]) {
         await _setViewport(tester, size);
         final viewModel = VerificationViewModel(
-          triageCase: TriageTestData.verificationSampleCase,
+          triageCase: TriageTestData.verificationCase,
           enableTicker: false,
         );
         addTearDown(viewModel.dispose);
@@ -193,7 +193,7 @@ void main() {
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       final viewModel = VerificationViewModel(
-        triageCase: TriageTestData.verificationSampleCase,
+        triageCase: TriageTestData.verificationCase,
         initialRemaining: const Duration(seconds: 2),
       );
       addTearDown(viewModel.dispose);
