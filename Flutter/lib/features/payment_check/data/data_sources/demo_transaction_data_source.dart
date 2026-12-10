@@ -50,6 +50,15 @@ class DemoTransactionDataSource {
   }
 
 
+
+  Future<Map<String, dynamic>> getDashboard() async {
+    final response = await _client
+        .get(Uri.parse('${ApiConfig.baseUrl}/api/dashboard'))
+        .timeout(const Duration(seconds: 30));
+    _checkResponse(response);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
   Future<void> recordDecision({
     required String transactionId,
     required String decision,
