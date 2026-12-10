@@ -19,7 +19,7 @@ void main() {
                 'category': 'shopping',
                 'amount': 120.5,
                 'date_time': '2020-06-21T12:14:25',
-                'card': '•••• 1234',
+                'card': '**** 1234',
               },
               {
                 'transaction_id': 'tx-2',
@@ -27,7 +27,7 @@ void main() {
                 'category': 'grocery',
                 'amount': 25.0,
                 'date_time': '2020-06-21T13:14:25',
-                'card': '•••• 5678',
+                'card': '**** 5678',
               },
             ],
             'limit': 2,
@@ -49,7 +49,7 @@ void main() {
             'date_time': flagged
                 ? '2020-06-21T12:14:25'
                 : '2020-06-21T13:14:25',
-            'card': flagged ? '•••• 1234' : '•••• 5678',
+            'card': flagged ? '**** 1234' : '**** 5678',
           },
           'prediction': {
             'is_fraud': flagged,
