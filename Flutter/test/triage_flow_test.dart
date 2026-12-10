@@ -72,7 +72,7 @@ void main() {
       await tester.tap(find.text('Fraud'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Fraud stopped'), findsOneWidget);
+      expect(find.text('Fraud decision saved'), findsOneWidget);
       await tester.tap(find.text('Next case · 0 left'));
       await tester.pumpAndSettle();
 
