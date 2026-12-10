@@ -4,9 +4,11 @@ import 'package:aegis/features/triage/data/models/triage_models.dart';
 
 class TriageQueueDataSource {
   TriageQueueDataSource({DemoTransactionDataSource? transactions})
-      : _transactions = transactions ?? DemoTransactionDataSource();
+      : _transactions = transactions ?? DemoTransactionDataSource(),
+        _ownsTransactions = transactions == null;
 
   final DemoTransactionDataSource _transactions;
+  final bool _ownsTransactions;
 
   Future<List<TriageCase>> getFlaggedCases({int limit = 30}) async {
     final transactions = await _transactions.getTransactions(limit: limit);
@@ -23,9 +25,9 @@ class TriageQueueDataSource {
 
   TriageCase _toTriageCase(DemoPrediction result) {
     final transaction = result.transaction;
-    final score = result.calibratedHybridProbability.clamp(0.0, 1.0);
-    final anomaly = result.calibratedAnomalyProbability.clamp(0.0, 1.0);
-    final supervised = result.calibratedSupervisedProbability.clamp(0.0, 1.0);
+    final score = result.calibratedHybridProbability.clamp(0.0, 1.0).toDouble();
+    final anomaly = result.calibratedAnomalyProbability.clamp(0.0, 1.0).toDouble();
+    final supervised = result.calibratedSupervisedProbability.clamp(0.0, 1.0).toDouble();
     final date = transaction.dateTime;
     final dateLabel =
         '${date.day.toString().padLeft(2, '0')} ${_month(date.month)} ${date.year}, '
@@ -98,5 +100,7 @@ class TriageQueueDataSource {
         'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
       ][month - 1];
 
-  void dispose() => _transactions.dispose();
+  void dispose() {
+    if (_ownsTransactions) _transactions.dispose();
+  }
 }
