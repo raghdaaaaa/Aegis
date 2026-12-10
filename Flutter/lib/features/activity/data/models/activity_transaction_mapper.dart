@@ -75,3 +75,37 @@ ActivityTransactionItem activityItemFromTransaction(
       ),
   };
 }
+
+ActivityTransactionItem activityItemFromDecision(AnalystDecision decision) {
+  final date = DateTime.tryParse(decision.createdAt)?.toLocal() ?? DateTime.now();
+  const months = [
+    'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+    'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+  ];
+  final dateGroup =
+      '${date.day.toString().padLeft(2, '0')} ${months[date.month - 1]} ${date.year}';
+  final time =
+      '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+  final mapping = _mappingForDecision(decision.decision);
+  final merchant = decision.merchant.replaceFirst(RegExp(r'^fraud_'), '');
+  final words = merchant
+      .split(RegExp(r'[^A-Za-z0-9]+'))
+      .where((word) => word.isNotEmpty)
+      .toList();
+
+  return ActivityTransactionItem(
+    id: decision.transactionId,
+    dateGroup: dateGroup,
+    initials: words.isEmpty
+        ? 'TX'
+        : words.take(2).map((word) => word[0].toUpperCase()).join(),
+    merchant: merchant,
+    category: decision.category,
+    timeLabel: time,
+    amountLabel: '\$ ${decision.amount.toStringAsFixed(2)}',
+    action: mapping.action,
+    decisionLabel: mapping.label,
+    status: mapping.status,
+    hasCheckmark: mapping.hasCheckmark,
+  );
+}
