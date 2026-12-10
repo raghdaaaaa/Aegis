@@ -11,7 +11,6 @@ import 'package:aegis/features/payment_check/presentation/screens/check_payment_
 import 'package:aegis/features/savings/data/models/savings_models.dart';
 import 'package:aegis/features/savings/data/view_model/savings_view_model.dart';
 import 'package:aegis/features/savings/presentation/screens/savings_screen.dart';
-import 'package:aegis/features/settings/data/view_model/settings_view_model.dart';
 import 'package:aegis/features/settings/presentation/screens/settings_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
 import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
@@ -142,53 +141,22 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Settings'), findsOneWidget);
-        expect(find.text('Decision costs'), findsOneWidget);
-        expect(find.text('OTP cost'), findsOneWidget);
-        expect(find.text('OTP stops'), findsOneWidget);
-        expect(find.text('Review cost'), findsOneWidget);
-        expect(find.textContaining('Verify when expected loss is above', findRichText: true), findsOneWidget);
-        expect(find.text('Cases over \$1,000 at risk'), findsOneWidget);
-        expect(find.text('Expired OTPs'), findsOneWidget);
-        expect(find.text('Daily summary'), findsOneWidget);
+        expect(find.text('Aegis analyst'), findsOneWidget);
+        expect(find.text('Model health'), findsOneWidget);
         expect(find.text('Sign out'), findsOneWidget);
+        expect(find.text('Decision costs'), findsNothing);
+        expect(find.text('OTP cost'), findsNothing);
+        expect(find.text('Expired OTPs'), findsNothing);
       }
     });
 
-    testWidgets(
-        'updates thresholds, notification toggles, opens Model Health, and signs out',
+    testWidgets('opens Model Health and signs out without placeholder settings',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      final viewModel = SettingsViewModel();
-      addTearDown(viewModel.dispose);
-
-      await tester.pumpWidget(
-        MaterialApp(home: SettingsScreen(viewModel: viewModel)),
-      );
+      await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
       await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.byKey(const ValueKey('settings-otp-cost-field')),
-        '2.00',
-      );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Verify when expected loss is above', findRichText: true), findsOneWidget);
-
-      expect(viewModel.notifyDailySummary, isFalse);
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('settings-daily-summary-switch')),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey('settings-daily-summary-switch')),
-      );
-      await tester.pumpAndSettle();
-      expect(viewModel.notifyDailySummary, isTrue);
-
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('settings-model-health-link')),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey('settings-model-health-link')),
-      );
+      await tester.tap(find.byKey(const ValueKey('settings-model-health-link')));
       await tester.pumpAndSettle();
       expect(find.byType(ModelHealthScreen), findsOneWidget);
 
@@ -196,19 +164,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Sign out'));
       await tester.tap(find.text('Sign out'));
       await tester.pumpAndSettle();
-      expect(
-        find.text(
-          'End this local preview session and return to the sign-in screen?',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Sign out of your Aegis account?'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsOneWidget);
+
+      await tester.tap(find.text('Sign out'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginScreen), findsOneWidget);
-    });
+    });;
   });
 
   group('Navigation across Savings, Settings, Model Health, and Today', () {
