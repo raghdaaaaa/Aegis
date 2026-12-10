@@ -63,7 +63,7 @@ class SavingsStrategy {
     );
   }
 
-  static String _money(double value) => '$ ${value.toStringAsFixed(0)}';
+  static String _money(double value) => '\$ ${value.toStringAsFixed(0)}';
 }
 
 class SavingsPolicyComparison {
@@ -164,7 +164,7 @@ class SavingsAnalytics {
   String get escalatedLabel => _count(escalated);
   String get confirmedFraudValueLabel => confirmedFraudValue == null
       ? '—'
-      : '$ ${confirmedFraudValue!.toStringAsFixed(2)}';
+      : '\$ ${confirmedFraudValue!.toStringAsFixed(2)}';
 
   factory SavingsAnalytics.fromApiJson(Map<String, dynamic> json) {
     int? count(String key) => (json[key] as num?)?.toInt();
