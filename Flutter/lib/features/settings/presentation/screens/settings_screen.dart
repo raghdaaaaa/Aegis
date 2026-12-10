@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
@@ -10,6 +11,7 @@ import '../widgets/settings_widgets.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../model_health/presentation/screens/model_health_screen.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
+import '../../data/models/settings_models.dart';
 import '../../data/view_model/settings_view_model.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -36,7 +38,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _ownsViewModel = widget.viewModel == null;
-    _viewModel = widget.viewModel ?? SettingsViewModel();
+    _viewModel = widget.viewModel ?? SettingsViewModel(defaults: _currentUserDefaults());
     _otpCostController = TextEditingController(text: _viewModel.otpCostText);
     _otpStopsController =
         TextEditingController(text: _viewModel.otpStopsPercentText);
@@ -55,6 +57,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _viewModel.dispose();
     }
     super.dispose();
+  }
+
+  SettingsDefaults _currentUserDefaults() {
+    final user = FirebaseAuth.instance.currentUser;
+    final name = user?.displayName?.trim() ?? '';
+    final email = user?.email?.trim() ?? '';
+    final initials = name.isNotEmpty
+        ? name
+            .split(RegExp(r'\\s+'))
+            .where((part) => part.isNotEmpty)
+            .take(2)
+            .map((part) => part[0].toUpperCase())
+            .join()
+        : (email.isNotEmpty ? email[0].toUpperCase() : '—');
+
+    return SettingsDefaults(
+      profile: AnalystProfile(
+        initials: initials,
+        roleTitle: name.isNotEmpty ? name : 'Aegis analyst',
+        teamSummary: email,
+      ),
+      otpCostText: '',
+      otpStopsPercentText: '',
+      reviewCostText: '',
+      notifyHighRiskCases: false,
+      notifyExpiredOtps: false,
+      notifyDailySummary: false,
+    );
   }
 
   void _onViewModelChanged() {
