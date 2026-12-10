@@ -49,7 +49,8 @@ ActivityTransactionItem activityItemFromDecision(AnalystDecision decision) {
   final initials = words.isEmpty
       ? 'TX'
       : words.take(2).map((word) => word[0].toUpperCase()).join();
-  final createdAt = DateTime.tryParse(decision.createdAt)?.toLocal() ?? DateTime.now();
+  final createdAt =
+      DateTime.tryParse(decision.createdAt)?.toLocal() ?? DateTime.now();
   const months = [
     'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
     'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
