@@ -34,7 +34,7 @@ class TriageQueueDataSource {
       final triageCase = _toTriageCase(prediction);
       final words = triageCase.merchant
           .trim()
-          .split(RegExp(r'\\s+'))
+          .split(RegExp(r'\s+'))
           .where((word) => word.isNotEmpty)
           .toList();
       final initials = words.isEmpty
