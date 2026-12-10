@@ -185,6 +185,15 @@ def record_analyst_decision(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+@app.delete("/api/decisions/{transaction_id}")
+def delete_analyst_decision(
+    transaction_id: str,
+    request: Request,
+) -> dict[str, str]:
+    get_decision_store(request).delete(transaction_id)
+    return {"transaction_id": transaction_id, "status": "deleted"}
+
+
 @app.get("/api/analytics")
 def get_analytics(
     request: Request,
