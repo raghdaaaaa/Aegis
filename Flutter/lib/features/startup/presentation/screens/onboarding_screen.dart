@@ -154,7 +154,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   },
                   children: [
                     OnboardingProtectPage(scale: scale),
-                    OnboardingCostPage(scale: scale),
+                    OnboardingSignalsPage(scale: scale),
                   ],
                 ),
               ),
