@@ -211,32 +211,15 @@ def get_analytics(
 
 @app.get("/api/dashboard")
 def get_dashboard(request: Request) -> dict[str, Any]:
-    transactions = get_demo_store(request)
-    service = get_inference_service(request)
-    decisions = get_decision_store(request)
-    reviewed_ids = decisions.reviewed_ids()
-    needs_attention = []
-
-    for item in transactions.list_transactions(limit=30):
-        transaction_id = item["transaction_id"]
-        if transaction_id in reviewed_ids:
-            continue
-        try:
-            result = transactions.predict(transaction_id, service)
-        except (KeyError, ValueError):
-            continue
-        if result["prediction"]["is_fraud"]:
-            needs_attention.append(result)
-
+    queue = get_triage_queue(request, limit=30)
     now = datetime.now(timezone.utc)
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    stats = decisions.analytics(today_start)
+    stats = get_decision_store(request).analytics(today_start)
     return {
-        "queue_count": len(needs_attention),
-        "needs_attention": needs_attention[:5],
+        "queue_count": queue["count"],
+        "needs_attention": queue["items"][:5],
         "stats": stats,
     }
-
 
 
 @app.get("/api/triage/queue")
