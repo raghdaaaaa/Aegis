@@ -4,8 +4,10 @@ import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
 import 'package:aegis/features/model_health/data/data_sources/backend_status_data_source.dart';
 import 'package:aegis/features/model_health/data/models/backend_status.dart';
 import 'package:aegis/features/model_health/presentation/screens/model_health_screen.dart';
+import 'package:aegis/features/payment_check/data/data_sources/demo_transaction_data_source.dart';
+import 'package:aegis/features/payment_check/data/models/demo_transaction_models.dart';
+import 'package:aegis/features/payment_check/data/view_model/demo_transaction_view_model.dart';
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
-import 'package:aegis/features/payment_check/presentation/screens/decision_screen.dart';
 import 'package:aegis/features/savings/data/models/savings_models.dart';
 import 'package:aegis/features/savings/data/view_model/savings_view_model.dart';
 import 'package:aegis/features/savings/presentation/screens/savings_screen.dart';
@@ -19,46 +21,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('DecisionScreen', () {
-    testWidgets('renders the empty decision state without overflow',
-        (tester) async {
-      for (final size in const [
-        Size(320, 480),
-        Size(360, 799),
-        Size(480, 900),
-      ]) {
-        await _setViewport(tester, size);
-        await tester.pumpWidget(
-          MaterialApp(home: DecisionScreen(key: ValueKey(size))),
-        );
-        await tester.pumpAndSettle();
-
-        expect(tester.takeException(), isNull);
-        expect(find.text('Decision'), findsOneWidget);
-        expect(find.text('No decision available'), findsOneWidget);
-        expect(
-          find.text('Decision details will appear here after the API responds.'),
-          findsOneWidget,
-        );
-        expect(find.text('Check another'), findsOneWidget);
-      }
-    });
-
-    testWidgets('CheckPaymentScreen presents the demo API flow',
+  group('CheckPaymentScreen', () {
+    testWidgets('shows the benchmark dataset empty state without network access',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: CheckPaymentScreen()));
+      final viewModel = DemoTransactionViewModel(
+        dataSource: _EmptyDemoTransactionDataSource(),
+      );
+      addTearDown(viewModel.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(home: CheckPaymentScreen(viewModel: viewModel)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Check a payment'), findsOneWidget);
       expect(find.text('Select transaction'), findsOneWidget);
+      expect(find.text('No benchmark transactions are available.'), findsOneWidget);
       expect(find.text('Get decision'), findsOneWidget);
-      expect(find.textContaining('Request failed (400)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
 
-group('SavingsScreen', () {
+  group('SavingsScreen', () {
     testWidgets('renders the empty savings state without overflow',
         (tester) async {
       for (final size in const [
@@ -328,5 +313,15 @@ class _FakeTriageQueueDataSource extends TriageQueueDataSource {
       otpSentCount: 0,
       attentionEntries: [],
     );
+  }
+}
+
+class _EmptyDemoTransactionDataSource extends DemoTransactionDataSource {
+  @override
+  Future<List<DemoTransaction>> getTransactions({
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    return [];
   }
 }
