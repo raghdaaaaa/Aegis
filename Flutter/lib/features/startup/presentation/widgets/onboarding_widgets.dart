@@ -21,9 +21,9 @@ class OnboardingProtectPage extends StatelessWidget {
             TextSpan(
               style: style,
               children: [
-                const TextSpan(text: 'Protect every\ntransaction\n'),
+                const TextSpan(text: 'Review suspicious\ntransactions\n'),
                 TextSpan(
-                  text: 'without slowing\ngood customers.',
+                  text: 'with clear model\nsignals.',
                   style: style.copyWith(color: AppColors.teal),
                 ),
               ],
