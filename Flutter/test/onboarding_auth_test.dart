@@ -26,7 +26,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.bySemanticsLabel('Page 1 of 2'), findsOneWidget);
+        final pageIndicator = find.byType(OnboardingPageIndicator);
+        expect(pageIndicator, findsOneWidget);
+        expect(
+          tester.widget<OnboardingPageIndicator>(pageIndicator).currentPage,
+          0,
+        );
 
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
