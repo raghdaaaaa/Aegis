@@ -12,7 +12,7 @@ The Flutter app is the analyst-facing client for the Aegis fraud-detection API.
 - Analytics based on saved analyst decisions.
 - Backend and model availability screen.
 
-OTP is a local preview only. No SMS provider, card controls, push notifications, or live bank feed are connected. Decision-cost and notification preferences in Settings are local UI controls and are not persisted.
+OTP is a local preview only. No SMS provider, card controls, push notifications, or live bank feed are connected. Settings currently exposes the signed-in account, backend status, and sign-out.
 
 ## Setup
 
