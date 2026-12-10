@@ -25,12 +25,14 @@ class TodayScreen extends StatefulWidget {
     this.backendStatusDataSource,
     this.activityScreenBuilder,
     this.savingsScreenBuilder,
+    this.profileInitials = '—',
   });
 
   final TriageQueueDataSource? dashboardDataSource;
   final BackendStatusDataSource? backendStatusDataSource;
   final WidgetBuilder? activityScreenBuilder;
   final WidgetBuilder? savingsScreenBuilder;
+  final String profileInitials;
 
   static void open(
     BuildContext context, {
@@ -191,6 +193,13 @@ class _TodayScreenState extends State<TodayScreen> {
     }
   }
 
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
   @override
   Widget build(BuildContext context) {
     final scale = AppResponsive.scale(context, 1);
@@ -218,6 +227,8 @@ class _TodayScreenState extends State<TodayScreen> {
                       children: [
                         TodayHeader(
                           scale: scale,
+                          greeting: _greeting,
+                          profileInitials: widget.profileInitials,
                           onTapProfile: () => _openSettings(context),
                         ),
                         SizedBox(height: scale * 17.56),
