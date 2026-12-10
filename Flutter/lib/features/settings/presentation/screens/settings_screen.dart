@@ -70,16 +70,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (!mounted || shouldSignOut != true) return;
     final wasSignedIn = _viewModel.isSignedIn;
-    try {
-      await _viewModel.signOut();
-    } catch (_) {
-      if (!mounted) return;
+    final error = await _viewModel.signOut();
+    if (!mounted) return;
+    if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not sign out. Please try again.')),
+        SnackBar(content: Text(error)),
       );
       return;
     }
-    if (!mounted) return;
     if (wasSignedIn) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
