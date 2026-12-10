@@ -198,7 +198,11 @@ group('SavingsScreen', () {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: SettingsScreen(viewModel: viewModel, authService: authService),
+          home: SettingsScreen(
+            viewModel: viewModel,
+            authService: authService,
+            backendStatusDataSource: _FakeBackendStatusDataSource(),
+          ),
         ),
       );
       await tester.pumpAndSettle();
