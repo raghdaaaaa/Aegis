@@ -1,67 +1,70 @@
+import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
+import 'package:aegis/features/triage/data/models/triage_models.dart';
 import 'package:aegis/features/triage/presentation/screens/today_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('TodayScreen', () {
-    testWidgets('renders the reference sections without overflow at 320x480',
-        (tester) async {
-      await _setViewport(tester, const Size(320, 480));
-
-      await tester.pumpWidget(const MaterialApp(home: TodayScreen()));
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
+    testWidgets('renders without overflow at 320x480', (tester) async {
+      await _pumpToday(tester, const Size(320, 480));
       _expectTodayContent();
     });
 
-    testWidgets('renders without overflow at the reference size',
-        (tester) async {
-      await _setViewport(tester, const Size(360, 799));
-
-      await tester.pumpWidget(const MaterialApp(home: TodayScreen()));
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
+    testWidgets('renders without overflow at 360x799', (tester) async {
+      await _pumpToday(tester, const Size(360, 799));
       _expectTodayContent();
 
-      final scrollView =
-          tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
-      expect(scrollView.padding, isA<EdgeInsets>());
+      final scrollView = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
       final padding = scrollView.padding! as EdgeInsets;
       expect(padding.left, closeTo(18, 0.01));
       expect(padding.right, closeTo(18, 0.01));
-
-      expect(find.text('No attention items yet'), findsOneWidget);
     });
 
     testWidgets('renders without overflow at 480x900', (tester) async {
-      await _setViewport(tester, const Size(480, 900));
-
-      await tester.pumpWidget(const MaterialApp(home: TodayScreen()));
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
+      await _pumpToday(tester, const Size(480, 900));
       _expectTodayContent();
     });
   });
+}
+
+Future<void> _pumpToday(WidgetTester tester, Size size) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  final source = _EmptyDashboardDataSource();
+  addTearDown(source.dispose);
+  await tester.pumpWidget(
+    MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+  );
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
 }
 
 void _expectTodayContent() {
   expect(find.text('Today'), findsWidgets);
   expect(find.text('Good morning'), findsOneWidget);
   expect(find.text('YOUR QUEUE'), findsOneWidget);
-  expect(find.text('0'), findsOneWidget);
+  expect(find.text('0'), findsNWidgets(3));
   expect(find.text('Start triage'), findsOneWidget);
-  expect(find.text('—'), findsNWidgets(4));
   expect(find.text('Needs attention'), findsOneWidget);
   expect(find.text('No attention items yet'), findsOneWidget);
   expect(find.text('Savings'), findsOneWidget);
 }
 
-Future<void> _setViewport(WidgetTester tester, Size size) async {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = size;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+class _EmptyDashboardDataSource extends TriageQueueDataSource {
+  @override
+  Future<TodayDashboardSnapshot> getDashboard() async {
+    return const TodayDashboardSnapshot(
+      queueCount: 0,
+      confirmedFraudValue: 0,
+      reviewedCount: 0,
+      otpSentCount: 0,
+      attentionEntries: [],
+    );
+  }
 }

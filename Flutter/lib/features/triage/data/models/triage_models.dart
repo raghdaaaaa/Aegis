@@ -4,22 +4,6 @@ enum TriageDecision { legit, fraud, otpSent, escalated }
 
 enum VerificationStatus { waiting, verified, expired, escalated }
 
-class ActionCostOption {
-  const ActionCostOption({
-    required this.label,
-    required this.amountLabel,
-    required this.fraction,
-    required this.description,
-    this.isRecommended = false,
-  });
-
-  final String label;
-  final String amountLabel;
-  final double fraction;
-  final String description;
-  final bool isRecommended;
-}
-
 class FlagReason {
   const FlagReason({
     required this.label,
@@ -102,7 +86,7 @@ class OtpSessionConfig {
   const OtpSessionConfig({
     required this.flaggedTitle,
     required this.flaggedSubtitle,
-    required this.codeSentSubtitle,
+    required this.otpPreviewSubtitle,
     required this.initialRemaining,
     required this.totalDuration,
     this.initialStatus = VerificationStatus.waiting,
@@ -110,7 +94,7 @@ class OtpSessionConfig {
 
   final String flaggedTitle;
   final String flaggedSubtitle;
-  final String codeSentSubtitle;
+  final String otpPreviewSubtitle;
   final Duration initialRemaining;
   final Duration totalDuration;
   final VerificationStatus initialStatus;
@@ -127,7 +111,6 @@ class TriageCase {
     required this.dateTimeLabel,
     required this.shortDateTimeLabel,
     required this.cardLast4,
-    required this.actionCosts,
     required this.flagReasons,
     required this.whyMetrics,
     required this.anomalyScore,
@@ -145,18 +128,12 @@ class TriageCase {
   final String dateTimeLabel;
   final String shortDateTimeLabel;
   final String cardLast4;
-  final List<ActionCostOption> actionCosts;
   final List<FlagReason> flagReasons;
   final List<WhyMetric> whyMetrics;
   final double anomalyScore;
   final double fraudPatternScore;
   final CardHistorySummary cardHistory;
   final OtpSessionConfig otpConfig;
-
-  ActionCostOption get recommendedAction => actionCosts.firstWhere(
-        (option) => option.isRecommended,
-        orElse: () => actionCosts.first,
-      );
 }
 
 class TriageDecisionRecord {

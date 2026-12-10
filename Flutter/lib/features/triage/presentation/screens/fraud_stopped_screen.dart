@@ -50,16 +50,8 @@ class FraudStoppedScreen extends StatelessWidget {
                       children: [
                         FraudHeroCard(triageCase: triageCase, scale: scale),
                         SizedBox(height: scale * 14),
-                        FollowUpChecklistCard(scale: scale),
+                        FraudDecisionInfoCard(scale: scale),
                         SizedBox(height: scale * 12),
-                        Text(
-                          'Follow-up steps are proposals; local preview only',
-                          textAlign: TextAlign.center,
-                          style: AppTypography.caption.copyWith(
-                            fontSize: 10.5,
-                            letterSpacing: 0,
-                          ),
-                        ),
                       ],
                     ),
                   ),

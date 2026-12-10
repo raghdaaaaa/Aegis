@@ -3,6 +3,7 @@ import 'package:aegis/features/auth/data/view_model/auth_form_view_model.dart';
 import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
 import 'package:aegis/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
+import 'package:aegis/features/startup/presentation/widgets/onboarding_widgets.dart';
 import 'package:aegis/features/triage/presentation/screens/today_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,25 +21,23 @@ void main() {
         await _setViewport(tester, size);
 
         await tester.pumpWidget(
-          const MaterialApp(home: OnboardingScreen()),
+          MaterialApp(home: OnboardingScreen(key: ValueKey(size))),
         );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
+        final pageIndicator = find.byType(OnboardingPageIndicator);
+        expect(pageIndicator, findsOneWidget);
         expect(
-          find.text(
-            'Aegis scores payments in real time so genuine buyers breeze through checkout.',
-          ),
-          findsOneWidget,
+          tester.widget<OnboardingPageIndicator>(pageIndicator).currentPage,
+          0,
         );
 
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.textContaining('is it fraud?', findRichText: true),
-            findsOneWidget);
-        expect(find.text('EXAMPLE · \$4,152.73 AT 76% RISK'), findsOneWidget);
+        expect(find.text('MODEL OUTPUT'), findsOneWidget);
       }
     });
 

@@ -21,9 +21,9 @@ class OnboardingProtectPage extends StatelessWidget {
             TextSpan(
               style: style,
               children: [
-                const TextSpan(text: 'Protect every\ntransaction\n'),
+                const TextSpan(text: 'Review suspicious\ntransactions\n'),
                 TextSpan(
-                  text: 'without slowing\ngood customers.',
+                  text: 'with clear model\nsignals.',
                   style: style.copyWith(color: AppColors.teal),
                 ),
               ],
@@ -31,8 +31,8 @@ class OnboardingProtectPage extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Aegis scores payments in real time so genuine buyers breeze '
-            'through checkout.',
+            'Aegis evaluates transaction records and surfaces model signals to '
+            'support analyst review.',
             style: AppTypography.bodySmall.copyWith(height: 1.4),
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -48,8 +48,8 @@ class OnboardingProtectPage extends StatelessWidget {
   }
 }
 
-class OnboardingCostPage extends StatelessWidget {
-  const OnboardingCostPage({required this.scale});
+class OnboardingSignalsPage extends StatelessWidget {
+  const OnboardingSignalsPage({required this.scale});
 
   final double scale;
 
@@ -62,20 +62,15 @@ class OnboardingCostPage extends StatelessWidget {
           const OnboardingHeadline(),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'For every payment, Aegis compares the cost of '
-            'three actions and picks the lowest.',
+            'Review the supervised and anomaly signals returned by the model, '
+            'then record an analyst decision.',
             style: AppTypography.bodySmall.copyWith(height: 1.4),
           ),
           const SizedBox(height: AppSpacing.xl),
           Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: scale * 323.781,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: ExampleCostCard(scale: scale),
-              ),
+              constraints: BoxConstraints(maxWidth: scale * 323.781),
+              child: const OnboardingModelSignalsCard(),
             ),
           ),
         ],
@@ -89,17 +84,15 @@ class OnboardingHeadline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTypography.sectionTitle.copyWith(
-      height: 1.375,
-    );
+    final style = AppTypography.sectionTitle.copyWith(height: 1.375);
 
     return Text.rich(
       TextSpan(
         style: style,
         children: [
-          const TextSpan(text: 'Don\'t ask\n"is it fraud?"\n'),
+          const TextSpan(text: 'Review with\nclear model\n'),
           TextSpan(
-            text: 'Ask "what\'s\ncheapest?"',
+            text: 'signals.',
             style: style.copyWith(color: AppColors.teal),
           ),
         ],
@@ -108,162 +101,75 @@ class OnboardingHeadline extends StatelessWidget {
   }
 }
 
-class ExampleCostCard extends StatelessWidget {
-  const ExampleCostCard({required this.scale});
-
-  final double scale;
+class OnboardingModelSignalsCard extends StatelessWidget {
+  const OnboardingModelSignalsCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: scale * 172.317),
-      child: Container(
-        padding: EdgeInsets.fromLTRB(
-          scale * 18.11,
-          16.82,
-          scale * 18.11,
-          14.45,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(AppRadii.lg),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'EXAMPLE · \$4,152.73 AT 76% RISK',
-              style: AppTypography.label.copyWith(
-                fontSize: 10,
-                height: 1.4,
-                color: AppColors.muted,
-              ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'MODEL OUTPUT',
+            style: AppTypography.label.copyWith(
+              color: AppColors.muted,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.5,
             ),
-            const SizedBox(height: 11.84),
-            CostComparisonRow(
-              scale: scale,
-              label: 'Allow',
-              amount: '\$3,173',
-              fraction: 1,
-            ),
-            const SizedBox(height: 11.439),
-            CostComparisonRow(
-              scale: scale,
-              label: 'Verify',
-              amount: '\$477',
-              fraction: 0.77,
-            ),
-            const SizedBox(height: 11.439),
-            CostComparisonRow(
-              scale: scale,
-              label: 'Review',
-              amount: '\$8',
-              fraction: 0.268,
-              emphasized: true,
-            ),
-            const SizedBox(height: 11.41),
-            Text(
-              'Review costs \$8, which is far below the expected loss, '
-              'so it gets reviewed.',
-              style: AppTypography.caption.copyWith(fontSize: 10, height: 1.5),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 18),
+          _ModelSignalRow(label: 'Supervised probability'),
+          const SizedBox(height: 14),
+          _ModelSignalRow(label: 'Anomaly probability'),
+          const SizedBox(height: 18),
+          Text(
+            'Values appear after the API evaluates a transaction.',
+            style: AppTypography.caption.copyWith(fontSize: 10.5),
+          ),
+        ],
       ),
     );
   }
 }
 
-class CostComparisonRow extends StatelessWidget {
-  const CostComparisonRow({
-    required this.scale,
-    required this.label,
-    required this.amount,
-    required this.fraction,
-    this.emphasized = false,
-  });
+class _ModelSignalRow extends StatelessWidget {
+  const _ModelSignalRow({required this.label});
 
-  final double scale;
   final String label;
-  final String amount;
-  final double fraction;
-  final bool emphasized;
 
   @override
   Widget build(BuildContext context) {
-    final foregroundColor = emphasized ? AppColors.teal : AppColors.navy;
-
-    return SizedBox(
-      height: 16,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final labelWidth = scale * 79.024;
-          final amountWidth = scale * 43.903;
-          final trailingGap = scale * 39.707;
-          final maximumTrackWidth = scale * 122.927;
-          final trackWidth =
-              (constraints.maxWidth - labelWidth - amountWidth - trailingGap)
-                  .clamp(0.0, maximumTrackWidth)
-                  .toDouble();
-          final actualTrailingGap =
-              constraints.maxWidth - labelWidth - amountWidth - trackWidth;
-
-          return Row(
-            children: [
-              SizedBox(
-                width: labelWidth,
-                child: Text(
-                  label,
-                  style: AppTypography.label.copyWith(
-                    color: foregroundColor,
-                    fontSize: 12.622,
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: trackWidth,
-                height: 13.171,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
-                  child: ColoredBox(
-                    color: AppColors.warm,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: fraction,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: emphasized
-                                ? AppColors.teal
-                                : AppColors.muted.withAlpha(76),
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: const SizedBox.expand(),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(width: actualTrailingGap),
-              SizedBox(
-                width: amountWidth,
-                child: Text(
-                  amount,
-                  maxLines: 1,
-                  textAlign: TextAlign.right,
-                  style: AppTypography.label.copyWith(
-                    color: foregroundColor,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: AppTypography.label.copyWith(
+              color: AppColors.navy,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          'API output',
+          style: AppTypography.caption.copyWith(
+            color: AppColors.teal,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 }

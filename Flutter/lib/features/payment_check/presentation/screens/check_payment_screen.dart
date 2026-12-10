@@ -12,19 +12,18 @@ import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../data/models/demo_transaction_models.dart';
-import '../../data/view_model/check_payment_view_model.dart';
 import '../../data/view_model/demo_transaction_view_model.dart';
 import 'demo_decision_screen.dart';
 
 class CheckPaymentScreen extends StatefulWidget {
   const CheckPaymentScreen({
     super.key,
-    this.viewModel,
     this.initialTransactionId,
+    this.viewModel,
   });
 
-  final CheckPaymentViewModel? viewModel;
   final String? initialTransactionId;
+  final DemoTransactionViewModel? viewModel;
 
   @override
   State<CheckPaymentScreen> createState() => _CheckPaymentScreenState();
@@ -32,11 +31,14 @@ class CheckPaymentScreen extends StatefulWidget {
 
 class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
   late final DemoTransactionViewModel _viewModel;
+  late final bool _ownsViewModel;
 
   @override
   void initState() {
     super.initState();
-    _viewModel = DemoTransactionViewModel()..addListener(_onViewModelChanged);
+    _ownsViewModel = widget.viewModel == null;
+    _viewModel = widget.viewModel ?? DemoTransactionViewModel();
+    _viewModel.addListener(_onViewModelChanged);
     _viewModel.loadTransactions().then((_) {
       if (!mounted || widget.initialTransactionId == null) return;
       _viewModel.selectTransaction(widget.initialTransactionId);
@@ -46,7 +48,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
   @override
   void dispose() {
     _viewModel.removeListener(_onViewModelChanged);
-    _viewModel.dispose();
+    if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
   }
 
@@ -140,7 +142,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Demo mode · fraudTest.csv. The API retrieves the selected card history from fraudTrain.csv.',
+                                  'Benchmark dataset · fraudTest.csv. Earlier card transactions are retrieved from fraudTrain.csv.',
                                   style: AppTypography.caption.copyWith(
                                     fontSize: 11.5,
                                   ),
@@ -169,7 +171,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                             borderRadius: AppRadii.md,
                             child: Text(
                               _viewModel.errorMessage ??
-                                  'No demo transactions are available.',
+                                  'No benchmark transactions are available.',
                               style: AppTypography.bodySmall,
                             ),
                           )

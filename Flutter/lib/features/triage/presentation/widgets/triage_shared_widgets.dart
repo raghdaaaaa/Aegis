@@ -183,100 +183,6 @@ class TriageSectionLabel extends StatelessWidget {
   }
 }
 
-class TriageActionCostBars extends StatelessWidget {
-  const TriageActionCostBars({
-    super.key,
-    required this.costs,
-  });
-
-  final List<ActionCostOption> costs;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < costs.length; i++) ...[
-          _ActionCostBarRow(option: costs[i]),
-          if (i != costs.length - 1) const SizedBox(height: 10),
-        ],
-      ],
-    );
-  }
-}
-
-class _ActionCostBarRow extends StatelessWidget {
-  const _ActionCostBarRow({required this.option});
-
-  final ActionCostOption option;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = option.isRecommended ? AppColors.teal : AppColors.navy;
-
-    return Row(
-      children: [
-        SizedBox(
-          width: 64,
-          child: Text(
-            option.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.label.copyWith(
-              color: foreground,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: SizedBox(
-            height: 12,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: ColoredBox(
-                color: AppColors.warm,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: option.fraction.clamp(0.08, 1.0),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: option.isRecommended
-                            ? AppColors.teal
-                            : AppColors.muted.withAlpha(80),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 72,
-          child: Text(
-            option.amountLabel,
-            maxLines: 1,
-            textAlign: TextAlign.right,
-            style: AppTypography.label.copyWith(
-              color: foreground,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class TriageDecisionBar extends StatelessWidget {
   const TriageDecisionBar({
     super.key,
@@ -335,7 +241,7 @@ class TriageDecisionBar extends StatelessWidget {
                 width: scale * 46,
                 height: scale * 46,
                 child: Tooltip(
-                  message: 'Send OTP',
+                  message: 'Open OTP preview',
                   child: OutlinedButton(
                     onPressed: onOtp,
                     style: OutlinedButton.styleFrom(

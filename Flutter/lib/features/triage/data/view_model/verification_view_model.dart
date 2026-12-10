@@ -4,8 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/triage_models.dart';
 
-/// Client-side ViewModel managing OTP countdown, expiration, resend, and
-/// escalation states for a verification session.
+/// Manages the local OTP preview countdown, expiration, and review states.
 class VerificationViewModel extends ChangeNotifier {
   VerificationViewModel({
     required TriageCase triageCase,
@@ -29,11 +28,11 @@ class VerificationViewModel extends ChangeNotifier {
   Timer? _timer;
   late VerificationStatus _status;
   late Duration _remaining;
-  int _resendCount = 0;
+  int _previewRestartCount = 0;
 
   VerificationStatus get status => _status;
   Duration get remaining => _remaining;
-  int get resendCount => _resendCount;
+  int get previewRestartCount => _previewRestartCount;
   OtpSessionConfig get config => triageCase.otpConfig;
 
   double get progressFraction {
@@ -60,11 +59,11 @@ class VerificationViewModel extends ChangeNotifier {
     });
   }
 
-  void resendCode() {
+  void restartPreview() {
     final resetDuration = config.initialRemaining > Duration.zero
         ? config.initialRemaining
         : config.totalDuration;
-    _resendCount += 1;
+    _previewRestartCount += 1;
     _status = VerificationStatus.waiting;
     _remaining = resetDuration;
     _startTickerIfWaiting();

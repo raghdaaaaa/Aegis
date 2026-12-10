@@ -134,7 +134,7 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                               scale: scale,
                             ),
                           CaseDetailsTab.costs =>
-                            CostsView(triageCase: widget.triageCase),
+                            const CostsView(),
                           CaseDetailsTab.cardHistory => CardHistoryView(
                               history: widget.triageCase.cardHistory,
                             ),
@@ -153,7 +153,7 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                     ),
                     child: TriageDecisionBar(
                       onLegit: () => _handleDecision(TriageDecision.legit),
-                      otpLabel: 'Send OTP',
+                      otpLabel: 'OTP preview',
                       onOtp: _openVerification,
                       onFraud: () => _handleDecision(TriageDecision.fraud),
                     ),
