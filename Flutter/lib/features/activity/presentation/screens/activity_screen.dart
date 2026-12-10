@@ -47,7 +47,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
     _viewModel.addListener(_onViewModelChanged);
     _transactionsViewModel = DemoTransactionViewModel()
       ..addListener(_onTransactionsChanged);
-    _transactionsViewModel.loadTransactions();
+    if (_ownsViewModel) {
+      _transactionsViewModel.loadTransactions();
+    }
   }
 
   @override
