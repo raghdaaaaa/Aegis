@@ -10,7 +10,6 @@ import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../model_health/presentation/screens/model_health_screen.dart';
-import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 import '../../data/models/settings_models.dart';
 import '../widgets/settings_widgets.dart';
 
