@@ -10,7 +10,7 @@ void main() {
   test('parses flagged cases returned by the triage queue API', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
-      expect(request.path, '/api/triage/queue');
+      expect(request.url.path, '/api/triage/queue');
       return http.Response(
         jsonEncode({
           'items': [
