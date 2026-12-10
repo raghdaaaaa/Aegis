@@ -35,12 +35,24 @@ class DemoTransactionDataSource {
         .toList();
   }
 
-  Future<DemoPrediction> predict(String transactionId) async {
+  Future<DemoPrediction> predict(
+    String transactionId, {
+    double? amount,
+    String? merchant,
+    String? category,
+    DateTime? dateTime,
+  }) async {
     final response = await _client
         .post(
           Uri.parse('${ApiConfig.baseUrl}/demo/predict'),
           headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'transaction_id': transactionId}),
+          body: jsonEncode({
+            'transaction_id': transactionId,
+            if (amount != null) 'amount': amount,
+            if (merchant != null) 'merchant': merchant,
+            if (category != null) 'category': category,
+            if (dateTime != null) 'date_time': dateTime.toIso8601String(),
+          }),
         )
         .timeout(const Duration(seconds: 30));
     _checkResponse(response);
