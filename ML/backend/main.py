@@ -249,25 +249,13 @@ def get_analytics(
     return {"period": period, **result}
 
 
-@app.get("/api/dashboard")
-def get_dashboard(request: Request) -> dict[str, Any]:
-    queue = get_triage_queue(request, limit=30)
-    now = datetime.now(timezone.utc)
-    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    stats = get_decision_store(request).analytics(today_start)
-    return {
-        "queue_count": queue["count"],
-        "needs_attention": queue["items"][:5],
-        "stats": stats,
-    }
-
-
-@app.get("/api/triage/queue")
-def get_triage_queue(
+def _build_triage_queue(
     request: Request,
-    limit: int = Query(default=30, ge=1, le=100),
-    scan_offset: int = Query(default=0, ge=0),
+    *,
+    limit: int,
+    scan_offset: int,
 ) -> dict[str, Any]:
+    """Build a queue response using resolved values, independent of FastAPI."""
     transactions = get_demo_store(request)
     service = get_inference_service(request)
     reviewed_ids = get_decision_store(request).reviewed_ids()
@@ -286,3 +274,31 @@ def get_triage_queue(
             "skip empty ranges; the model still decides is_fraud for each case."
         ),
     }
+
+
+@app.get("/api/dashboard")
+def get_dashboard(request: Request) -> dict[str, Any]:
+    # Do not call the FastAPI route function here: its Query defaults are
+    # dependency descriptors when invoked directly from Python.
+    queue = _build_triage_queue(request, limit=30, scan_offset=0)
+    now = datetime.now(timezone.utc)
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    stats = get_decision_store(request).analytics(today_start)
+    return {
+        "queue_count": queue["count"],
+        "needs_attention": queue["items"][:5],
+        "stats": stats,
+    }
+
+
+@app.get("/api/triage/queue")
+def get_triage_queue(
+    request: Request,
+    limit: int = Query(default=30, ge=1, le=100),
+    scan_offset: int = Query(default=0, ge=0),
+) -> dict[str, Any]:
+    return _build_triage_queue(
+        request,
+        limit=limit,
+        scan_offset=scan_offset,
+    )
