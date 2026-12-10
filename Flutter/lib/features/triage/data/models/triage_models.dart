@@ -4,22 +4,6 @@ enum TriageDecision { legit, fraud, otpSent, escalated }
 
 enum VerificationStatus { waiting, verified, expired, escalated }
 
-class ActionCostOption {
-  const ActionCostOption({
-    required this.label,
-    required this.amountLabel,
-    required this.fraction,
-    required this.description,
-    this.isRecommended = false,
-  });
-
-  final String label;
-  final String amountLabel;
-  final double fraction;
-  final String description;
-  final bool isRecommended;
-}
-
 class FlagReason {
   const FlagReason({
     required this.label,
@@ -127,7 +111,6 @@ class TriageCase {
     required this.dateTimeLabel,
     required this.shortDateTimeLabel,
     required this.cardLast4,
-    required this.actionCosts,
     required this.flagReasons,
     required this.whyMetrics,
     required this.anomalyScore,
@@ -145,7 +128,6 @@ class TriageCase {
   final String dateTimeLabel;
   final String shortDateTimeLabel;
   final String cardLast4;
-  final List<ActionCostOption> actionCosts;
   final List<FlagReason> flagReasons;
   final List<WhyMetric> whyMetrics;
   final double anomalyScore;
@@ -153,18 +135,7 @@ class TriageCase {
   final CardHistorySummary cardHistory;
   final OtpSessionConfig otpConfig;
 
-  ActionCostOption get recommendedAction => actionCosts.firstWhere(
-        (option) => option.isRecommended,
-        orElse: () => actionCosts.first,
-      );
-}
-
-class TriageDecisionRecord {
-  const TriageDecisionRecord({
-    required this.index,
-    required this.triageCase,
-    required this.decision,
-  });
+);
 
   final int index;
   final TriageCase triageCase;
