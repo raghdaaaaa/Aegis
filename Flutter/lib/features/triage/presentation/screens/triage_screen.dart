@@ -84,6 +84,7 @@ class _TriageScreenState extends State<TriageScreen> {
     final activeCase = _viewModel.currentCase;
     if (activeCase == null) return;
     setState(() => _dragOffset = 0);
+    if (!await _persistDecision(activeCase, decision)) return;
     _viewModel.applyDecision(decision);
 
     if (decision == TriageDecision.fraud) {
@@ -122,6 +123,7 @@ class _TriageScreenState extends State<TriageScreen> {
       ),
     );
     if (!mounted || decision == null) return;
+    if (!await _persistDecision(triageCase, decision)) return;
     final applied = _viewModel.applyDecisionIfActive(triageCase.id, decision);
     if (applied && decision == TriageDecision.fraud) {
       await _showFraudStopped(triageCase);
@@ -135,7 +137,30 @@ class _TriageScreenState extends State<TriageScreen> {
       ),
     );
     if (!mounted || result == null) return;
+    if (!await _persistDecision(triageCase, result)) return;
     _viewModel.applyDecisionIfActive(triageCase.id, result);
+  }
+
+  Future<bool> _persistDecision(
+    TriageCase triageCase,
+    TriageDecision decision,
+  ) async {
+    if (!_ownsViewModel) return true;
+    try {
+      await _dataSource.recordDecision(triageCase.id, decision);
+      return true;
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Could not save this decision: ${error.toString().replaceFirst('Exception: ', '')}',
+            ),
+          ),
+        );
+      }
+      return false;
+    }
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
