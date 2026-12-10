@@ -38,19 +38,16 @@ void main() {
 
       expect(find.text('RECOMMENDED'), findsOneWidget);
       expect(find.text('Send to review'), findsOneWidget);
-      expect(find.textContaining('Your choice is saved'), findsOneWidget);
-      expect(find.text('Record your decision'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Legit'));
-      await tester.tap(find.text('Legit'));
+      await tester.ensureVisible(find.text('Add to queue'));
+      await tester.tap(find.text('Add to queue'));
       await tester.pumpAndSettle();
 
       expect(source.recorded, hasLength(1));
-      expect(source.recorded.single.$1, 'tx-1');
-      expect(source.recorded.single.$2, 'legit');
-      expect(source.saved?.decision, 'legit');
+      expect(source.recorded.single, ('tx-1', 'escalated'));
+      expect(source.saved?.decision, 'escalated');
       expect(source.saved?.isModelFraud, isTrue);
-      expect(find.text('Recorded · Legit'), findsOneWidget);
+      expect(find.text('Analyst decision saved'), findsOneWidget);
     });
 
     test('reads a saved decision and lists decision history', () async {
