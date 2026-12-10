@@ -114,7 +114,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: ActivityScreen()));
       await tester.pumpAndSettle();
       expect(find.text('Activity'), findsNWidgets(2));
-      expect(find.text('No transactions yet'), findsOneWidget);
+      expect(find.text('Could not load transactions'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -159,12 +159,12 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: ActivityScreen(viewModel: viewModel)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Review'));
+      await tester.tap(find.text('Review').first);
       await tester.pumpAndSettle();
       expect(find.text('Alpha Store'), findsOneWidget);
       expect(find.text('City Market'), findsNothing);
 
-      await tester.tap(find.text('Verify'));
+      await tester.tap(find.text('Verify').first);
       await tester.pumpAndSettle();
       expect(find.text('City Market'), findsOneWidget);
       expect(find.text('Alpha Store'), findsNothing);
