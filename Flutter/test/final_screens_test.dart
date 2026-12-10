@@ -152,7 +152,7 @@ group('SavingsScreen', () {
         expect(find.text('OTP cost'), findsOneWidget);
         expect(find.text('OTP stops'), findsOneWidget);
         expect(find.text('Review cost'), findsOneWidget);
-        expect(find.text('—', findRichText: true), findsOneWidget);
+        expect(find.textContaining('Verify when expected loss is above', findRichText: true), findsOneWidget);
         expect(find.text('Cases over \$1,000 at risk'), findsOneWidget);
         expect(find.text('Expired OTPs'), findsOneWidget);
         expect(find.text('Daily summary'), findsOneWidget);
@@ -177,7 +177,7 @@ group('SavingsScreen', () {
         '2.00',
       );
       await tester.pumpAndSettle();
-      expect(find.text('—', findRichText: true), findsOneWidget);
+      expect(find.textContaining('Verify when expected loss is above', findRichText: true), findsOneWidget);
 
       expect(viewModel.notifyDailySummary, isFalse);
       await tester.ensureVisible(
