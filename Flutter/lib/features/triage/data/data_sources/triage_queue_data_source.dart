@@ -54,6 +54,11 @@ class TriageQueueDataSource {
     );
   }
 
+
+  Future<void> deleteDecision(String transactionId) {
+    return _transactions.deleteDecision(transactionId);
+  }
+
   Future<void> recordDecision(
     String transactionId,
     TriageDecision decision,
