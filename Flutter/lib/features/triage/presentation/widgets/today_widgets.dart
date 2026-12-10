@@ -135,10 +135,12 @@ class QueueCard extends StatelessWidget {
   const QueueCard({
     required this.scale,
     required this.onStartTriage,
+    this.queueCount = 0,
   });
 
   final double scale;
   final VoidCallback onStartTriage;
+  final int queueCount;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +171,7 @@ class QueueCard extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  '0',
+                  '$queueCount',
                   style: AppTypography.splashTitle.copyWith(
                     fontSize: 36,
                     letterSpacing: -0.5,
@@ -178,7 +180,7 @@ class QueueCard extends StatelessWidget {
                 SizedBox(width: scale * 5),
                 Flexible(
                   child: Text(
-                    'transactions waiting for data',
+                    'transactions waiting for review',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption.copyWith(
@@ -191,7 +193,7 @@ class QueueCard extends StatelessWidget {
               ],
             ),
             Text(
-              'Queue details will appear when API data is available.',
+              'Flagged transactions not yet reviewed by an analyst.',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.caption.copyWith(
@@ -230,9 +232,17 @@ class QueueCard extends StatelessWidget {
 }
 
 class TodayStatistics extends StatelessWidget {
-  const TodayStatistics({required this.scale});
+  const TodayStatistics({
+    required this.scale,
+    required this.fraudValue,
+    required this.reviewedCount,
+    required this.otpSentCount,
+  });
 
   final double scale;
+  final String fraudValue;
+  final int reviewedCount;
+  final int otpSentCount;
 
   @override
   Widget build(BuildContext context) {
@@ -241,8 +251,8 @@ class TodayStatistics extends StatelessWidget {
         Expanded(
           child: StatisticCard(
             scale: scale,
-            value: '—',
-            label: 'Fraud prevented',
+            value: fraudValue,
+            label: 'Confirmed fraud',
             valueColor: AppColors.teal,
           ),
         ),
@@ -250,8 +260,8 @@ class TodayStatistics extends StatelessWidget {
         Expanded(
           child: StatisticCard(
             scale: scale,
-            value: '—',
-            label: 'Cost / 100k txns',
+            value: reviewedCount.toString(),
+            label: 'Reviewed',
             valueColor: AppColors.navy,
           ),
         ),
@@ -259,7 +269,7 @@ class TodayStatistics extends StatelessWidget {
         Expanded(
           child: StatisticCard(
             scale: scale,
-            value: '—',
+            value: otpSentCount.toString(),
             label: 'OTPs sent',
             valueColor: const Color(0xFFB96B00),
           ),
@@ -373,14 +383,15 @@ class NeedsAttentionCard extends StatelessWidget {
   const NeedsAttentionCard({
     required this.scale,
     required this.onSelectEntry,
+    this.entries = const [],
   });
 
   final double scale;
   final ValueChanged<TodayAttentionEntry> onSelectEntry;
+  final List<TodayAttentionEntry> entries;
 
   @override
   Widget build(BuildContext context) {
-    const entries = <TodayAttentionEntry>[];
 
     return AppCard(
       padding: EdgeInsets.symmetric(
