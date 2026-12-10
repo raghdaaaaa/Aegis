@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
@@ -61,7 +62,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   SettingsDefaults _currentUserDefaults() {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = Firebase.apps.isEmpty ? null : FirebaseAuth.instance.currentUser;
     final name = user?.displayName?.trim() ?? '';
     final email = user?.email?.trim() ?? '';
     final initials = name.isNotEmpty
