@@ -49,7 +49,7 @@ class TriageQueueDataSource {
       confirmedFraudValue:
           (stats['confirmed_fraud_value'] as num).toDouble(),
       reviewedCount: stats['reviewed_count'] as int,
-      otpSentCount: stats['otp_sent_count'] as int,
+      otpPreviewCount: stats['otp_sent_count'] as int,
       attentionEntries: entries,
     );
   }
@@ -140,7 +140,7 @@ class TriageQueueDataSource {
         flaggedTitle: 'Flagged · ${(score * 100).round()} in 100 risk',
         flaggedSubtitle:
             'Supervised model probability ${(score * 100).toStringAsFixed(1)}%',
-        codeSentSubtitle: 'OTP provider is not connected',
+        providerStatusLabel: 'OTP provider is not connected',
         initialRemaining: const Duration(minutes: 5),
         totalDuration: const Duration(minutes: 5),
       ),
