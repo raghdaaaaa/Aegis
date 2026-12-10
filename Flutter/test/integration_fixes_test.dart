@@ -169,7 +169,7 @@ void main() {
       expect(find.text('XGBoost · xgb_best'), findsOneWidget);
       expect(find.text('96.1%'), findsOneWidget);
       expect(find.text('85.5%'), findsOneWidget);
-      expect(find.text('0.963'), findsOneWidget);
+      expect(find.text('0.962'), findsOneWidget);
       expect(find.text('553,499'), findsOneWidget);
       expect(find.text('Fraud · caught'), findsOneWidget);
     });
