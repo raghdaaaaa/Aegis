@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
+import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
@@ -172,7 +173,7 @@ class _StrategyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fraction = baselineCost <= 0 ? 0.0 : (strategy.costPer100k / baselineCost).clamp(0.0, 1.0);
+    final fraction = baselineCost <= 0 ? 0.0 : (strategy.costPer100k / baselineCost).clamp(0.0, 1.0).toDouble();
     final prevention = (strategy.preventionRate * 100).toStringAsFixed(1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,7 +231,7 @@ class _AdoptedCostCard extends StatelessWidget {
                   if (total > 0)
                     for (final part in parts)
                       Expanded(
-                        flex: (part.value / total * 1000).round().clamp(1, 1000),
+                        flex: (part.value / total * 1000).round().clamp(1, 1000).toInt(),
                         child: ColoredBox(color: part.color),
                       )
                   else
