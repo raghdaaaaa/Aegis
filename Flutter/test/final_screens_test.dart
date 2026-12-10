@@ -147,7 +147,7 @@ void main() {
         expect(find.text('OTP stops'), findsOneWidget);
         expect(find.text('Review cost'), findsOneWidget);
         expect(find.text('Notifications'), findsOneWidget);
-        expect(find.text('Cases over \$1,000 at risk'), findsOneWidget);
+        expect(find.text('High-value cases at risk'), findsOneWidget);
         expect(find.text('Expired OTPs'), findsOneWidget);
         expect(find.text('Daily summary'), findsOneWidget);
         expect(find.text('Sign out'), findsOneWidget);
