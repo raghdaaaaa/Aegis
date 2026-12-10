@@ -8,6 +8,7 @@ import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
+import '../../../triage/data/models/cost_policy.dart';
 import '../../../triage/presentation/widgets/costs_view.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 import '../../data/data_sources/demo_transaction_data_source.dart';
@@ -43,8 +44,6 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
     _viewModel =
         widget.viewModel ?? DemoTransactionViewModel(dataSource: widget.dataSource);
     _viewModel.addListener(_onViewModelChanged);
-    // CostPolicy comparison, saved decision and score labels all come from
-    // the ViewModel; this screen only renders them.
     _viewModel.showPrediction(result);
     unawaited(_viewModel.loadDecisionFor(result.transaction.id));
   }
@@ -78,13 +77,26 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
         _ => TriageTone.neutral,
       };
 
+  Color get _recommendationTint => switch (_viewModel.costs?.recommendedAction) {
+        CostAction.review => AppColors.redTint,
+        CostAction.verify => AppColors.amberTint,
+        CostAction.allow => AppColors.tealTint,
+        null => AppColors.warm,
+      };
+
+  Color get _recommendationColor =>
+      switch (_viewModel.costs?.recommendedAction) {
+        CostAction.review => AppColors.red,
+        CostAction.verify => AppColors.amber,
+        CostAction.allow => AppColors.teal,
+        null => AppColors.navy,
+      };
+
   @override
   Widget build(BuildContext context) {
     final scale = AppResponsive.scale(context, 1);
     final padding = AppResponsive.pagePadding(context);
     final viewModel = _viewModel;
-    final riskIsHigh = viewModel.riskIsHigh;
-    final riskColor = riskIsHigh ? AppColors.red : AppColors.teal;
     final costs = viewModel.costs;
 
     return Scaffold(
@@ -121,31 +133,53 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                         ),
                         SizedBox(height: scale * 14),
                         AppCard(
-                          color: riskIsHigh ? AppColors.redTint : AppColors.warm,
+                          color: _recommendationTint,
                           padding: EdgeInsets.all(scale * 18),
                           borderRadius: AppRadii.lg,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                viewModel.riskBadgeLabel ?? '',
+                                'RECOMMENDED',
                                 style: AppTypography.label.copyWith(
-                                  color: riskColor,
+                                  color: _recommendationColor,
                                   fontSize: 10,
+                                  letterSpacing: 1.1,
                                 ),
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                viewModel.riskHeadline ?? '',
+                                costs?.recommendedLabel ?? 'Decision unavailable',
                                 style: AppTypography.sectionTitle.copyWith(
-                                  fontSize: 20,
+                                  fontSize: 24,
+                                  color: _recommendationColor,
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 5),
                               Text(
-                                'The model decision uses the raw supervised probability and the saved model threshold.',
-                                style: AppTypography.bodySmall,
+                                viewModel.riskHeadline ?? '',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.navy,
+                                ),
                               ),
+                              if (viewModel.recommendationCostLine != null) ...[
+                                const SizedBox(height: 9),
+                                Text(
+                                  viewModel.recommendationCostLine!,
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.navy,
+                                  ),
+                                ),
+                              ],
+                              if (viewModel.riskFrequencyLabel != null) ...[
+                                const SizedBox(height: 12),
+                                TriageStatusPill(
+                                  label: viewModel.riskFrequencyLabel!,
+                                  tone: _viewModel.riskIsHigh
+                                      ? TriageTone.red
+                                      : TriageTone.teal,
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -172,9 +206,8 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                                 style: AppTypography.caption,
                               ),
                               const SizedBox(height: 14),
-                              for (final row in viewModel.decisionMetricRows) ...[
+                              for (final row in viewModel.decisionMetricRows)
                                 _MetricRow(label: row.label, value: row.value),
-                              ],
                             ],
                           ),
                         ),
@@ -192,12 +225,29 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                                 ),
                               ),
                               const SizedBox(height: 10),
-                              for (final row in viewModel.decisionScoreRows) ...[
-                                _MetricRow(label: row.label, value: row.value),
-                              ],
+                              for (final row in viewModel.decisionScoreRows)
+                                _MetricRow(
+                                  label: row.label,
+                                  value: row.value,
+                                  valueColor: row.isHighRisk
+                                      ? AppColors.red
+                                      : AppColors.teal,
+                                ),
                             ],
                           ),
                         ),
+                        if (viewModel.mainReasonLabel != null) ...[
+                          SizedBox(height: scale * 12),
+                          AppCard(
+                            padding: EdgeInsets.all(scale * 15),
+                            child: Text(
+                              viewModel.mainReasonLabel!,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.navy,
+                              ),
+                            ),
+                          ),
+                        ],
                         if (costs != null) ...[
                           SizedBox(height: scale * 12),
                           CostsView(costs: costs),
@@ -213,8 +263,10 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                               if (viewModel.savedDecision != null) ...[
                                 const SizedBox(height: 7),
                                 TriageStatusPill(
-                                  label: 'Recorded · ${viewModel.savedDecision!.label}',
-                                  tone: _toneFor(viewModel.savedDecision!.decision),
+                                  label:
+                                      'Recorded · ${viewModel.savedDecision!.label}',
+                                  tone: _toneFor(
+                                      viewModel.savedDecision!.decision),
                                   icon: Icons.check_circle_outline_rounded,
                                 ),
                               ],
@@ -269,13 +321,27 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                     padding.right,
                     AppSpacing.md,
                   ),
-                  child: SizedBox(
-                    height: scale * 46,
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      child: const Text('Check another'),
-                    ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          child: const Text('Check another'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: viewModel.isSavingDecision
+                              ? null
+                              : () => _record('escalated'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.navy,
+                          ),
+                          child: const Text('Add to queue'),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -288,10 +354,15 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
 }
 
 class _MetricRow extends StatelessWidget {
-  const _MetricRow({required this.label, required this.value});
+  const _MetricRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
 
   final String label;
   final String value;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
@@ -300,7 +371,10 @@ class _MetricRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(label, style: AppTypography.bodySmall)),
-          Text(value, style: AppTypography.label),
+          Text(
+            value,
+            style: AppTypography.label.copyWith(color: valueColor),
+          ),
         ],
       ),
     );
