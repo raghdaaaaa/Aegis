@@ -43,7 +43,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final email = user?.email?.trim() ?? '';
     final initials = name.isNotEmpty
         ? name
-            .split(RegExp(r'\\s+'))
+            .split(RegExp(r'\s+'))
             .where((part) => part.isNotEmpty)
             .take(2)
             .map((part) => part[0].toUpperCase())
