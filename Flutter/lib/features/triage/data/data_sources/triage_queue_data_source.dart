@@ -25,7 +25,7 @@ class TriageQueueDataSource {
 
   TriageCase _toTriageCase(DemoPrediction result) {
     final transaction = result.transaction;
-    final score = result.calibratedHybridProbability.clamp(0.0, 1.0).toDouble();
+    final score = result.rawProbability.clamp(0.0, 1.0).toDouble();
     final anomaly = result.calibratedAnomalyProbability.clamp(0.0, 1.0).toDouble();
     final supervised = result.calibratedSupervisedProbability.clamp(0.0, 1.0).toDouble();
     final date = transaction.dateTime;
@@ -62,9 +62,9 @@ class TriageQueueDataSource {
       ],
       whyMetrics: [
         WhyMetric(
-          title: 'Calibrated hybrid fraud probability',
+          title: 'Supervised model probability',
           valueLabel: '${(score * 100).toStringAsFixed(1)}%',
-          usualLabel: 'Model output · 0–100%',
+          usualLabel: 'Raw supervised output · 0–100%',
           normalStart: 0,
           normalEnd: 1,
           markerPosition: score,
@@ -87,7 +87,7 @@ class TriageQueueDataSource {
       otpConfig: OtpSessionConfig(
         flaggedTitle: 'Flagged · ${(score * 100).round()} in 100 risk',
         flaggedSubtitle:
-            'Hybrid model probability ${(score * 100).toStringAsFixed(1)}%',
+            'Supervised model probability ${(score * 100).toStringAsFixed(1)}%',
         codeSentSubtitle: 'OTP provider is not connected',
         initialRemaining: const Duration(minutes: 5),
         totalDuration: const Duration(minutes: 5),
