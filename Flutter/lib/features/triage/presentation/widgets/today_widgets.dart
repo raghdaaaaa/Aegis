@@ -9,10 +9,14 @@ import 'triage_shared_widgets.dart';
 class TodayHeader extends StatelessWidget {
   const TodayHeader({
     required this.scale,
+    required this.greeting,
+    required this.profileInitials,
     required this.onTapProfile,
   });
 
   final double scale;
+  final String greeting;
+  final String profileInitials;
   final VoidCallback onTapProfile;
 
   @override
@@ -30,7 +34,7 @@ class TodayHeader extends StatelessWidget {
               ),
               const SizedBox(height: 1),
               Text(
-                'Good morning',
+                greeting,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.sectionTitle.copyWith(
@@ -44,6 +48,7 @@ class TodayHeader extends StatelessWidget {
         SizedBox(width: scale * 10),
         ProfileButton(
           scale: scale,
+          initials: profileInitials,
           onTap: onTapProfile,
         ),
       ],
@@ -54,10 +59,12 @@ class TodayHeader extends StatelessWidget {
 class ProfileButton extends StatelessWidget {
   const ProfileButton({
     required this.scale,
+    required this.initials,
     required this.onTap,
   });
 
   final double scale;
+  final String initials;
   final VoidCallback onTap;
 
   @override
@@ -74,7 +81,7 @@ class ProfileButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(scale * 10.97),
             child: Center(
               child: Text(
-                '—',
+                initials,
                 style: AppTypography.label.copyWith(
                   color: AppColors.white,
                   fontSize: 11,
