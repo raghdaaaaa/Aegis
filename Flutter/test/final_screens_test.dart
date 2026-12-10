@@ -89,12 +89,12 @@ void main() {
       await tester.tap(find.text('Week'));
       await tester.pumpAndSettle();
       expect(viewModel.selectedPeriod, SavingsPeriod.week);
-      expect(find.text('Last 7 days'), findsOneWidget);
+      expect(viewModel.currentSnapshot?.periodLabel, 'Last 7 days');
 
       await tester.tap(find.text('Month'));
       await tester.pumpAndSettle();
       expect(viewModel.selectedPeriod, SavingsPeriod.month);
-      expect(find.text('Last 30 days'), findsOneWidget);
+      expect(viewModel.currentSnapshot?.periodLabel, 'Last 30 days');
     });
   });
 
