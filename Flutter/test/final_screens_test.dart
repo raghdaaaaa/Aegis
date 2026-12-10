@@ -44,7 +44,7 @@ void main() {
   });
 
   group('SavingsScreen', () {
-    testWidgets('renders the empty savings state without overflow',
+    testWidgets('renders the savings state without overflow',
         (tester) async {
       for (final size in const [
         Size(320, 480),
@@ -66,7 +66,8 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Savings'), findsWidgets);
-        expect(find.text('No savings data yet'), findsOneWidget);
+        // Test period shows policy comparison data from the notebook evaluation
+        expect(find.text('Test period · from model evaluation'), findsOneWidget);
       }
     });
 
@@ -81,16 +82,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('No savings data yet'), findsOneWidget);
+      // Test period (default) shows policy comparison data
+      expect(find.text('Test period · from model evaluation'), findsOneWidget);
 
       await tester.tap(find.text('Week'));
       await tester.pumpAndSettle();
       expect(viewModel.selectedPeriod, SavingsPeriod.week);
+      // Week period shows "No savings data yet" when API is unavailable
       expect(find.text('No savings data yet'), findsOneWidget);
 
       await tester.tap(find.text('Month'));
       await tester.pumpAndSettle();
       expect(viewModel.selectedPeriod, SavingsPeriod.month);
+      // Month period also shows "No savings data yet" when API is unavailable
       expect(find.text('No savings data yet'), findsOneWidget);
     });
   });

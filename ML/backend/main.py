@@ -184,7 +184,6 @@ def predict(payload: PredictionRequest, request: Request) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-
 def get_decision_store(request: Request) -> AnalystDecisionStore:
     store = getattr(request.app.state, "analyst_decisions", None)
     if store is None:
@@ -317,7 +316,16 @@ def get_triage_queue(
     scan_offset: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
     return _build_triage_queue(
-        request,
-        limit=limit,
-        scan_offset=scan_offset,
+        request, limit=limit, scan_offset=scan_offset
     )
+
+
+@app.get("/api/savings")
+def get_savings_comparison(request: Request) -> dict[str, Any]:
+    import os, json
+    data_path = os.path.join(os.path.dirname(__file__), 'data', 'policy_comparison.json')
+    if os.path.isfile(data_path):
+        with open(data_path, 'r') as f:
+            data = json.load(f)
+        return data
+    return {"strategies": []}

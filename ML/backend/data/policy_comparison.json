@@ -1,0 +1,49 @@
+{
+  "source": "notebooks/ML Project.ipynb cell 59",
+  "period_label": "Test period",
+  "test_frauds": 2145,
+  "strategies": [
+    {
+      "key": "no_model",
+      "name": "No model",
+      "cost_per_100k": 203938,
+      "prevention_rate": 0.0,
+      "fraud_loss": 203938,
+      "otp_cost": 0,
+      "review_cost": 0,
+      "adopted": false
+    },
+    {
+      "key": "threshold",
+      "name": "Fixed threshold",
+      "cost_per_100k": 16650,
+      "prevention_rate": 0.855,
+      "fraud_loss": 13901,
+      "otp_cost": 0,
+      "review_cost": 2750,
+      "adopted": false,
+      "note": "all flags reviewed"
+    },
+    {
+      "key": "cost_aware",
+      "name": "Aegis (cost-aware)",
+      "cost_per_100k": 4395,
+      "prevention_rate": 0.936,
+      "fraud_loss": 793,
+      "otp_cost": 516,
+      "review_cost": 3086,
+      "adopted": true
+    },
+    {
+      "key": "hybrid",
+      "name": "Aegis + Isolation Forest",
+      "cost_per_100k": 4365,
+      "prevention_rate": 0.939,
+      "fraud_loss": 749,
+      "otp_cost": 544,
+      "review_cost": 3072,
+      "adopted": false,
+      "note": "not adopted (saving under 5%)"
+    }
+  ]
+}

@@ -12,7 +12,6 @@ import '../../../activity/presentation/screens/activity_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../data/view_model/savings_view_model.dart';
-import '../../data/data_sources/savings_data_source.dart';
 
 class SavingsScreen extends StatefulWidget {
   const SavingsScreen({
@@ -34,10 +33,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
   void initState() {
     super.initState();
     _ownsViewModel = widget.viewModel == null;
-    _viewModel = widget.viewModel ??
-        SavingsViewModel(dataSource: SavingsDataSource());
-    if (_ownsViewModel) _viewModel.load();
+    _viewModel = widget.viewModel ?? SavingsViewModel();
     _viewModel.addListener(_onViewModelChanged);
+    _viewModel.load();
   }
 
   @override
@@ -116,6 +114,20 @@ class _SavingsScreenState extends State<SavingsScreen> {
                           },
                         ),
                         SizedBox(height: scale * 14),
+                        // Show "Test period · from model evaluation" caption only for test period mode
+                        if (_viewModel.isTestPeriodMode) ...[
+                          Padding(
+                            padding: EdgeInsets.only(bottom: scale * 4),
+                            child: Text(
+                              'Test period · from model evaluation',
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.muted,
+                                fontSize: 10,
+                                letterSpacing: 0,
+                              ),
+                            ),
+                          ),
+                        ],
                         if (_viewModel.isLoading && snapshot == null)
                           const Padding(
                             padding: EdgeInsets.all(28),
