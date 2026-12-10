@@ -10,6 +10,7 @@ import 'package:aegis/core/widgets/app_card.dart';
 
 import '../widgets/settings_widgets.dart';
 import '../../../model_health/presentation/screens/model_health_screen.dart';
+import '../../../auth/data/services/auth_service.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 import '../../data/models/settings_models.dart';
 import '../../data/view_model/settings_view_model.dart';
@@ -18,9 +19,11 @@ class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
     this.viewModel,
+    this.authService,
   });
 
   final SettingsViewModel? viewModel;
+  final AuthService? authService;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -29,6 +32,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late final SettingsViewModel _viewModel;
   late final bool _ownsViewModel;
+  late final AuthService _authService;
 
   late final TextEditingController _otpCostController;
   late final TextEditingController _otpStopsController;
@@ -38,6 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _ownsViewModel = widget.viewModel == null;
+    _authService = widget.authService ?? AuthService();
     _viewModel = widget.viewModel ??
         SettingsViewModel(defaults: _currentUserDefaults());
     _otpCostController = TextEditingController(text: _viewModel.otpCostText);
@@ -131,7 +136,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (!mounted || shouldSignOut != true) return;
     try {
-      await FirebaseAuth.instance.signOut();
+      await _authService.signOut();
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
