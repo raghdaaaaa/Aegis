@@ -232,10 +232,14 @@ def get_triage_queue(
     reviewed_ids = get_decision_store(request).reviewed_ids()
     items = []
     offset = 0
-    batch_size = min(max(limit * 2, 30), 100)
+    batch_size = 30
+    max_scan = 300
 
-    while len(items) < limit:
-        batch = transactions.list_transactions(limit=batch_size, offset=offset)
+    while len(items) < limit and offset < max_scan:
+        batch = transactions.list_transactions(
+            limit=min(batch_size, max_scan - offset),
+            offset=offset,
+        )
         if not batch:
             break
         offset += len(batch)
