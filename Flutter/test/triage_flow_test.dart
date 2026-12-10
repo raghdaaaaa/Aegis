@@ -74,7 +74,7 @@ void main() {
       await tester.tap(find.text('Fraud'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Fraud stopped'), findsOneWidget);
+      expect(find.text('Fraud marked'), findsOneWidget);
       await tester.tap(find.text('Next case · 0 left'));
       await tester.pumpAndSettle();
 
@@ -118,7 +118,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(viewModel.history.last.decision, TriageDecision.fraud);
-      expect(find.text('Fraud stopped'), findsOneWidget);
+      expect(find.text('Fraud marked'), findsOneWidget);
       await tester.tap(find.text('Next case · 1 left'));
       await tester.pumpAndSettle();
       expect(find.text('Fisher-Schowalter'), findsOneWidget);
