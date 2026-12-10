@@ -1,5 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
@@ -10,46 +8,33 @@ import 'package:aegis/core/widgets/app_card.dart';
 
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../model_health/presentation/screens/model_health_screen.dart';
-import '../../data/models/settings_models.dart';
+import '../../data/view_model/settings_view_model.dart';
 import '../widgets/settings_widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.viewModel});
+
+  final SettingsViewModel? viewModel;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late final AnalystProfile _profile;
-  bool _highValueAlerts = true;
-  bool _expiredOtpAlerts = true;
-  bool _dailySummary = false;
+  late final SettingsViewModel _viewModel;
+  late final bool _ownsViewModel;
 
   @override
   void initState() {
     super.initState();
-    _profile = _currentUserProfile();
+    _ownsViewModel = widget.viewModel == null;
+    _viewModel = widget.viewModel ?? SettingsViewModel();
   }
 
-  AnalystProfile _currentUserProfile() {
-    final user = Firebase.apps.isEmpty ? null : FirebaseAuth.instance.currentUser;
-    final name = user?.displayName?.trim() ?? '';
-    final email = user?.email?.trim() ?? '';
-    final initials = name.isNotEmpty
-        ? name
-            .split(RegExp(r'\\s+'))
-            .where((part) => part.isNotEmpty)
-            .take(2)
-            .map((part) => part[0].toUpperCase())
-            .join()
-        : (email.isNotEmpty ? email[0].toUpperCase() : 'FA');
-
-    return AnalystProfile(
-      initials: initials,
-      roleTitle: name.isNotEmpty ? name : 'Fraud Analyst',
-      teamSummary: email.isNotEmpty ? email : 'Review team · 41 cases today',
-    );
+  @override
+  void dispose() {
+    if (_ownsViewModel) _viewModel.dispose();
+    super.dispose();
   }
 
   void _openModelHealth() {
@@ -63,7 +48,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.white,
-        title: Text('Sign out', style: AppTypography.title.copyWith(fontSize: 17)),
+        title: Text('Sign out',
+            style: AppTypography.title.copyWith(fontSize: 17)),
         content: Text(
           'Sign out of your Aegis account?',
           style: AppTypography.bodySmall.copyWith(color: AppColors.navy),
@@ -83,18 +69,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     if (!mounted || shouldSignOut != true) return;
-    if (Firebase.apps.isNotEmpty) {
-      await FirebaseAuth.instance.signOut();
+    final wasSignedIn = _viewModel.isSignedIn;
+    try {
+      await _viewModel.signOut();
+    } catch (_) {
       if (!mounted) return;
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not sign out. Please try again.')),
+      );
       return;
     }
-
     if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
+    if (wasSignedIn) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } else {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    }
   }
 
   Widget _sectionTitle(String title, {String? trailing}) {
@@ -112,10 +105,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           if (trailing != null)
-            Text(
-              trailing,
-              style: AppTypography.caption.copyWith(fontSize: 11),
-            ),
+            Text(trailing, style: AppTypography.caption.copyWith(fontSize: 11)),
         ],
       ),
     );
@@ -168,10 +158,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Row(
         children: [
           Expanded(
-            child: Text(title, style: AppTypography.bodySmall.copyWith(
-              color: AppColors.navy,
-              fontSize: 13,
-            )),
+            child: Text(
+              title,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.navy,
+                fontSize: 13,
+              ),
+            ),
           ),
           Switch.adaptive(
             value: value,
@@ -188,139 +181,150 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final scale = AppResponsive.scale(context, 1);
     final pagePadding = AppResponsive.pagePadding(context);
 
-    return Scaffold(
-      backgroundColor: AppColors.cream,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                pagePadding.left,
-                scale * 16,
-                pagePadding.right,
-                AppSpacing.xl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
+    return AnimatedBuilder(
+      animation: _viewModel,
+      builder: (context, _) {
+        final profile = _viewModel.profile;
+        return Scaffold(
+          backgroundColor: AppColors.cream,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    pagePadding.left,
+                    scale * 16,
+                    pagePadding.right,
+                    AppSpacing.xl,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (Navigator.of(context).canPop()) ...[
-                        IconButton(
-                          tooltip: 'Back',
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.arrow_back_rounded),
-                          color: AppColors.navy,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 40,
-                            minHeight: 40,
+                      Row(
+                        children: [
+                          if (Navigator.of(context).canPop()) ...[
+                            IconButton(
+                              tooltip: 'Back',
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: const Icon(Icons.arrow_back_rounded),
+                              color: AppColors.navy,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 40,
+                                minHeight: 40,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: Text(
+                              'Settings',
+                              style: AppTypography.sectionTitle.copyWith(
+                                fontSize: 28,
+                                height: 1.1,
+                              ),
+                            ),
                           ),
+                        ],
+                      ),
+                      SizedBox(height: scale * 16),
+                      SettingsProfileCard(
+                        key: const ValueKey('settings-model-health-link'),
+                        initials: profile.initials,
+                        roleTitle: profile.roleTitle,
+                        teamSummary: profile.teamSummary,
+                        scale: scale,
+                        onTap: _openModelHealth,
+                      ),
+                      SizedBox(height: scale * 18),
+                      _sectionTitle('Decision costs', trailing: 'Admin'),
+                      AppCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 2,
                         ),
-                        const SizedBox(width: 8),
-                      ],
-                      Expanded(
+                        borderRadius: AppRadii.lg,
+                        child: Column(
+                          children: [
+                            _costRow('OTP cost', 'Per code sent',
+                                _viewModel.otpCostLabel),
+                            const Divider(height: 1),
+                            _costRow('OTP stops',
+                                'Share of fraud blocked by a code',
+                                _viewModel.otpStopLabel),
+                            const Divider(height: 1),
+                            _costRow('Review cost', 'Analyst time per case',
+                                _viewModel.reviewCostLabel),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: scale * 14),
+                      AppCard(
+                        color: AppColors.warm,
+                        borderRadius: AppRadii.md,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 13,
+                        ),
                         child: Text(
-                          'Settings',
-                          style: AppTypography.sectionTitle.copyWith(
-                            fontSize: 28,
-                            height: 1.1,
+                          'Verify when expected loss is above ${_viewModel.verifyAboveLossLabel} · review above ${_viewModel.reviewAboveLossLabel}',
+                          style: AppTypography.bodySmall.copyWith(fontSize: 12.5),
+                        ),
+                      ),
+                      SizedBox(height: scale * 18),
+                      _sectionTitle('Notifications'),
+                      AppCard(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        borderRadius: AppRadii.lg,
+                        child: Column(
+                          children: [
+                            _notificationRow(
+                              title: 'Cases over $1,000 at risk',
+                              value: _viewModel.highValueAlerts,
+                              onChanged: _viewModel.setHighValueAlerts,
+                            ),
+                            const Divider(
+                                height: 1, indent: 14, endIndent: 14),
+                            _notificationRow(
+                              title: 'Expired OTPs',
+                              value: _viewModel.expiredOtpAlerts,
+                              onChanged: _viewModel.setExpiredOtpAlerts,
+                            ),
+                            const Divider(
+                                height: 1, indent: 14, endIndent: 14),
+                            _notificationRow(
+                              title: 'Daily summary',
+                              value: _viewModel.dailySummary,
+                              onChanged: _viewModel.setDailySummary,
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: scale * 18),
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: _confirmSignOut,
+                          icon: const Icon(Icons.logout_rounded, size: 16),
+                          label: const Text('Sign out'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.red,
+                            textStyle: AppTypography.label.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0,
+                            ),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: scale * 16),
-                  SettingsProfileCard(
-                    key: const ValueKey('settings-model-health-link'),
-                    initials: _profile.initials,
-                    roleTitle: _profile.roleTitle,
-                    teamSummary: _profile.teamSummary,
-                    scale: scale,
-                    onTap: _openModelHealth,
-                  ),
-                  SizedBox(height: scale * 18),
-                  _sectionTitle('Decision costs', trailing: 'Admin'),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                    borderRadius: AppRadii.lg,
-                    child: Column(
-                      children: [
-                        _costRow('OTP cost', 'Per code sent', '\$1.00'),
-                        const Divider(height: 1),
-                        _costRow('OTP stops', 'Share of fraud blocked by a code', '85%'),
-                        const Divider(height: 1),
-                        _costRow('Review cost', 'Analyst time per case', '\$8.00'),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: scale * 14),
-                  AppCard(
-                    color: AppColors.warm,
-                    borderRadius: AppRadii.md,
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-                    child: Text.rich(
-                      TextSpan(
-                        style: AppTypography.bodySmall.copyWith(fontSize: 12.5),
-                        children: const [
-                          TextSpan(text: 'Verify when expected loss is above '),
-                          TextSpan(text: '\$1.18', style: TextStyle(fontWeight: FontWeight.w800)),
-                          TextSpan(text: ' · review above '),
-                          TextSpan(text: '\$46.67', style: TextStyle(fontWeight: FontWeight.w800)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: scale * 18),
-                  _sectionTitle('Notifications'),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    borderRadius: AppRadii.lg,
-                    child: Column(
-                      children: [
-                        _notificationRow(
-                          title: 'Cases over \$1,000 at risk',
-                          value: _highValueAlerts,
-                          onChanged: (value) => setState(() => _highValueAlerts = value),
-                        ),
-                        const Divider(height: 1, indent: 14, endIndent: 14),
-                        _notificationRow(
-                          title: 'Expired OTPs',
-                          value: _expiredOtpAlerts,
-                          onChanged: (value) => setState(() => _expiredOtpAlerts = value),
-                        ),
-                        const Divider(height: 1, indent: 14, endIndent: 14),
-                        _notificationRow(
-                          title: 'Daily summary',
-                          value: _dailySummary,
-                          onChanged: (value) => setState(() => _dailySummary = value),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: scale * 18),
-                  Center(
-                    child: TextButton.icon(
-                      onPressed: _confirmSignOut,
-                      icon: const Icon(Icons.logout_rounded, size: 16),
-                      label: const Text('Sign out'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.red,
-                        textStyle: AppTypography.label.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
