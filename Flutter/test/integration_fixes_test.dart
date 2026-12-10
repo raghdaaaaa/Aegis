@@ -165,20 +165,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Evaluated'), findsOneWidget);
-      expect(find.text('XGBoost supervised model'), findsOneWidget);
+      expect(find.text('Healthy'), findsOneWidget);
+      expect(find.text('XGBoost · xgb_best'), findsOneWidget);
       expect(find.text('96.1%'), findsOneWidget);
       expect(find.text('85.5%'), findsOneWidget);
-      expect(find.text('90.5%'), findsOneWidget);
+      expect(find.text('0.963'), findsOneWidget);
       expect(find.text('553,499'), findsOneWidget);
-      expect(find.text('Fraud caught'), findsOneWidget);
+      expect(find.text('Fraud · caught'), findsOneWidget);
     });
 
     test('maps evaluation JSON into summary labels', () {
       final evaluation = ModelEvaluation.fromJson(_evaluationJson());
       final summary = ModelHealthSummary.fromEvaluation(evaluation);
 
-      expect(summary.statusLabel, 'Evaluated');
+      expect(summary.statusLabel, 'Healthy');
       expect(summary.metrics.first.valueLabel, '96.1%');
       expect(summary.outcomes, hasLength(4));
       expect(summary.comparedModels, hasLength(3));
@@ -186,7 +186,7 @@ void main() {
         summary.comparedModels.singleWhere((row) => row.isActive).name,
         'XGBoost',
       );
-      expect(summary.calibrationNote, contains('Source: saved notebook'));
+      expect(summary.metrics.last.label, 'PR-AUC');
     });
   });
 }
