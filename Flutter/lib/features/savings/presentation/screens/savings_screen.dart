@@ -178,7 +178,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
                           ),
                           SizedBox(height: scale * 16),
                           Text(
-                            'Where the ${snapshot.aegisCostLabel} goes',
+                            'Analyst outcomes',
                             style: AppTypography.title.copyWith(
                               fontSize: 15,
                               letterSpacing: -0.1,
