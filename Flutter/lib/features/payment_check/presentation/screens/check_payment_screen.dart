@@ -12,18 +12,15 @@ import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../data/models/demo_transaction_models.dart';
-import '../../data/view_model/check_payment_view_model.dart';
 import '../../data/view_model/demo_transaction_view_model.dart';
 import 'demo_decision_screen.dart';
 
 class CheckPaymentScreen extends StatefulWidget {
   const CheckPaymentScreen({
     super.key,
-    this.viewModel,
     this.initialTransactionId,
   });
 
-  final CheckPaymentViewModel? viewModel;
   final String? initialTransactionId;
 
   @override
