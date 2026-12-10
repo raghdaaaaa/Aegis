@@ -86,7 +86,7 @@ class OtpSessionConfig {
   const OtpSessionConfig({
     required this.flaggedTitle,
     required this.flaggedSubtitle,
-    required this.codeSentSubtitle,
+    required this.otpPreviewSubtitle,
     required this.initialRemaining,
     required this.totalDuration,
     this.initialStatus = VerificationStatus.waiting,
@@ -94,7 +94,7 @@ class OtpSessionConfig {
 
   final String flaggedTitle;
   final String flaggedSubtitle;
-  final String codeSentSubtitle;
+  final String otpPreviewSubtitle;
   final Duration initialRemaining;
   final Duration totalDuration;
   final VerificationStatus initialStatus;
