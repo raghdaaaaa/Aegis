@@ -220,6 +220,24 @@ class DemoTransactionStoreTests(unittest.TestCase):
             response["candidate_source"], "benchmark_fraud_labels"
         )
 
+    def test_dashboard_builds_queue_without_fastapi_query_defaults(self) -> None:
+        request = SimpleNamespace(
+            app=SimpleNamespace(
+                state=SimpleNamespace(
+                    demo_transactions=self.store,
+                    inference_service=self.service,
+                    analyst_decisions=self.decision_store,
+                )
+            )
+        )
+
+        response = main.get_dashboard(request)
+
+        self.assertEqual(response["queue_count"], 3)
+        self.assertEqual(len(response["needs_attention"]), 3)
+        self.assertIn("stats", response)
+        self.assertEqual(response["stats"]["reviewed_count"], 0)
+
     def test_decision_endpoints_return_saved_records(self) -> None:
         request = SimpleNamespace(
             app=SimpleNamespace(

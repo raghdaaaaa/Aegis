@@ -87,16 +87,21 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
   void _onTransactionsChanged() {
     if (!mounted) return;
-    _viewModel.replaceItems(
-      _transactionsViewModel.transactions
-          .map(
-            (transaction) => activityItemFromTransaction(
-              transaction,
-              decision: _transactionsViewModel.decisionFor(transaction.id),
-            ),
-          )
-          .toList(),
-    );
+    // The decisions endpoint is the source of truth for reviewed history.
+    // Its records include all display fields, even when the transaction is
+    // outside the first page returned by /demo/transactions.
+    final decisions = _transactionsViewModel.decisions.values.toList();
+    final reviewedIds = decisions.map((decision) => decision.transactionId).toSet();
+    final decisionItems = decisions.map(activityItemFromDecision).toList();
+    final unreviewedTransactionItems = _transactionsViewModel.transactions
+        .where((transaction) => !reviewedIds.contains(transaction.id))
+        .map(activityItemFromTransaction)
+        .toList();
+
+    _viewModel.replaceItems([
+      ...decisionItems,
+      ...unreviewedTransactionItems,
+    ]);
   }
 
   Future<void> _reloadDecisions() async {
