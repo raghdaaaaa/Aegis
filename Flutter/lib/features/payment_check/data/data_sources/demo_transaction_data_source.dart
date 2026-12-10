@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import 'package:aegis/core/networking/api_config.dart';
+import 'package:aegis/core/network/api_config.dart';
 
 import '../models/demo_transaction_models.dart';
 
