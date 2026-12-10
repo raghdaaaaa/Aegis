@@ -58,7 +58,6 @@ class _ActivityScreenState extends State<ActivityScreen> {
         widget.transactionsViewModel ?? DemoTransactionViewModel();
     _transactionsViewModel.addListener(_onTransactionsChanged);
     if (_ownsViewModel && _ownsTransactionsViewModel) {
-      unawaited(_transactionsViewModel.loadTransactions());
       unawaited(_transactionsViewModel.loadDecisions());
     } else if (!_ownsTransactionsViewModel) {
       _onTransactionsChanged();
@@ -88,13 +87,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
   void _onTransactionsChanged() {
     if (!mounted) return;
     _viewModel.replaceItems(
-      _transactionsViewModel.transactions
-          .map(
-            (transaction) => activityItemFromTransaction(
-              transaction,
-              decision: _transactionsViewModel.decisionFor(transaction.id),
-            ),
-          )
+      _transactionsViewModel.decisions.values
+          .map(activityItemFromDecision)
           .toList(),
     );
   }
@@ -193,11 +187,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
                           _viewModel.hasItems
                               ? ActivityEmptyState(onClear: _viewModel.clearAll)
                               : ActivityEmptyState(
-                                  title: _transactionsViewModel.errorMessage == null
-                                      ? 'No transactions yet'
-                                      : 'Could not load transactions',
-                                  message: _transactionsViewModel.errorMessage ??
-                                      'Transactions will appear here.',
+                                  title: _transactionsViewModel.decisionErrorMessage == null
+                                      ? 'No decisions yet'
+                                      : 'Could not load decision history',
+                                  message: _transactionsViewModel.decisionErrorMessage ??
+                                      'Reviewed transactions will appear here.',
                                 )
                         else
                           for (final group in groupedItems.entries) ...[
