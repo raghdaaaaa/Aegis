@@ -73,18 +73,6 @@ class NotificationButton extends StatelessWidget {
           children: [
             Icon(Icons.notifications_none_rounded,
                 size: scale * 18, color: AppColors.navy),
-            Positioned(
-              top: scale * 5,
-              right: scale * 5,
-              child: Container(
-                width: scale * 6,
-                height: scale * 6,
-                decoration: const BoxDecoration(
-                  color: AppColors.red,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
           ],
         ),
       ),
