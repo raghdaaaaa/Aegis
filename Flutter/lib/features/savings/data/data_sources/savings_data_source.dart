@@ -82,7 +82,7 @@ class SavingsDataSource {
           subtitle: 'Cases escalated for further review',
         ),
       ],
-      costBreakdown: [
+      costBreakdown: reviewed == 0 ? [] : [
         SavingsCostBreakdownItem(
           amountLabel: countLabel(fraud),
           label: 'Fraud',
