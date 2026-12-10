@@ -11,16 +11,9 @@ class TriageQueueDataSource {
   final bool _ownsTransactions;
 
   Future<List<TriageCase>> getFlaggedCases({int limit = 30}) async {
-    final transactions = await _transactions.getTransactions(limit: limit);
-    final cases = <TriageCase>[];
-
-    for (final transaction in transactions) {
-      final result = await _transactions.predict(transaction.id);
-      if (!result.isFraud) continue;
-      cases.add(_toTriageCase(result));
-    }
-
-    return cases;
+    final predictions =
+        await _transactions.getFlaggedTransactions(limit: limit);
+    return predictions.map(_toTriageCase).toList();
   }
 
 
