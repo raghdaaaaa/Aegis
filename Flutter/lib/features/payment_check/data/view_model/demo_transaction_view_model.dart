@@ -98,7 +98,7 @@ class DemoTransactionViewModel extends ChangeNotifier {
   String? get transactionCaptionLabel {
     final prediction = lastPrediction;
     if (prediction == null) return null;
-    return '${prediction.transaction.category} · ${prediction.transaction.card}';
+    return prediction.transaction.category;
   }
 
   List<({String label, String value})> get decisionMetricRows {
