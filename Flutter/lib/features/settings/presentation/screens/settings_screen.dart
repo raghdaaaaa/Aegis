@@ -280,7 +280,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: Column(
                           children: [
                             _notificationRow(
-                              title: 'Cases over $1,000 at risk',
+                              title: 'Cases over \$1,000 at risk',
                               value: _viewModel.highValueAlerts,
                               onChanged: _viewModel.setHighValueAlerts,
                             ),
