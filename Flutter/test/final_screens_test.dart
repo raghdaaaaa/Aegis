@@ -177,7 +177,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginScreen), findsOneWidget);
-    });;
+    });
   });
 
   group('Navigation across Savings, Settings, Model Health, and Today', () {
