@@ -109,7 +109,12 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
   String _formatDate(DateTime value) {
     final local = value.toLocal();
     String two(int number) => number.toString().padLeft(2, '0');
-    return '${two(local.day)} Dec ${local.year}, ${two(local.hour)}:${two(local.minute)}';
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${two(local.day)} ${months[local.month - 1]} ${local.year}, '
+        '${two(local.hour)}:${two(local.minute)}';
   }
 
   Future<void> _pickDate() async {
