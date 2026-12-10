@@ -284,7 +284,12 @@ class CostBreakdownCard extends StatelessWidget {
       padding: EdgeInsets.all(scale * 14),
       borderRadius: AppRadii.lg,
       boxShadow: subtleCardShadow(),
-      child: Column(
+      child: items.isEmpty
+          ? Text(
+              'No analyst decisions in this period',
+              style: AppTypography.caption,
+            )
+          : Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
