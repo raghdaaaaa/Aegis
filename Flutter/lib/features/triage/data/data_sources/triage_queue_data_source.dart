@@ -66,7 +66,7 @@ class TriageQueueDataSource {
     final value = switch (decision) {
       TriageDecision.fraud => 'fraud',
       TriageDecision.legit => 'legit',
-      TriageDecision.otpSent => 'otp_sent',
+      TriageDecision.otpPreview => 'otp_sent',
       TriageDecision.escalated => 'escalated',
     };
     return _transactions.recordDecision(
