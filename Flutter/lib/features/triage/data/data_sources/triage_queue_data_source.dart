@@ -43,7 +43,7 @@ class TriageQueueDataSource {
       id: transaction.id,
       statusLabel: 'Review',
       riskScore: score * 100,
-      amountLabel: '$ ${transaction.amount.toStringAsFixed(2)}',
+      amountLabel: '\$ ${transaction.amount.toStringAsFixed(2)}',
       merchant: transaction.merchant,
       category: transaction.category,
       dateTimeLabel: dateLabel,
