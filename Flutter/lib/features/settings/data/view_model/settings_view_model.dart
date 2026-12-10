@@ -23,7 +23,7 @@ class SettingsViewModel extends ChangeNotifier {
   AnalystProfile _profile = const AnalystProfile(
     initials: 'FA',
     roleTitle: 'Fraud Analyst',
-    teamSummary: 'Review team · — cases reviewed',
+    teamSummary: 'Review team · — cases today',
   );
 
   bool _highValueAlerts = true;
@@ -62,7 +62,7 @@ class SettingsViewModel extends ChangeNotifier {
       teamSummary: 'Review team · — cases reviewed',
     );
     notifyListeners();
-    if (user != null) _loadReviewedCount();
+    _loadReviewedCount();
   }
 
   Future<void> _loadReviewedCount() async {
@@ -73,7 +73,7 @@ class SettingsViewModel extends ChangeNotifier {
         initials: _profile.initials,
         roleTitle: _profile.roleTitle,
         teamSummary:
-            'Review team · ${snapshot.reviewedCount?.toString() ?? '—'} cases reviewed',
+            'Review team · ${snapshot.reviewedCount?.toString() ?? '—'} cases today',
       );
       notifyListeners();
     } catch (_) {
