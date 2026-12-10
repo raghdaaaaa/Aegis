@@ -39,10 +39,11 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
     _ownsViewModel = widget.transactionsViewModel == null;
     _viewModel = widget.transactionsViewModel ?? DemoTransactionViewModel();
     _viewModel.addListener(_onViewModelChanged);
-    _viewModel.loadTransactions().then((_) {
-      if (!mounted || widget.initialTransactionId == null) return;
+    if (_ownsViewModel) {
+      _loadTransactions();
+    } else if (widget.initialTransactionId != null) {
       _viewModel.selectTransaction(widget.initialTransactionId);
-    });
+    }
   }
 
   @override
@@ -50,6 +51,12 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
     _viewModel.removeListener(_onViewModelChanged);
     if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadTransactions() async {
+    await _viewModel.loadTransactions();
+    if (!mounted || widget.initialTransactionId == null) return;
+    _viewModel.selectTransaction(widget.initialTransactionId);
   }
 
   void _onViewModelChanged() {
