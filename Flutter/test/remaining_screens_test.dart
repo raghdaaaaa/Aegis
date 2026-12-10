@@ -34,7 +34,7 @@ void main() {
             home: FraudStoppedScreen(
               key: ValueKey(size),
               triageCase: TriageTestData.keelingCristCase,
-              remainingCasesCount: 1977,
+              remainingCasesCount: 7,
             ),
           ),
         );
@@ -47,7 +47,7 @@ void main() {
         expect(find.textContaining('Card freezing, replacement requests, and customer notifications are not connected.'), findsOneWidget);
         expect(find.text('Keeling-Crist · ID 274178'), findsOneWidget);
         expect(find.text('\$1,320.92'), findsOneWidget);
-        expect(find.text('Next case · 1,977 left'), findsOneWidget);
+        expect(find.text('Next case · 7 left'), findsOneWidget);
       }
     });
 
@@ -59,7 +59,7 @@ void main() {
           TriageTestData.primaryCase,
           TriageTestData.lindBuckridgeCase,
         ],
-        displayTotalCount: 1978,
+        displayTotalCount: 2,
       );
       addTearDown(viewModel.dispose);
 
@@ -71,7 +71,7 @@ void main() {
       await tester.tap(find.text('Fraud'));
       await tester.pumpAndSettle();
       expect(find.byType(FraudStoppedScreen), findsOneWidget);
-      expect(find.text('Next case · 1,977 left'), findsOneWidget);
+      expect(find.text('Next case · 1 left'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Undo decision'));
       await tester.pumpAndSettle();
