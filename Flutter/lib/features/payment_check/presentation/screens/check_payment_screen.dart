@@ -270,6 +270,16 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                           decoration: _decoration(),
                         ),
                         SizedBox(height: scale * 12),
+                        const SizedBox(height: 10),
+                        if (_viewModel.transactions.isEmpty && !_viewModel.isLoading)
+                          AppCard(
+                            padding: const EdgeInsets.all(14),
+                            borderRadius: AppRadii.md,
+                            child: Text(
+                              _viewModel.errorMessage ?? 'No benchmark transactions are available.',
+                              style: AppTypography.bodySmall,
+                            ),
+                          ),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -299,6 +309,18 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   _fieldLabel('Card'),
+                                  if (_viewModel.transactions.isEmpty)
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.white,
+                                        border: Border.all(color: AppColors.border),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text('Select transaction', style: AppTypography.bodySmall),
+                                    )
+                                  else
                                   DropdownButtonFormField<String>(
                                     value: selected?.id,
                                     isExpanded: true,
