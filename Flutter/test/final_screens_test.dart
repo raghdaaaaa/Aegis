@@ -355,7 +355,7 @@ class _FakeTriageQueueDataSource extends TriageQueueDataSource {
       queueCount: 0,
       confirmedFraudValue: 0,
       reviewedCount: 0,
-      otpSentCount: 0,
+      otpPreviewCount: 0,
       attentionEntries: [],
     );
   }
