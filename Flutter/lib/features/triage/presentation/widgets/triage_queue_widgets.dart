@@ -253,7 +253,7 @@ class CompletedQueueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final legitCount = viewModel.countByDecision(TriageDecision.legit);
     final fraudCount = viewModel.countByDecision(TriageDecision.fraud);
-    final otpCount = viewModel.countByDecision(TriageDecision.otpSent) +
+    final otpCount = viewModel.countByDecision(TriageDecision.otpPreview) +
         viewModel.countByDecision(TriageDecision.escalated);
 
     return Center(
@@ -305,7 +305,7 @@ class CompletedQueueCard extends StatelessWidget {
                     ),
                     QueueSummaryStat(
                       count: otpCount,
-                      label: 'OTP / Review',
+                      label: 'OTP preview / Review',
                       color: AppColors.amber,
                     ),
                   ],
