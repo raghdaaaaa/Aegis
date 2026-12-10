@@ -134,7 +134,7 @@ class _CaseDetailsScreenState extends State<CaseDetailsScreen> {
                               scale: scale,
                             ),
                           CaseDetailsTab.costs =>
-                            CostsView(triageCase: widget.triageCase),
+                            const CostsView(),
                           CaseDetailsTab.cardHistory => CardHistoryView(
                               history: widget.triageCase.cardHistory,
                             ),
