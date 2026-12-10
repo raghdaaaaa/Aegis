@@ -45,9 +45,10 @@ class DemoPredictionRequest(BaseModel):
 
 
 class AnalystDecisionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     transaction_id: StrictStr
     decision: StrictStr
-    analyst_id: StrictStr | None = None
 
 
 MODEL_FILES = [
@@ -195,7 +196,7 @@ def record_analyst_decision(
             transaction_id=payload.transaction_id,
             decision=payload.decision,
             prediction=prediction,
-            analyst_id=payload.analyst_id,
+            analyst_id=str(_user.get("uid") or _user.get("sub")),
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Transaction ID was not found") from exc
