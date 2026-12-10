@@ -90,6 +90,16 @@ class DemoTransactionDataSource {
     _checkResponse(response);
   }
 
+
+  Future<void> deleteDecision(String transactionId) async {
+    final response = await _client
+        .delete(Uri.parse(
+          '${ApiConfig.baseUrl}/api/decisions/${Uri.encodeComponent(transactionId)}',
+        ))
+        .timeout(const Duration(seconds: 15));
+    _checkResponse(response);
+  }
+
   void _checkResponse(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) return;
 
