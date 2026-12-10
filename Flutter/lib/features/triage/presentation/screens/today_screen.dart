@@ -19,7 +19,12 @@ import 'triage_screen.dart';
 import 'verification_screen.dart';
 
 class TodayScreen extends StatefulWidget {
-  const TodayScreen({super.key});
+  const TodayScreen({
+    super.key,
+    this.dashboardDataSource,
+  });
+
+  final TriageQueueDataSource? dashboardDataSource;
 
   static void open(BuildContext context) {
     final navigator = Navigator.of(context);
@@ -49,16 +54,20 @@ class TodayScreen extends StatefulWidget {
 
 class _TodayScreenState extends State<TodayScreen> {
   static final Set<Route<dynamic>> _activeRoutes = <Route<dynamic>>{};
-  final TriageQueueDataSource _dashboardDataSource = TriageQueueDataSource();
+  late final TriageQueueDataSource _dashboardDataSource;
+  late final bool _ownsDashboardDataSource;
   TodayDashboardSnapshot? _dashboard;
   Route<dynamic>? _route;
 
   @override
   void initState() {
     super.initState();
+    _ownsDashboardDataSource = widget.dashboardDataSource == null;
+    _dashboardDataSource =
+        widget.dashboardDataSource ?? TriageQueueDataSource();
     unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
-    unawaited(_loadDashboard());
+    if (_ownsDashboardDataSource) unawaited(_loadDashboard());
   }
 
   Future<void> _loadDashboard() async {
@@ -92,7 +101,7 @@ class _TodayScreenState extends State<TodayScreen> {
       _route = null;
     }
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
-    _dashboardDataSource.dispose();
+    if (_ownsDashboardDataSource) _dashboardDataSource.dispose();
     super.dispose();
   }
 
