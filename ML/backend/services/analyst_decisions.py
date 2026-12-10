@@ -95,6 +95,14 @@ class AnalystDecisionStore:
             "created_at": created_at,
         }
 
+
+    def delete(self, transaction_id: str) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                "DELETE FROM analyst_decisions WHERE transaction_id = ?",
+                (transaction_id,),
+            )
+
     def reviewed_ids(self) -> set[str]:
         with self._connect() as connection:
             rows = connection.execute(
