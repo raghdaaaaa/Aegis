@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
-import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
@@ -217,7 +216,7 @@ class _AdoptedCostCard extends StatelessWidget {
       (value: strategy.fraudLoss, color: AppColors.red),
       (value: strategy.otpCost, color: AppColors.amber),
       (value: strategy.reviewCost, color: AppColors.navy),
-    ];
+    ].where((part) => part.value > 0).toList(growable: false);
     return AppCard(
       padding: const EdgeInsets.all(15),
       child: Column(
@@ -228,11 +227,14 @@ class _AdoptedCostCard extends StatelessWidget {
               height: 11,
               child: Row(
                 children: [
-                  for (final part in parts)
-                    Expanded(
-                      flex: part.value <= 0 ? 0 : part.value.round(),
-                      child: ColoredBox(color: part.color),
-                    ),
+                  if (total > 0)
+                    for (final part in parts)
+                      Expanded(
+                        flex: (part.value / total * 1000).round().clamp(1, 1000),
+                        child: ColoredBox(color: part.color),
+                      )
+                  else
+                    const Expanded(child: ColoredBox(color: AppColors.warm)),
                 ],
               ),
             ),
