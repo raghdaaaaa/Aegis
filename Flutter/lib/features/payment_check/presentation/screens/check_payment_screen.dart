@@ -142,7 +142,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Demo mode · fraudTest.csv. The API retrieves the selected card history from fraudTrain.csv.',
+                                  'Benchmark dataset · fraudTest.csv. Earlier card transactions are retrieved from fraudTrain.csv.',
                                   style: AppTypography.caption.copyWith(
                                     fontSize: 11.5,
                                   ),
@@ -171,7 +171,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                             borderRadius: AppRadii.md,
                             child: Text(
                               _viewModel.errorMessage ??
-                                  'No demo transactions are available.',
+                                  'No benchmark transactions are available.',
                               style: AppTypography.bodySmall,
                             ),
                           )
