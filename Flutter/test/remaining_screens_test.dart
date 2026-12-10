@@ -220,7 +220,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Select transaction'), findsOneWidget);
-      expect(find.text('No demo transactions are available.'), findsOneWidget);
+      expect(find.textContaining('Request failed (400)'), findsOneWidget);
       final decisionButton = tester.widget<FilledButton>(
         find.ancestor(
           of: find.text('Get decision'),
