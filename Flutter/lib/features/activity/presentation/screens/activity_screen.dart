@@ -24,9 +24,14 @@ import '../widgets/activity_tab_bar.dart';
 import '../widgets/activity_transaction_row.dart';
 
 class ActivityScreen extends StatefulWidget {
-  const ActivityScreen({super.key, this.viewModel});
+  const ActivityScreen({
+    super.key,
+    this.viewModel,
+    this.transactionsViewModel,
+  });
 
   final ActivityViewModel? viewModel;
+  final DemoTransactionViewModel? transactionsViewModel;
 
   @override
   State<ActivityScreen> createState() => _ActivityScreenState();
@@ -37,6 +42,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   late final bool _ownsViewModel;
   late final TextEditingController _searchController;
   late final DemoTransactionViewModel _transactionsViewModel;
+  late final bool _ownsTransactionsViewModel;
 
   @override
   void initState() {
@@ -45,9 +51,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
     _viewModel = widget.viewModel ?? ActivityViewModel();
     _searchController = TextEditingController(text: _viewModel.searchQuery);
     _viewModel.addListener(_onViewModelChanged);
-    _transactionsViewModel = DemoTransactionViewModel()
-      ..addListener(_onTransactionsChanged);
-    if (_ownsViewModel) {
+    _ownsTransactionsViewModel = widget.transactionsViewModel == null;
+    _transactionsViewModel = widget.transactionsViewModel ?? DemoTransactionViewModel();
+    _transactionsViewModel.addListener(_onTransactionsChanged);
+    if (_ownsViewModel && _ownsTransactionsViewModel) {
       _transactionsViewModel.loadTransactions();
     }
   }
@@ -55,7 +62,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   @override
   void dispose() {
     _transactionsViewModel.removeListener(_onTransactionsChanged);
-    _transactionsViewModel.dispose();
+    if (_ownsTransactionsViewModel) _transactionsViewModel.dispose();
     _viewModel.removeListener(_onViewModelChanged);
     _searchController.dispose();
     if (_ownsViewModel) _viewModel.dispose();
