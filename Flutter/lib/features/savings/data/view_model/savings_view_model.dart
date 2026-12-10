@@ -18,12 +18,12 @@ class SavingsViewModel extends ChangeNotifier {
   SavingsPolicyComparison? _policyComparison;
   final Map<SavingsPeriod, SavingsAnalytics> _analytics = {};
   final Map<SavingsPeriod, String> _errors = {};
-  SavingsPeriod? _loadingPeriod;
+  final Set<SavingsPeriod> _loadingPeriods = {};
 
   SavingsPeriod get selectedPeriod => _selectedPeriod;
   SavingsPolicyComparison? get policyComparison => _policyComparison;
   SavingsAnalytics? get currentAnalytics => _analytics[_selectedPeriod];
-  bool get isLoading => _loadingPeriod == _selectedPeriod;
+  bool get isLoading => _loadingPeriods.contains(_selectedPeriod);
   String? get errorMessage => _errors[_selectedPeriod];
   bool get isPolicyTab => _selectedPeriod == SavingsPeriod.halfYear;
 
@@ -43,7 +43,7 @@ class SavingsViewModel extends ChangeNotifier {
   }
 
   Future<void> _load(SavingsPeriod period) async {
-    _loadingPeriod = period;
+    _loadingPeriods.add(period);
     _errors.remove(period);
     notifyListeners();
     try {
@@ -55,7 +55,7 @@ class SavingsViewModel extends ChangeNotifier {
     } catch (error) {
       _errors[period] = error.toString().replaceFirst('Exception: ', '');
     } finally {
-      if (_loadingPeriod == period) _loadingPeriod = null;
+      _loadingPeriods.remove(period);
       notifyListeners();
     }
   }
