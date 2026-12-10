@@ -217,7 +217,7 @@ void main() {
       expect(find.text('Review'), findsOneWidget);
       expect(find.text('Escalated to review'), findsOneWidget);
 
-      viewModel.resendCode();
+      viewModel.restartPreview();
       viewModel.markVerified();
       await tester.pumpAndSettle();
       expect(find.text('Verified'), findsOneWidget);
