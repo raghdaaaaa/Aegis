@@ -482,9 +482,10 @@ class _FakePreferences extends AppPreferences {
   Future<bool> isOnboardingComplete() async => onboardingComplete;
 
   @override
-  Future<void> setOnboardingComplete(bool value) async {
+  Future<bool> setOnboardingComplete(bool value) async {
     completionWrites += 1;
     onboardingComplete = value;
+    return true;
   }
 
   @override
