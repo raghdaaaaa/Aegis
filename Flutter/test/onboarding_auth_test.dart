@@ -26,7 +26,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.textContaining('Review suspicious'), findsOneWidget);
+        expect(find.bySemanticsLabel('Page 1 of 2'), findsOneWidget);
 
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
