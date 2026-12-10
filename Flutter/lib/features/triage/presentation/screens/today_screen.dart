@@ -29,7 +29,10 @@ class TodayScreen extends StatefulWidget {
   final TriageQueueDataSource? dashboardDataSource;
   final BackendStatusDataSource? backendStatusDataSource;
 
-  static void open(BuildContext context) {
+  static void open(
+    BuildContext context, {
+    TriageQueueDataSource? dashboardDataSource,
+  }) {
     final navigator = Navigator.of(context);
     Route<dynamic>? existingRoute;
     for (final route in _TodayScreenState._activeRoutes) {
@@ -46,7 +49,7 @@ class TodayScreen extends StatefulWidget {
 
     navigator.pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => const TodayScreen(),
+        builder: (_) => TodayScreen(dashboardDataSource: dashboardDataSource),
       ),
     );
   }
