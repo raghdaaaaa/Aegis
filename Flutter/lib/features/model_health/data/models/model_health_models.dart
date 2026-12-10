@@ -81,6 +81,7 @@ class ModelEvaluation {
     required this.falseNegatives,
     required this.truePositives,
     required this.cvModels,
+    this.cvFolds,
     required this.xgboostTestPrAuc,
     required this.isolationForestTestPrAuc,
     required this.hybridTestPrAuc,
@@ -98,6 +99,7 @@ class ModelEvaluation {
   final int falseNegatives;
   final int truePositives;
   final List<ModelEvaluationRow> cvModels;
+  final int? cvFolds;
   final double xgboostTestPrAuc;
   final double isolationForestTestPrAuc;
   final double hybridTestPrAuc;
@@ -129,6 +131,7 @@ class ModelEvaluation {
           .map((row) =>
               ModelEvaluationRow.fromJson(row as Map<String, dynamic>))
           .toList(),
+      cvFolds: (cv['folds'] as num?)?.toInt(),
       xgboostTestPrAuc: (prAuc['xgboost'] as num).toDouble(),
       isolationForestTestPrAuc:
           (prAuc['isolation_forest'] as num).toDouble(),
@@ -146,6 +149,7 @@ class ModelHealthSummary {
     required this.metrics,
     required this.outcomes,
     required this.comparedModels,
+    required this.comparedModelsTitle,
     required this.calibrationNote,
   });
 
@@ -156,6 +160,7 @@ class ModelHealthSummary {
   final List<ModelHealthMetric> metrics;
   final List<ModelOutcomeStat> outcomes;
   final List<ComparedModelRow> comparedModels;
+  final String comparedModelsTitle;
   final String calibrationNote;
   static const empty = ModelHealthSummary(
     statusLabel: 'Unavailable',
@@ -165,6 +170,7 @@ class ModelHealthSummary {
     metrics: [],
     outcomes: [],
     comparedModels: [],
+    comparedModelsTitle: 'Compared models',
     calibrationNote: '',
   );
 
@@ -227,6 +233,9 @@ class ModelHealthSummary {
           level: TriageSignalLevel.positive,
         ),
       ],
+      comparedModelsTitle: evaluation.cvFolds == null
+          ? 'Compared models'
+          : 'Compared models · ${evaluation.cvFolds}-fold CV',
       comparedModels: evaluation.cvModels
           .map(
             (row) => ComparedModelRow(
