@@ -36,19 +36,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Fraud stopped'), findsOneWidget);
+        expect(find.text('Fraud marked'), findsOneWidget);
+        expect(find.text('Analyst decision saved'), findsOneWidget);
+        expect(find.textContaining('This records the analyst decision only.'), findsOneWidget);
+        expect(find.textContaining('Card freezing, replacement requests, and customer notifications are not connected.'), findsOneWidget);
         expect(find.text('Keeling-Crist · ID 274178'), findsOneWidget);
         expect(find.text('\$1,320.92'), findsOneWidget);
-        expect(find.text('kept from being lost'), findsOneWidget);
-        expect(find.text('Card frozen'), findsOneWidget);
-        expect(find.text('Replacement requested'), findsOneWidget);
-        expect(find.text('Cardholder told'), findsOneWidget);
-        expect(find.text('SMS and email'), findsOneWidget);
-        expect(find.text('Saved as a label'), findsOneWidget);
-        expect(
-          find.text('Used next time the model is retrained'),
-          findsOneWidget,
-        );
         expect(find.text('Next case · 1,977 left'), findsOneWidget);
       }
     });
