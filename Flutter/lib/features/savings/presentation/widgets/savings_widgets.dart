@@ -21,7 +21,7 @@ class PeriodSegmentedControl extends StatelessWidget {
     const periods = [
       (period: SavingsPeriod.week, label: 'Week'),
       (period: SavingsPeriod.month, label: 'Month'),
-      (period: SavingsPeriod.halfYear, label: 'Jun – Dec 2020'),
+      (period: SavingsPeriod.halfYear, label: '6 months'),
     ];
 
     return Container(
