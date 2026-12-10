@@ -114,13 +114,23 @@ class DemoTransactionViewModel extends ChangeNotifier {
     ];
   }
 
+  String? get recommendationLabel {
+    final breakdown = costs;
+    if (breakdown == null) return null;
+    return switch (breakdown.recommendedAction) {
+      CostAction.review => 'Send to review',
+      CostAction.verify => 'Send OTP',
+      CostAction.allow => 'Allow',
+    };
+  }
+
   String? get recommendationCostLine {
     final breakdown = costs;
     if (breakdown == null) return null;
     final selected = breakdown.rows.firstWhere(
       (row) => row.action == breakdown.recommendedAction,
     );
-    return 'Costs ${selected.priceLabel} instead of an expected ${breakdown.expectedLossLabel} loss if allowed';
+    return 'Costs ${selected.priceLabel} instead of an expected ${breakdown.expectedLossLabel} loss if allowed.';
   }
 
   String? get riskFrequencyLabel {
@@ -131,26 +141,20 @@ class DemoTransactionViewModel extends ChangeNotifier {
 
   String? get mainReasonLabel {
     final prediction = lastPrediction;
-    final summary = prediction?.cardSummary;
-    if (prediction == null || summary == null) return null;
-    final reasons = <String>[];
-    final ratio = summary.amountRatio;
-    if (ratio != null) {
-      reasons.add('amount is ${ratio.toStringAsFixed(1)}x the card average');
-    }
-    final distance = summary.distanceKm;
-    if (distance != null) {
-      reasons.add('merchant is ${distance.toStringAsFixed(0)} km from the usual location');
-    }
-    final start = summary.usualHourStart;
-    final end = summary.usualHourEnd;
-    final hour = prediction.transaction.dateTime.hour;
-    if (start != null && end != null && start <= end &&
-        (hour < start || hour > end)) {
-      reasons.add('transaction is outside the card’s usual hours');
-    }
-    if (reasons.isEmpty) return null;
-    return 'Main reason: ${reasons.join('; ')}.';
+    if (prediction == null) return null;
+    final summary = prediction.cardSummary;
+    final ratio = summary?.amountRatio == null
+        ? '—'
+        : '${summary!.amountRatio!.toStringAsFixed(1)}x card average';
+    final distance = summary?.distanceKm == null
+        ? '—'
+        : '${summary!.distanceKm!.toStringAsFixed(1)} km';
+    final start = summary?.usualHourStart;
+    final end = summary?.usualHourEnd;
+    final hour = start != null && end != null
+        ? '${start.round().toString().padLeft(2, '0')}:00–${end.round().toString().padLeft(2, '0')}:00 usual'
+        : '—';
+    return 'Main reason: amount $ratio · distance $distance · hour $hour.';
   }
 
   List<({String label, String value, bool isHighRisk})> get decisionScoreRows {
