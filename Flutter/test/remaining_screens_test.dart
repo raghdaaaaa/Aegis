@@ -4,7 +4,6 @@ import 'package:aegis/features/activity/data/models/activity_models.dart';
 import 'package:aegis/features/activity/data/view_model/activity_view_model.dart';
 import 'package:aegis/features/activity/presentation/screens/activity_screen.dart';
 import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
-import 'package:aegis/features/payment_check/data/view_model/check_payment_view_model.dart';
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
 import 'fixtures/triage_test_data.dart';
