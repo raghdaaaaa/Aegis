@@ -233,7 +233,7 @@ def get_triage_queue(
     items = []
     offset = 0
     batch_size = 30
-    max_scan = 300
+    max_scan = 60
 
     while len(items) < limit and offset < max_scan:
         batch = transactions.list_transactions(
