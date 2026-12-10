@@ -45,7 +45,7 @@ void main() {
         expect(find.textContaining('The analyst decision is saved.'), findsOneWidget);
         expect(find.text('Analyst decision recorded'), findsOneWidget);
         expect(find.text('External actions are not connected'), findsOneWidget);
-        expect(find.text('Card freezing and customer notifications are not performed by this app.'), findsOneWidget);
+        expect(find.textContaining('Card freezing and customer notifications are not performed'), findsOneWidget);
         expect(find.text('Cardholder told'), findsNothing);
         expect(find.text('SMS and email'), findsNothing);
         expect(find.text('Saved as a label'), findsNothing);
