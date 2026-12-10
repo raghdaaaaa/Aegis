@@ -49,6 +49,24 @@ class DemoTransactionDataSource {
     );
   }
 
+
+  Future<void> recordDecision({
+    required String transactionId,
+    required String decision,
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse('${ApiConfig.baseUrl}/api/decisions'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'transaction_id': transactionId,
+            'decision': decision,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    _checkResponse(response);
+  }
+
   void _checkResponse(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) return;
 
