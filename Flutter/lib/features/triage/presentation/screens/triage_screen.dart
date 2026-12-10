@@ -220,7 +220,7 @@ class _TriageScreenState extends State<TriageScreen> {
                       onOtp: () => _openVerification(activeCase),
                       onFraud: () => _recordDecision(TriageDecision.fraud),
                       helperCaption:
-                          'Swipe right for legit · left for fraud · message sends an OTP',
+                          'Swipe right for legit · left for fraud · OTP is a local preview',
                     ),
                   ],
                 ],
