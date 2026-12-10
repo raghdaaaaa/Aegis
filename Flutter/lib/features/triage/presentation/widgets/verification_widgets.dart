@@ -333,7 +333,7 @@ class VerificationProgressCard extends StatelessWidget {
       ),
       (
         title: resendCount > 0 ? 'Preview restarted ($resendCount×)' : 'Preview started',
-        subtitle: config.codeSentSubtitle,
+        subtitle: config.providerStatusLabel,
         state: StepVisualState.completed,
       ),
       (
