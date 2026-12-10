@@ -24,10 +24,12 @@ class TodayScreen extends StatefulWidget {
     super.key,
     this.dashboardDataSource,
     this.backendStatusDataSource,
+    this.activityScreenBuilder,
   });
 
   final TriageQueueDataSource? dashboardDataSource;
   final BackendStatusDataSource? backendStatusDataSource;
+  final WidgetBuilder? activityScreenBuilder;
 
   static void open(
     BuildContext context, {
@@ -123,7 +125,7 @@ class _TodayScreenState extends State<TodayScreen> {
   void _openActivity(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const ActivityScreen(),
+        builder: widget.activityScreenBuilder ?? (_) => const ActivityScreen(),
       ),
     );
   }
