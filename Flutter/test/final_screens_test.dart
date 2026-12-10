@@ -45,6 +45,38 @@ void main() {
   });
 
   group('SavingsScreen', () {
+    test('formats strategy amounts with grouped thousands', () {
+      final comparison = SavingsPolicyComparison.fromApiJson({
+        'period_label': 'Test period',
+        'test_frauds': 1,
+        'strategies': [
+          {
+            'key': 'no_model',
+            'name': 'No model',
+            'cost_per_100k': 203938,
+            'prevention_rate': 0.0,
+            'fraud_loss': 203938,
+            'otp_cost': 0,
+            'review_cost': 0,
+            'adopted': false,
+          },
+          {
+            'key': 'cost_aware',
+            'name': 'Aegis',
+            'cost_per_100k': 4395,
+            'prevention_rate': 0.9,
+            'fraud_loss': 1000,
+            'otp_cost': 1000,
+            'review_cost': 2395,
+            'adopted': true,
+          },
+        ],
+      });
+
+      expect(comparison.noModel?.costLabel, '\$203,938');
+      expect(comparison.savedPer100kLabel, '\$199,543');
+    });
+
     testWidgets('renders the savings state without overflow',
         (tester) async {
       for (final size in const [
