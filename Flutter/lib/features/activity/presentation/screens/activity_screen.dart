@@ -10,6 +10,7 @@ import '../../../payment_check/data/models/demo_transaction_models.dart';
 import '../../../payment_check/data/view_model/demo_transaction_view_model.dart';
 import '../../../payment_check/presentation/screens/check_payment_screen.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
+import '../../../triage/data/data_sources/triage_queue_data_source.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../data/models/activity_models.dart';
@@ -28,10 +29,12 @@ class ActivityScreen extends StatefulWidget {
     super.key,
     this.viewModel,
     this.transactionsViewModel,
+    this.dashboardDataSource,
   });
 
   final ActivityViewModel? viewModel;
   final DemoTransactionViewModel? transactionsViewModel;
+  final TriageQueueDataSource? dashboardDataSource;
 
   @override
   State<ActivityScreen> createState() => _ActivityScreenState();
@@ -133,7 +136,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
     ));
   }
 
-  void _openToday() => TodayScreen.open(context);
+  void _openToday() => TodayScreen.open(
+        context,
+        dashboardDataSource: widget.dashboardDataSource,
+      );
 
   void _openTriage() {
     Navigator.of(context).push(MaterialPageRoute<void>(
