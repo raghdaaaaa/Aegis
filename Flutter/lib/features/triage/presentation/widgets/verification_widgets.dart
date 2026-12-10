@@ -41,7 +41,7 @@ class VerificationStatusCard extends StatelessWidget {
     };
 
     final headline = switch (status) {
-      VerificationStatus.waiting => 'Waiting for the cardholder',
+      VerificationStatus.waiting => 'OTP preview active',
       VerificationStatus.verified => 'Cardholder verified',
       VerificationStatus.expired => 'Verification code expired',
       VerificationStatus.escalated => 'Escalated to review',
@@ -49,12 +49,12 @@ class VerificationStatusCard extends StatelessWidget {
 
     final subtitle = switch (status) {
       VerificationStatus.waiting => resendCount > 0
-          ? 'Code timer reset locally ($resendCount×) — no SMS backend connected'
-          : 'One-time code sent by SMS to the number on file',
+          ? 'Preview timer restarted locally ($resendCount×) — no SMS sent'
+          : 'Local OTP preview only — no SMS is sent',
       VerificationStatus.verified =>
         'Confirmed in local preview — no SMS backend is connected yet',
       VerificationStatus.expired =>
-        'No reply arrived before the verification window ended',
+        'Preview timer ended; no cardholder response is available',
       VerificationStatus.escalated =>
         'Moved to manual review in local preview mode',
     };
@@ -296,14 +296,14 @@ class VerificationProgressCard extends StatelessWidget {
     };
 
     final step3Title = switch (status) {
-      VerificationStatus.waiting => 'Waiting for reply',
+      VerificationStatus.waiting => 'Waiting in local preview',
       VerificationStatus.verified => 'Reply confirmed',
       VerificationStatus.expired => 'No reply received',
       VerificationStatus.escalated => 'No reply received',
     };
 
     final step3Subtitle = switch (status) {
-      VerificationStatus.waiting => 'Approve if the code is entered',
+      VerificationStatus.waiting => 'No external verification request is sent',
       VerificationStatus.verified => 'Cardholder approved in local preview',
       VerificationStatus.expired => 'Verification window expired',
       VerificationStatus.escalated => 'Skipped after manual escalation',
@@ -332,7 +332,7 @@ class VerificationProgressCard extends StatelessWidget {
         state: StepVisualState.completed,
       ),
       (
-        title: resendCount > 0 ? 'Code resent ($resendCount×)' : 'Code sent',
+        title: resendCount > 0 ? 'OTP preview restarted ($resendCount×)' : 'OTP preview',
         subtitle: config.codeSentSubtitle,
         state: StepVisualState.completed,
       ),
@@ -506,7 +506,7 @@ class VerificationBottomBar extends StatelessWidget {
         children: [
           Expanded(
             child: AppSecondaryButton(
-              label: 'Resend code',
+              label: 'Restart preview',
               onPressed: onResend,
             ),
           ),
@@ -540,7 +540,7 @@ class VerificationBottomBar extends StatelessWidget {
                   letterSpacing: 0,
                 ),
               ),
-              child: const Text('Resend code'),
+              child: const Text('Restart preview'),
             ),
           ),
         ),
