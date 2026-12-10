@@ -159,7 +159,7 @@ TriageCase _apiCase({
       flaggedTitle: 'Flagged · ${riskScore.round()} in 100 risk',
       flaggedSubtitle:
           'Supervised model probability ${riskScore.toStringAsFixed(1)}%',
-      codeSentSubtitle: 'OTP provider is not connected',
+      providerStatusLabel: 'OTP provider is not connected',
       initialRemaining: const Duration(minutes: 4, seconds: 12),
       totalDuration: const Duration(minutes: 5),
     ),
