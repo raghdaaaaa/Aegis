@@ -108,7 +108,7 @@ class _TodayScreenState extends State<TodayScreen> {
   Future<void> _openTriageQueue(BuildContext context) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const TriageScreen(),
+        builder: (_) => TriageScreen(dataSource: _dashboardDataSource),
       ),
     );
     if (mounted) await _loadDashboard();
