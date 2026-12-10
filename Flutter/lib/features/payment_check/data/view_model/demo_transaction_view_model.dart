@@ -114,21 +114,58 @@ class DemoTransactionViewModel extends ChangeNotifier {
     ];
   }
 
-  List<({String label, String value})> get decisionScoreRows {
+  String? get recommendationCostLine {
+    final breakdown = costs;
+    if (breakdown == null) return null;
+    final selected = breakdown.rows.firstWhere(
+      (row) => row.action == breakdown.recommendedAction,
+    );
+    return 'Costs ${selected.priceLabel} instead of an expected ${breakdown.expectedLossLabel} loss if allowed';
+  }
+
+  String? get riskFrequencyLabel {
+    final prediction = lastPrediction;
+    if (prediction == null) return null;
+    return '${(prediction.calibratedHybridProbability * 100).round()} in 100';
+  }
+
+  String? get mainReasonLabel {
+    final prediction = lastPrediction;
+    final summary = prediction?.cardSummary;
+    if (prediction == null || summary == null) return null;
+    final reasons = <String>[];
+    final ratio = summary.amountRatio;
+    if (ratio != null) {
+      reasons.add('amount is ${ratio.toStringAsFixed(1)}x the card average');
+    }
+    final distance = summary.distanceKm;
+    if (distance != null) {
+      reasons.add('merchant is ${distance.toStringAsFixed(0)} km from the usual location');
+    }
+    final start = summary.usualHourStart;
+    final end = summary.usualHourEnd;
+    final hour = prediction.transaction.dateTime.hour;
+    if (start != null && end != null && start <= end &&
+        (hour < start || hour > end)) {
+      reasons.add('transaction is outside the card’s usual hours');
+    }
+    if (reasons.isEmpty) return null;
+    return 'Main reason: ${reasons.join('; ')}.';
+  }
+
+  List<({String label, String value, bool isHighRisk})> get decisionScoreRows {
     final prediction = lastPrediction;
     if (prediction == null) return const [];
     return [
       (
-        label: 'Calibrated supervised',
-        value: _percent(prediction.calibratedSupervisedProbability),
+        label: 'Known-pattern model',
+        value: prediction.calibratedSupervisedProbability.toStringAsFixed(2),
+        isHighRisk: prediction.calibratedSupervisedProbability >= 0.5,
       ),
       (
-        label: 'Calibrated anomaly',
-        value: _percent(prediction.calibratedAnomalyProbability),
-      ),
-      (
-        label: 'Calibrated hybrid',
-        value: _percent(prediction.calibratedHybridProbability),
+        label: 'Unusual-for-card model',
+        value: prediction.calibratedAnomalyProbability.toStringAsFixed(2),
+        isHighRisk: prediction.calibratedAnomalyProbability >= 0.5,
       ),
     ];
   }
