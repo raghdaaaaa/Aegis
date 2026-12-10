@@ -274,6 +274,15 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                           decoration: _decoration(),
                         ),
                         SizedBox(height: scale * 12),
+                        Text(
+                          'Choose a transaction from the test dataset to load its original card history.',
+                          style: AppTypography.caption.copyWith(fontSize: 11),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Earlier card transactions are retrieved from fraudTrain.csv.',
+                          style: AppTypography.caption.copyWith(fontSize: 11),
+                        ),
                         const SizedBox(height: 10),
                         if (_viewModel.transactions.isEmpty && !_viewModel.isLoading)
                           AppCard(
@@ -294,7 +303,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                 children: [
                                   _fieldLabel('Category'),
                                   DropdownButtonFormField<String>(
-                                    value: _category,
+                                    initialValue: _category,
                                     isExpanded: true,
                                     decoration: _decoration(),
                                     items: _categories.map((item) => DropdownMenuItem(
@@ -326,7 +335,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                     )
                                   else
                                   DropdownButtonFormField<String>(
-                                    value: selected?.id,
+                                    initialValue: selected?.id,
                                     isExpanded: true,
                                     decoration: _decoration(),
                                     items: _viewModel.transactions.map((item) => DropdownMenuItem(
