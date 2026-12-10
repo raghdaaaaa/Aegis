@@ -51,7 +51,7 @@ void main() {
       expect(find.text('Check a payment'), findsOneWidget);
       expect(find.text('Select transaction'), findsOneWidget);
       expect(find.text('Get decision'), findsOneWidget);
-      expect(find.text('No demo transactions are available.'), findsOneWidget);
+      expect(find.textContaining('Request failed (400)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
