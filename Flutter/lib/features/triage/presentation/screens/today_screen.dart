@@ -67,7 +67,7 @@ class _TodayScreenState extends State<TodayScreen> {
         widget.dashboardDataSource ?? TriageQueueDataSource();
     unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
-    if (_ownsDashboardDataSource) unawaited(_loadDashboard());
+    unawaited(_loadDashboard());
   }
 
   Future<void> _loadDashboard() async {
