@@ -19,6 +19,12 @@ class CardHistoryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (history.bars.isEmpty) {
+      return const AppCard(
+        padding: EdgeInsets.all(16),
+        child: Text('Card history is not included in the prediction response.'),
+      );
+    }
     final scale = AppResponsive.scale(context, 1);
 
     return Column(
