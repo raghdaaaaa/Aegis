@@ -51,7 +51,12 @@ class SavingsPolicyComparison {
   final List<SavingsStrategy> strategies;
 
   SavingsStrategy? get noModel => _byKey('no_model');
-  SavingsStrategy? get adopted => strategies.where((item) => item.adopted).firstOrNull;
+  SavingsStrategy? get adopted {
+    for (final strategy in strategies) {
+      if (strategy.adopted) return strategy;
+    }
+    return null;
+  }
 
   SavingsStrategy? _byKey(String key) {
     for (final strategy in strategies) {
