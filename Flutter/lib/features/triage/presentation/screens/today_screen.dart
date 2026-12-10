@@ -65,6 +65,8 @@ class _TodayScreenState extends State<TodayScreen> {
   late final TriageQueueDataSource _dashboardDataSource;
   late final bool _ownsDashboardDataSource;
   TodayDashboardSnapshot? _dashboard;
+  String? _loadError;
+  bool _isLoading = true;
   Route<dynamic>? _route;
 
   @override
@@ -79,11 +81,23 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   Future<void> _loadDashboard() async {
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
+    }
     try {
       final result = await _dashboardDataSource.getDashboard();
       if (mounted) setState(() => _dashboard = result);
-    } catch (_) {
-      if (mounted) setState(() => _dashboard = null);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loadError = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -234,12 +248,40 @@ class _TodayScreenState extends State<TodayScreen> {
                           onSeeAll: () => _openTriageQueue(context),
                         ),
                         SizedBox(height: scale * 10.97),
-                        NeedsAttentionCard(
-                          scale: scale,
-                          entries: _dashboard?.attentionEntries ?? const [],
-                          onSelectEntry: (entry) =>
-                              _openAttentionEntry(context, entry),
-                        ),
+                        if (_isLoading && _dashboard == null)
+                          const Center(child: CircularProgressIndicator())
+                        else if (_loadError != null && _dashboard == null)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: scale * 18),
+                            child: Column(
+                              children: [
+                                Text(
+                                  'Dashboard unavailable: $_loadError',
+                                  textAlign: TextAlign.center,
+                                ),
+                                TextButton(
+                                  onPressed: _loadDashboard,
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          )
+                        else ...[
+                          if (_loadError != null)
+                            Padding(
+                              padding: EdgeInsets.only(bottom: scale * 8),
+                              child: Text(
+                                'Could not refresh dashboard. Showing the last available data.',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          NeedsAttentionCard(
+                            scale: scale,
+                            entries: _dashboard?.attentionEntries ?? const [],
+                            onSelectEntry: (entry) =>
+                                _openAttentionEntry(context, entry),
+                          ),
+                        ],
                       ],
                     ),
                   ),
