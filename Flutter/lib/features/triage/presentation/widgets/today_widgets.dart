@@ -270,7 +270,7 @@ class TodayStatistics extends StatelessWidget {
           child: StatisticCard(
             scale: scale,
             value: otpSentCount?.toString() ?? '—',
-            label: 'OTPs sent',
+            label: 'OTP previews',
             valueColor: const Color(0xFFB96B00),
           ),
         ),
