@@ -59,7 +59,7 @@ class SettingsViewModel extends ChangeNotifier {
     _profile = AnalystProfile(
       initials: initials,
       roleTitle: display,
-      teamSummary: 'Review team · — cases reviewed',
+      teamSummary: 'Review team · — cases today',
     );
     notifyListeners();
     if (user != null) _loadReviewedCount();
