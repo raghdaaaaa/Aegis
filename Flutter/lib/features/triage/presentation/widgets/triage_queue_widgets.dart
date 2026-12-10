@@ -169,10 +169,12 @@ class TriageCaseCard extends StatelessWidget {
                   letterSpacing: 0,
                 ),
               ),
-              SizedBox(height: scale * 18),
-              const TriageSectionLabel('COST OF EACH ACTION'),
-              SizedBox(height: scale * 10),
-              TriageActionCostBars(costs: triageCase.actionCosts),
+              if (triageCase.actionCosts.isNotEmpty) ...[
+                SizedBox(height: scale * 18),
+                const TriageSectionLabel('COST OF EACH ACTION'),
+                SizedBox(height: scale * 10),
+                TriageActionCostBars(costs: triageCase.actionCosts),
+              ],
               SizedBox(height: scale * 18),
               const TriageSectionLabel('WHY IT WAS FLAGGED'),
               SizedBox(height: scale * 10),
@@ -271,14 +273,14 @@ class CompletedQueueCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                viewModel.cases.isEmpty ? 'No cases available' : 'Sample queue reviewed',
+                viewModel.cases.isEmpty ? 'No cases available' : 'Queue reviewed',
                 style: AppTypography.sectionTitle.copyWith(fontSize: 22),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 viewModel.cases.isEmpty
-                    ? 'New cases will appear here when the API is connected. No triage decisions have been made.'
-                    : 'All ${viewModel.cases.length} temporary sample cases have been triaged locally. Decisions are not sent to a backend yet.',
+                    ? 'No transactions in the current API batch were flagged by the model.'
+                    : 'All ${viewModel.cases.length} API-sourced cases have been reviewed. Decisions remain in this app session because the backend has no decision-storage endpoint.',
                 style: AppTypography.bodySmall.copyWith(height: 1.4),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -312,7 +314,7 @@ class CompletedQueueCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.lg),
               if (viewModel.cases.isNotEmpty)
                 AppPrimaryButton(
-                  label: 'Review sample cases again',
+                  label: 'Review these cases again',
                   onPressed: onReset,
                 ),
               if (viewModel.cases.isNotEmpty && onUndo != null) ...[
