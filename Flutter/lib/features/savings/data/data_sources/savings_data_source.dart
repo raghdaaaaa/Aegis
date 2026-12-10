@@ -41,7 +41,7 @@ class SavingsDataSource {
     );
 
     String countLabel(int value) => value.toString();
-    String moneyLabel(double value) => '$ ${value.toStringAsFixed(2)}';
+    String moneyLabel(double value) => '\$ ${value.toStringAsFixed(2)}';
 
     return SavingsPeriodSnapshot(
       period: period,
