@@ -95,21 +95,13 @@ class PolicyComparisonContent extends StatelessWidget {
   final SavingsPolicyComparison? comparison;
   final double scale;
 
-  String _money(double value) => '\$ ${value.toStringAsFixed(0)}';
-
   @override
   Widget build(BuildContext context) {
     final data = comparison;
-    final baseline = data?.noModel;
     final adopted = data?.adopted;
-    if (data == null || baseline == null || adopted == null) {
+    if (data == null || adopted == null || data.noModel == null) {
       return const AppCard(child: Text('Savings comparison unavailable'));
     }
-    final saved = baseline.costPer100k - adopted.costPer100k;
-    final percent = baseline.costPer100k == 0
-        ? null
-        : (1 - adopted.costPer100k / baseline.costPer100k) * 100;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -129,13 +121,13 @@ class PolicyComparisonContent extends StatelessWidget {
                     letterSpacing: 1,
                   )),
               const SizedBox(height: 7),
-              Text(_money(saved),
+              Text(data.savedPer100kLabel,
                   style: AppTypography.display.copyWith(
                     color: AppColors.white, fontSize: 36, height: 1.05,
                   )),
               const SizedBox(height: 7),
               Text(
-                '${_money(baseline.costPer100k)} without a model → ${_money(adopted.costPer100k)} with Aegis (${percent?.toStringAsFixed(1) ?? '—'}%)',
+                data.comparisonLine,
                 style: AppTypography.bodySmall.copyWith(color: AppColors.white),
               ),
             ],
@@ -149,7 +141,7 @@ class PolicyComparisonContent extends StatelessWidget {
               for (var index = 0; index < data.strategies.length; index++) ...[
                 _StrategyRow(
                   strategy: data.strategies[index],
-                  baselineCost: baseline.costPer100k,
+                  
                 ),
                 if (index != data.strategies.length - 1) SizedBox(height: scale * 14),
               ],
@@ -157,7 +149,7 @@ class PolicyComparisonContent extends StatelessWidget {
           ),
         ),
         SizedBox(height: scale * 16),
-        Text('Where the ${_money(adopted.costPer100k)} goes',
+        Text(data.adoptedCostHeading,
             style: AppTypography.title.copyWith(fontSize: 15)),
         SizedBox(height: scale * 9),
         _AdoptedCostCard(strategy: adopted),
@@ -167,14 +159,11 @@ class PolicyComparisonContent extends StatelessWidget {
 }
 
 class _StrategyRow extends StatelessWidget {
-  const _StrategyRow({required this.strategy, required this.baselineCost});
+  const _StrategyRow({required this.strategy});
   final SavingsStrategy strategy;
-  final double baselineCost;
 
   @override
   Widget build(BuildContext context) {
-    final fraction = baselineCost <= 0 ? 0.0 : (strategy.costPer100k / baselineCost).clamp(0.0, 1.0).toDouble();
-    final prevention = (strategy.preventionRate * 100).toStringAsFixed(1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -184,7 +173,7 @@ class _StrategyRow extends StatelessWidget {
               color: strategy.adopted ? AppColors.teal : AppColors.navy,
               fontWeight: FontWeight.w700,
             ))),
-            Text('\$ ${strategy.costPer100k.toStringAsFixed(0)}',
+            Text(strategy.costLabel,
                 style: AppTypography.label.copyWith(fontWeight: FontWeight.w700)),
           ],
         ),
@@ -192,14 +181,14 @@ class _StrategyRow extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(20),
           child: LinearProgressIndicator(
-            value: fraction,
+            value: strategy.barFraction,
             minHeight: 6,
             backgroundColor: AppColors.warm,
             valueColor: AlwaysStoppedAnimation(strategy.adopted ? AppColors.teal : AppColors.muted),
           ),
         ),
         const SizedBox(height: 5),
-        Text('$prevention% stopped${strategy.note == null || strategy.note!.isEmpty ? '' : ' · ${strategy.note}'}',
+        Text(strategy.preventionLabel,
             style: AppTypography.caption.copyWith(fontSize: 10)),
       ],
     );
@@ -229,11 +218,12 @@ class _AdoptedCostCard extends StatelessWidget {
               child: Row(
                 children: [
                   if (total > 0)
-                    for (final part in parts)
-                      Expanded(
-                        flex: (part.value / total * 1000).round().clamp(1, 1000).toInt(),
-                        child: ColoredBox(color: part.color),
-                      )
+                    if (strategy.fraudLossFlex + strategy.otpCostFlex + strategy.reviewCostFlex > 0) ...[
+                if (strategy.fraudLossFlex > 0) Expanded(flex: strategy.fraudLossFlex, child: const ColoredBox(color: AppColors.red)),
+                if (strategy.otpCostFlex > 0) Expanded(flex: strategy.otpCostFlex, child: const ColoredBox(color: AppColors.amber)),
+                if (strategy.reviewCostFlex > 0) Expanded(flex: strategy.reviewCostFlex, child: const ColoredBox(color: AppColors.navy)),
+              ] else
+                const Expanded(child: ColoredBox(color: AppColors.warm))
                   else
                     const Expanded(child: ColoredBox(color: AppColors.warm)),
                 ],
@@ -245,9 +235,9 @@ class _AdoptedCostCard extends StatelessWidget {
             spacing: 12,
             runSpacing: 7,
             children: [
-              _Legend(color: AppColors.red, text: '${_money(strategy.fraudLoss)} fraud missed'),
-              _Legend(color: AppColors.amber, text: '${_money(strategy.otpCost)} OTPs'),
-              _Legend(color: AppColors.navy, text: '${_money(strategy.reviewCost)} reviews'),
+              _Legend(color: AppColors.red, text: '${strategy.fraudLossLabel} fraud missed'),
+              _Legend(color: AppColors.amber, text: '${strategy.otpCostLabel} OTPs'),
+              _Legend(color: AppColors.navy, text: '${strategy.reviewCostLabel} reviews'),
             ],
           ),
         ],
@@ -255,7 +245,6 @@ class _AdoptedCostCard extends StatelessWidget {
     );
   }
 
-  String _money(double value) => '\$ ${value.toStringAsFixed(0)}';
 }
 
 class _Legend extends StatelessWidget {
@@ -279,9 +268,6 @@ class AnalyticsPeriodContent extends StatelessWidget {
   final SavingsAnalytics? analytics;
   final double scale;
 
-  String _count(int? value) => value?.toString() ?? '—';
-  String _money(double? value) => value == null ? '—' : '\$ ${value.toStringAsFixed(2)}';
-
   @override
   Widget build(BuildContext context) {
     final data = analytics;
@@ -301,10 +287,10 @@ class AnalyticsPeriodContent extends StatelessWidget {
       );
     }
     final rows = [
-      (label: 'Reviewed', value: _count(data.reviewed)),
-      (label: 'Fraud confirmed', value: _count(data.fraudConfirmed)),
-      (label: 'OTPs sent', value: _count(data.otpsSent)),
-      (label: 'Escalated', value: _count(data.escalated)),
+      (label: 'Reviewed', value: data.reviewedLabel),
+      (label: 'Fraud confirmed', value: data.fraudConfirmedLabel),
+      (label: 'OTPs sent', value: data.otpsSentLabel),
+      (label: 'Escalated', value: data.escalatedLabel),
     ];
     return AppCard(
       padding: EdgeInsets.all(scale * 16),
@@ -323,7 +309,7 @@ class AnalyticsPeriodContent extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text('Confirmed fraud value', style: AppTypography.label)),
-              Text(_money(data.confirmedFraudValue),
+              Text(data.confirmedFraudValueLabel,
                   style: AppTypography.title.copyWith(fontSize: 16)),
             ],
           ),
