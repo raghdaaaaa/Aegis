@@ -111,7 +111,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
   void _openCheckPayment() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const CheckPaymentScreen(),
+      builder: (_) => CheckPaymentScreen(
+        transactionsViewModel: _transactionsViewModel,
+      ),
     ));
   }
 
@@ -119,6 +121,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => CheckPaymentScreen(
         initialTransactionId: transactionId,
+        transactionsViewModel: _transactionsViewModel,
       ),
     ));
   }
