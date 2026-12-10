@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/widgets/app_card.dart';
+
 import '../../data/models/savings_models.dart';
-import '../../../triage/data/models/triage_models.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 
 class PeriodSegmentedControl extends StatelessWidget {
   const PeriodSegmentedControl({
     required this.selected,
     required this.onChanged,
+    super.key,
   });
 
   final SavingsPeriod selected;
@@ -18,66 +20,40 @@ class PeriodSegmentedControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const periods = [
+    const tabs = [
       (period: SavingsPeriod.week, label: 'Week'),
       (period: SavingsPeriod.month, label: 'Month'),
-      (period: SavingsPeriod.halfYear, label: '6 months'),
+      (period: SavingsPeriod.halfYear, label: 'Jun–Dec 2020'),
     ];
-
     return Container(
-      padding: const EdgeInsets.all(3.5),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: AppColors.warm,
         borderRadius: BorderRadius.circular(AppRadii.sm),
       ),
       child: Row(
         children: [
-          for (final entry in periods)
+          for (final tab in tabs)
             Expanded(
-              flex: entry.period == SavingsPeriod.halfYear ? 4 : 3,
-              child: Semantics(
-                button: true,
-                selected: selected == entry.period,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(entry.period),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 140),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 7.5,
-                      horizontal: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected == entry.period
-                          ? AppColors.white
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppRadii.sm - 3),
-                      boxShadow: selected == entry.period
-                          ? [
-                              BoxShadow(
-                                color: AppColors.navy.withAlpha(10),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        entry.label,
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        style: AppTypography.label.copyWith(
-                          color: selected == entry.period
-                              ? AppColors.navy
-                              : AppColors.muted,
-                          fontSize: 11.5,
-                          fontWeight: selected == entry.period
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          letterSpacing: 0,
-                        ),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(tab.period),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 140),
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 3),
+                  decoration: BoxDecoration(
+                    color: selected == tab.period ? AppColors.white : Colors.transparent,
+                    borderRadius: BorderRadius.circular(AppRadii.sm - 3),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tab.label,
+                      maxLines: 1,
+                      style: AppTypography.label.copyWith(
+                        fontSize: 11,
+                        color: selected == tab.period ? AppColors.navy : AppColors.muted,
+                        fontWeight: selected == tab.period ? FontWeight.w700 : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -90,250 +66,262 @@ class PeriodSegmentedControl extends StatelessWidget {
   }
 }
 
-class SavingsHeroCard extends StatelessWidget {
-  const SavingsHeroCard({
-    required this.snapshot,
-    required this.scale,
-  });
-
-  final SavingsPeriodSnapshot snapshot;
-  final double scale;
+class SavingsErrorCard extends StatelessWidget {
+  const SavingsErrorCard({required this.message, required this.onRetry, super.key});
+  final String message;
+  final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(scale * 18),
-      decoration: BoxDecoration(
-        color: AppColors.teal,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        boxShadow: subtleCardShadow(),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'CONFIRMED FRAUD VALUE',
-            style: AppTypography.label.copyWith(
-              color: Colors.white.withAlpha(205),
-              fontSize: 9.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
+  Widget build(BuildContext context) => AppCard(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          children: [
+            Text('Could not load savings', style: AppTypography.sectionTitle),
+            const SizedBox(height: 7),
+            Text(message, textAlign: TextAlign.center, style: AppTypography.bodySmall),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retry'),
             ),
-          ),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              snapshot.savedPer100kLabel,
-              style: AppTypography.display.copyWith(
-                color: AppColors.white,
-                fontSize: 34,
-                height: 1.06,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            snapshot.comparisonLine,
-            style: AppTypography.caption.copyWith(
-              color: Colors.white.withAlpha(220),
-              fontSize: 11,
-              height: 1.35,
-              letterSpacing: 0,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Confirmed fraud value (${snapshot.periodLabel}): ${snapshot.totalSavingsLabel}',
-            style: AppTypography.caption.copyWith(
-              color: Colors.white.withAlpha(190),
-              fontSize: 10.5,
-              letterSpacing: 0,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class ModelComparisonCard extends StatelessWidget {
-  const ModelComparisonCard({
-    required this.comparisons,
-    required this.scale,
-  });
-
-  final List<SavingsModelComparison> comparisons;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      padding: EdgeInsets.all(scale * 16),
-      borderRadius: AppRadii.lg,
-      boxShadow: subtleCardShadow(),
-      child: Column(
-        children: [
-          for (var i = 0; i < comparisons.length; i++) ...[
-            ComparisonRow(item: comparisons[i]),
-            if (i != comparisons.length - 1) SizedBox(height: scale * 14),
           ],
-        ],
-      ),
-    );
-  }
+        ),
+      );
 }
 
-class ComparisonRow extends StatelessWidget {
-  const ComparisonRow({required this.item});
+class PolicyComparisonContent extends StatelessWidget {
+  const PolicyComparisonContent({required this.comparison, required this.scale, super.key});
+  final SavingsPolicyComparison? comparison;
+  final double scale;
 
-  final SavingsModelComparison item;
+  String _money(double value) => '\$ ${value.toStringAsFixed(0)}';
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = item.isAdopted ? AppColors.teal : AppColors.navy;
-    final barColor =
-        item.isAdopted ? AppColors.teal : AppColors.muted.withAlpha(85);
+    final data = comparison;
+    final baseline = data?.noModel;
+    final adopted = data?.adopted;
+    if (data == null || baseline == null || adopted == null) {
+      return const AppCard(child: Text('Savings comparison unavailable'));
+    }
+    final saved = baseline.costPer100k - adopted.costPer100k;
+    final percent = baseline.costPer100k == 0
+        ? null
+        : (1 - adopted.costPer100k / baseline.costPer100k) * 100;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                item.name,
-                style: AppTypography.label.copyWith(
-                  color: titleColor,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0,
-                ),
+        Container(
+          padding: EdgeInsets.all(scale * 18),
+          decoration: BoxDecoration(
+            color: AppColors.teal,
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('SAVED PER 100K PAYMENTS',
+                  style: AppTypography.label.copyWith(
+                    color: Colors.white.withAlpha(220),
+                    fontSize: 9.5,
+                    letterSpacing: 1,
+                  )),
+              const SizedBox(height: 7),
+              Text(_money(saved),
+                  style: AppTypography.display.copyWith(
+                    color: AppColors.white, fontSize: 36, height: 1.05,
+                  )),
+              const SizedBox(height: 7),
+              Text(
+                '${_money(baseline.costPer100k)} without a model → ${_money(adopted.costPer100k)} with Aegis (${percent?.toStringAsFixed(1) ?? '—'}%)',
+                style: AppTypography.bodySmall.copyWith(color: AppColors.white),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              item.costLabel,
-              style: AppTypography.label.copyWith(
-                color: AppColors.navy,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.2,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 7,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: ColoredBox(
-              color: AppColors.warm,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: item.barFraction.clamp(0.03, 1.0),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: barColor,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: const SizedBox.expand(),
-                  ),
-                ),
-              ),
-            ),
+            ],
           ),
         ),
-        const SizedBox(height: 5),
-        Text(
-          item.subtitle,
-          style: AppTypography.caption.copyWith(
-            fontSize: 10,
-            letterSpacing: 0,
+        SizedBox(height: scale * 14),
+        AppCard(
+          padding: EdgeInsets.all(scale * 16),
+          child: Column(
+            children: [
+              for (var index = 0; index < data.strategies.length; index++) ...[
+                _StrategyRow(
+                  strategy: data.strategies[index],
+                  baselineCost: baseline.costPer100k,
+                ),
+                if (index != data.strategies.length - 1) SizedBox(height: scale * 14),
+              ],
+            ],
           ),
         ),
+        SizedBox(height: scale * 16),
+        Text('Where the ${_money(adopted.costPer100k)} goes',
+            style: AppTypography.title.copyWith(fontSize: 15)),
+        SizedBox(height: scale * 9),
+        _AdoptedCostCard(strategy: adopted),
       ],
     );
   }
 }
 
-class CostBreakdownCard extends StatelessWidget {
-  const CostBreakdownCard({
-    required this.items,
-    required this.scale,
-  });
-
-  final List<SavingsCostBreakdownItem> items;
-  final double scale;
-
-  Color _segmentColor(TriageSignalLevel level) {
-    return switch (level) {
-      TriageSignalLevel.critical => AppColors.red,
-      TriageSignalLevel.warning => AppColors.amber,
-      TriageSignalLevel.positive => AppColors.teal,
-      TriageSignalLevel.neutral => AppColors.navy,
-    };
-  }
+class _StrategyRow extends StatelessWidget {
+  const _StrategyRow({required this.strategy, required this.baselineCost});
+  final SavingsStrategy strategy;
+  final double baselineCost;
 
   @override
   Widget build(BuildContext context) {
+    final fraction = baselineCost <= 0 ? 0.0 : (strategy.costPer100k / baselineCost).clamp(0.0, 1.0);
+    final prevention = (strategy.preventionRate * 100).toStringAsFixed(1);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(strategy.name, style: AppTypography.label.copyWith(
+              color: strategy.adopted ? AppColors.teal : AppColors.navy,
+              fontWeight: FontWeight.w700,
+            ))),
+            Text('\$ ${strategy.costPer100k.toStringAsFixed(0)}',
+                style: AppTypography.label.copyWith(fontWeight: FontWeight.w700)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: LinearProgressIndicator(
+            value: fraction,
+            minHeight: 6,
+            backgroundColor: AppColors.warm,
+            valueColor: AlwaysStoppedAnimation(strategy.adopted ? AppColors.teal : AppColors.muted),
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text('$prevention% stopped${strategy.note == null || strategy.note!.isEmpty ? '' : ' · ${strategy.note}'}',
+            style: AppTypography.caption.copyWith(fontSize: 10)),
+      ],
+    );
+  }
+}
+
+class _AdoptedCostCard extends StatelessWidget {
+  const _AdoptedCostCard({required this.strategy});
+  final SavingsStrategy strategy;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = strategy.fraudLoss + strategy.otpCost + strategy.reviewCost;
+    final parts = [
+      (value: strategy.fraudLoss, color: AppColors.red),
+      (value: strategy.otpCost, color: AppColors.amber),
+      (value: strategy.reviewCost, color: AppColors.navy),
+    ];
     return AppCard(
-      padding: EdgeInsets.all(scale * 14),
-      borderRadius: AppRadii.lg,
-      boxShadow: subtleCardShadow(),
-      child: items.isEmpty
-          ? Text(
-              'No analyst decisions in this period',
-              style: AppTypography.caption,
-            )
-          : Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.all(15),
+      child: Column(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(30),
             child: SizedBox(
-              height: 10,
+              height: 11,
               child: Row(
                 children: [
-                  for (final item in items)
+                  for (final part in parts)
                     Expanded(
-                      flex: item.weight,
-                      child: ColoredBox(
-                        color: _segmentColor(item.level),
-                        child: const SizedBox.expand(),
-                      ),
+                      flex: part.value <= 0 ? 0 : part.value.round(),
+                      child: ColoredBox(color: part.color),
                     ),
                 ],
               ),
             ),
           ),
-          SizedBox(height: scale * 10),
+          const SizedBox(height: 12),
           Wrap(
-            spacing: 14,
-            runSpacing: 6,
+            spacing: 12,
+            runSpacing: 7,
             children: [
-              for (final item in items)
-                Text.rich(
-                  TextSpan(
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 11,
-                      letterSpacing: 0,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: '${item.amountLabel} ',
-                        style: TextStyle(
-                          color: _segmentColor(item.level),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      TextSpan(text: item.label),
-                    ],
-                  ),
-                ),
+              _Legend(color: AppColors.red, text: '${_money(strategy.fraudLoss)} fraud missed'),
+              _Legend(color: AppColors.amber, text: '${_money(strategy.otpCost)} OTPs'),
+              _Legend(color: AppColors.navy, text: '${_money(strategy.reviewCost)} reviews'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _money(double value) => '\$ ${value.toStringAsFixed(0)}';
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend({required this.color, required this.text});
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: 5),
+          Text(text, style: AppTypography.caption.copyWith(fontSize: 10)),
+        ],
+      );
+}
+
+class AnalyticsPeriodContent extends StatelessWidget {
+  const AnalyticsPeriodContent({required this.analytics, required this.scale, super.key});
+  final SavingsAnalytics? analytics;
+  final double scale;
+
+  String _count(int? value) => value?.toString() ?? '—';
+  String _money(double? value) => value == null ? '—' : '\$ ${value.toStringAsFixed(2)}';
+
+  @override
+  Widget build(BuildContext context) {
+    final data = analytics;
+    if (data == null || !data.hasDecisions) {
+      return AppCard(
+        padding: EdgeInsets.all(scale * 22),
+        child: Column(
+          children: [
+            const Icon(Icons.analytics_outlined, color: AppColors.muted, size: 30),
+            const SizedBox(height: 9),
+            Text('No decisions in this period', style: AppTypography.sectionTitle),
+            const SizedBox(height: 5),
+            Text('Analyst outcomes will appear here after decisions are recorded.',
+                textAlign: TextAlign.center, style: AppTypography.bodySmall),
+          ],
+        ),
+      );
+    }
+    final rows = [
+      (label: 'Reviewed', value: _count(data.reviewed)),
+      (label: 'Fraud confirmed', value: _count(data.fraudConfirmed)),
+      (label: 'OTPs sent', value: _count(data.otpsSent)),
+      (label: 'Escalated', value: _count(data.escalated)),
+    ];
+    return AppCard(
+      padding: EdgeInsets.all(scale * 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final row in rows) ...[
+            Row(
+              children: [
+                Expanded(child: Text(row.label, style: AppTypography.bodySmall)),
+                Text(row.value, style: AppTypography.label.copyWith(fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const Divider(height: 18),
+          ],
+          Row(
+            children: [
+              Expanded(child: Text('Confirmed fraud value', style: AppTypography.label)),
+              Text(_money(data.confirmedFraudValue),
+                  style: AppTypography.title.copyWith(fontSize: 16)),
             ],
           ),
         ],
