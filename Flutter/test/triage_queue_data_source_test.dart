@@ -25,7 +25,7 @@ void main() {
               anomalyProbability: 0.82,
             ),
           ],
-          'count': 2,
+          'count': 1,
         }),
         200,
       );
