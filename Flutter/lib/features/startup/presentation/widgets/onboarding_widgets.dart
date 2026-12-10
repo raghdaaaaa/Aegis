@@ -31,8 +31,8 @@ class OnboardingProtectPage extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Aegis scores payments in real time so genuine buyers breeze '
-            'through checkout.',
+            'Aegis evaluates transaction records and surfaces model signals to '
+            'support analyst review.',
             style: AppTypography.bodySmall.copyWith(height: 1.4),
           ),
           const SizedBox(height: AppSpacing.xl),
