@@ -13,55 +13,24 @@ import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../model_health/presentation/screens/model_health_screen.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 import '../../data/models/settings_models.dart';
-import '../../data/view_model/settings_view_model.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({
-    super.key,
-    this.viewModel,
-  });
-
-  final SettingsViewModel? viewModel;
+  const SettingsScreen({super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late final SettingsViewModel _viewModel;
-  late final bool _ownsViewModel;
-
-  late final TextEditingController _otpCostController;
-  late final TextEditingController _otpStopsController;
-  late final TextEditingController _reviewCostController;
+  late final AnalystProfile _profile;
 
   @override
   void initState() {
     super.initState();
-    _ownsViewModel = widget.viewModel == null;
-    _viewModel = widget.viewModel ??
-        SettingsViewModel(defaults: _currentUserDefaults());
-    _otpCostController = TextEditingController(text: _viewModel.otpCostText);
-    _otpStopsController =
-        TextEditingController(text: _viewModel.otpStopsPercentText);
-    _reviewCostController =
-        TextEditingController(text: _viewModel.reviewCostText);
-    _viewModel.addListener(_onViewModelChanged);
+    _profile = _currentUserProfile();
   }
 
-  @override
-  void dispose() {
-    _viewModel.removeListener(_onViewModelChanged);
-    _otpCostController.dispose();
-    _otpStopsController.dispose();
-    _reviewCostController.dispose();
-    if (_ownsViewModel) {
-      _viewModel.dispose();
-    }
-    super.dispose();
-  }
-
-  SettingsDefaults _currentUserDefaults() {
+  AnalystProfile _currentUserProfile() {
     final user = Firebase.apps.isEmpty ? null : FirebaseAuth.instance.currentUser;
     final name = user?.displayName?.trim() ?? '';
     final email = user?.email?.trim() ?? '';
@@ -74,25 +43,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             .join()
         : (email.isNotEmpty ? email[0].toUpperCase() : '—');
 
-    return SettingsDefaults(
-      profile: AnalystProfile(
-        initials: initials,
-        roleTitle: name.isNotEmpty ? name : 'Aegis analyst',
-        teamSummary: email,
-      ),
-      otpCostText: '',
-      otpStopsPercentText: '',
-      reviewCostText: '',
-      notifyHighRiskCases: false,
-      notifyExpiredOtps: false,
-      notifyDailySummary: false,
+    return AnalystProfile(
+      initials: initials,
+      roleTitle: name.isNotEmpty ? name : 'Aegis analyst',
+      teamSummary: email,
     );
-  }
-
-  void _onViewModelChanged() {
-    if (mounted) {
-      setState(() {});
-    }
   }
 
   void _openModelHealth() {
@@ -113,7 +68,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: AppTypography.title.copyWith(fontSize: 17),
         ),
         content: Text(
-          'End this local preview session and return to the sign-in screen?',
+          'Sign out of your Aegis account?',
           style: AppTypography.bodySmall.copyWith(color: AppColors.navy),
         ),
         actions: [
@@ -131,6 +86,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     if (!mounted || shouldSignOut != true) return;
+    if (Firebase.apps.isNotEmpty) {
+      await FirebaseAuth.instance.signOut();
+      if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return;
+    }
+
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const LoginScreen(),
@@ -143,7 +105,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final scale = AppResponsive.scale(context, 1);
     final pagePadding = AppResponsive.pagePadding(context);
     final canPop = Navigator.of(context).canPop();
-    final profile = _viewModel.profile;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -184,92 +145,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   SizedBox(height: scale * 16),
                   SettingsProfileCard(
-                    initials: profile.initials,
-                    roleTitle: profile.roleTitle,
-                    teamSummary: profile.teamSummary,
+                    initials: _profile.initials,
+                    roleTitle: _profile.roleTitle,
+                    teamSummary: _profile.teamSummary,
                     scale: scale,
                     onTap: _openModelHealth,
                   ),
                   SizedBox(height: scale * 18),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Decision costs',
-                          style: AppTypography.title.copyWith(
-                            fontSize: 15,
-                            letterSpacing: -0.1,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        'Admin',
-                        style: AppTypography.caption.copyWith(
-                          fontSize: 10.5,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: scale * 10),
-                  SettingsDecisionCostFields(
-                    scale: scale,
-                    otpCostController: _otpCostController,
-                    otpStopsController: _otpStopsController,
-                    reviewCostController: _reviewCostController,
-                    onOtpCostChanged: _viewModel.setOtpCostText,
-                    onOtpStopsChanged: _viewModel.setOtpStopsPercentText,
-                    onReviewCostChanged: _viewModel.setReviewCostText,
-                  ),
-                  SizedBox(height: scale * 10),
-                  AppCard(
-                    color: AppColors.warm,
-                    borderRadius: AppRadii.md,
-                    padding: EdgeInsets.all(scale * 13),
-                    child: Text.rich(
-                      TextSpan(
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.navy,
-                          fontSize: 11,
-                          height: 1.35,
-                          letterSpacing: 0,
-                        ),
-                        children: [
-                          const TextSpan(
-                            text: 'Verify when expected loss is above ',
-                          ),
-                          TextSpan(
-                            text: _viewModel.verifyThresholdLabel,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          const TextSpan(text: ' · review above '),
-                          TextSpan(
-                            text: _viewModel.reviewThresholdLabel,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: scale * 18),
                   Text(
-                    'Notifications',
+                    'Application',
                     style: AppTypography.title.copyWith(
                       fontSize: 15,
                       letterSpacing: -0.1,
                     ),
                   ),
                   SizedBox(height: scale * 10),
-                  SettingsNotificationFields(
-                    scale: scale,
-                    notifyHighRiskCases: _viewModel.notifyHighRiskCases,
-                    notifyExpiredOtps: _viewModel.notifyExpiredOtps,
-                    notifyDailySummary: _viewModel.notifyDailySummary,
-                    onHighRiskChanged: _viewModel.toggleHighRiskCases,
-                    onExpiredOtpsChanged: _viewModel.toggleExpiredOtps,
-                    onDailySummaryChanged: _viewModel.toggleDailySummary,
-                  ),
-                  SizedBox(height: scale * 12),
                   AppCard(
                     padding: EdgeInsets.zero,
                     borderRadius: AppRadii.md,
@@ -297,8 +187,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                             ),
                             const TriageStatusPill(
-                              label: 'Not connected',
-                              tone: TriageTone.amber,
+                              label: 'View status',
+                              tone: TriageTone.neutral,
                               horizontalPadding: 9,
                               verticalPadding: 3,
                               fontSize: 10,
