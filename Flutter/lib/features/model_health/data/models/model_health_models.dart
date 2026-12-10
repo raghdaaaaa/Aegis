@@ -158,7 +158,7 @@ class ModelHealthSummary {
   final List<ComparedModelRow> comparedModels;
   final String calibrationNote;
   static const empty = ModelHealthSummary(
-    statusLabel: 'Not connected',
+    statusLabel: 'Unavailable',
     activeModelTitle: 'Model details unavailable',
     trainingWindowLabel: '',
     thresholdLabel: '',
@@ -168,9 +168,12 @@ class ModelHealthSummary {
     calibrationNote: '',
   );
 
-  factory ModelHealthSummary.fromEvaluation(ModelEvaluation evaluation) {
+  factory ModelHealthSummary.fromEvaluation(
+    ModelEvaluation evaluation, {
+    String statusLabel = 'Healthy',
+  }) {
     final activeName = switch (evaluation.selectedSystem) {
-      'xgboost' => 'XGBoost supervised model',
+      'xgboost' => 'XGBoost · xgb_best',
       'hybrid' => 'Hybrid supervised + anomaly model',
       _ => evaluation.selectedSystem,
     };
@@ -182,12 +185,10 @@ class ModelHealthSummary {
     };
 
     return ModelHealthSummary(
-      statusLabel: 'Evaluated',
+      statusLabel: statusLabel,
       activeModelTitle: activeName,
-      trainingWindowLabel:
-          'Benchmark test set · ${_formatCount(evaluation.testTransactions)} transactions · ${_formatCount(evaluation.testFrauds)} frauds',
-      thresholdLabel:
-          'Threshold ${(evaluation.threshold * 100).toStringAsFixed(2)}%',
+      trainingWindowLabel: '',
+      thresholdLabel: 'threshold ${evaluation.threshold.toStringAsFixed(3)}',
       metrics: [
         ModelHealthMetric(
           valueLabel: _percent(evaluation.precision),
@@ -198,29 +199,29 @@ class ModelHealthSummary {
           label: 'Recall',
         ),
         ModelHealthMetric(
-          valueLabel: _percent(evaluation.f1),
-          label: 'F1',
+          valueLabel: evaluation.hybridTestPrAuc.toStringAsFixed(3),
+          label: 'PR-AUC',
         ),
       ],
       outcomes: [
         ModelOutcomeStat(
           countLabel: _formatCount(evaluation.trueNegatives),
-          label: 'True negatives',
+          label: 'Legit · passed',
           level: TriageSignalLevel.positive,
         ),
         ModelOutcomeStat(
           countLabel: _formatCount(evaluation.falsePositives),
-          label: 'False positives',
+          label: 'Legit · flagged',
           level: TriageSignalLevel.warning,
         ),
         ModelOutcomeStat(
           countLabel: _formatCount(evaluation.falseNegatives),
-          label: 'False negatives',
+          label: 'Fraud · missed',
           level: TriageSignalLevel.critical,
         ),
         ModelOutcomeStat(
           countLabel: _formatCount(evaluation.truePositives),
-          label: 'Fraud caught',
+          label: 'Fraud · caught',
           level: TriageSignalLevel.positive,
         ),
       ],
@@ -235,13 +236,7 @@ class ModelHealthSummary {
             ),
           )
           .toList(),
-      calibrationNote:
-          'The saved threshold is applied to the raw supervised probability. '
-          'Benchmark test PR-AUC: XGBoost '
-          '${evaluation.xgboostTestPrAuc.toStringAsFixed(3)}, isolation forest '
-          '${evaluation.isolationForestTestPrAuc.toStringAsFixed(3)}, hybrid '
-          '${evaluation.hybridTestPrAuc.toStringAsFixed(3)}. Source: saved '
-          'notebook evaluation outputs.',
+      calibrationNote: '',
     );
   }
 
