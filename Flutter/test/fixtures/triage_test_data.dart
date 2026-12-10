@@ -1,7 +1,7 @@
 import 'package:aegis/features/triage/data/models/triage_models.dart';
 
-class TriageApiFixtures {
-  const TriageApiFixtures._();
+class TriageTestData {
+  const TriageTestData._();
 
   static final primaryCase = _case(
     id: 'tx-001',
@@ -14,7 +14,7 @@ class TriageApiFixtures {
     supervised: 0.88,
   );
 
-  static final secondCase = _case(
+  static final lindBuckridgeCase = _case(
     id: 'tx-002',
     merchant: 'City Market',
     category: 'grocery',
@@ -25,7 +25,7 @@ class TriageApiFixtures {
     supervised: 0.06,
   );
 
-  static final expiredOtpCase = _case(
+  static final fisherSchowalterCase = _case(
     id: 'tx-003',
     merchant: 'Online Retailer',
     category: 'shopping',
@@ -37,7 +37,7 @@ class TriageApiFixtures {
     status: VerificationStatus.expired,
   );
 
-  static final verificationCase = _case(
+  static final verificationSampleCase = _case(
     id: 'tx-004',
     merchant: 'Grocery Store',
     category: 'grocery',
@@ -48,12 +48,13 @@ class TriageApiFixtures {
     supervised: 0.14,
   );
 
-  static final queue = [primaryCase, secondCase, expiredOtpCase];
+  static final keelingCristCase = primaryCase;
+  static final queue = [primaryCase, lindBuckridgeCase, fisherSchowalterCase];
 
   static final attentionEntries = [
     _attention(primaryCase),
-    _attention(secondCase),
-    _attention(expiredOtpCase, opensVerification: true),
+    _attention(lindBuckridgeCase),
+    _attention(fisherSchowalterCase, opensVerification: true),
   ];
 
   static TriageCase _case({
@@ -67,7 +68,6 @@ class TriageApiFixtures {
     required double supervised,
     VerificationStatus status = VerificationStatus.waiting,
   }) {
-    final date = DateTime.utc(2020, 6, 21, 12, 14);
     return TriageCase(
       id: id,
       statusLabel: status == VerificationStatus.waiting ? 'Review' : 'Verify',
