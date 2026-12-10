@@ -395,6 +395,86 @@ class NeedsAttentionHeader extends StatelessWidget {
   }
 }
 
+class TodayDashboardErrorCard extends StatelessWidget {
+  const TodayDashboardErrorCard({
+    super.key,
+    required this.scale,
+    required this.message,
+    required this.onRetry,
+  });
+
+  final double scale;
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      key: const ValueKey('today-dashboard-error'),
+      color: AppColors.amberTint,
+      borderColor: AppColors.amber.withAlpha(80),
+      borderRadius: AppRadii.md,
+      padding: EdgeInsets.symmetric(
+        horizontal: scale * 14,
+        vertical: scale * 11,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 16,
+            color: AppColors.amber,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Dashboard unavailable',
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.navy,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  message,
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.navy,
+                    fontSize: 10.5,
+                    height: 1.3,
+                    letterSpacing: 0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.teal,
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              textStyle: AppTypography.label.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0,
+              ),
+            ),
+            child: const Text('Retry'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class NeedsAttentionCard extends StatelessWidget {
   const NeedsAttentionCard({
     required this.scale,
@@ -408,7 +488,6 @@ class NeedsAttentionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return AppCard(
       padding: EdgeInsets.symmetric(
         horizontal: scale * 15.914,
@@ -424,18 +503,18 @@ class NeedsAttentionCard extends StatelessWidget {
               ),
             )
           : Column(
-        children: [
-          for (var index = 0; index < entries.length; index++) ...[
-            AttentionRow(
-              entry: entries[index],
-              scale: scale,
-              onTap: () => onSelectEntry(entries[index]),
+              children: [
+                for (var index = 0; index < entries.length; index++) ...[
+                  AttentionRow(
+                    entry: entries[index],
+                    scale: scale,
+                    onTap: () => onSelectEntry(entries[index]),
+                  ),
+                  if (index != entries.length - 1)
+                    Divider(height: 1, color: AppColors.border),
+                ],
+              ],
             ),
-            if (index != entries.length - 1)
-              Divider(height: 1, color: AppColors.border),
-          ],
-        ],
-      ),
     );
   }
 }

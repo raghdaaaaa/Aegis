@@ -10,6 +10,21 @@ The repository includes a Dockerfile and Railway configuration for deploying the
 - Health check: `GET /health`
 - Asset directory: `/app/assets` (set by `AEGIS_ML_DIR`)
 
+## Authentication environment
+
+All routes except `GET /health` and `GET /api/status` require a Firebase ID token in `Authorization: Bearer <token>`. The API verifies tokens with the Firebase Admin SDK.
+
+Set exactly one credential source on the API service:
+
+- `FIREBASE_CREDENTIALS_JSON`: the service-account JSON itself, stored as a Railway secret variable.
+- `FIREBASE_CREDENTIALS`: path to a mounted service-account JSON file.
+- `GOOGLE_APPLICATION_CREDENTIALS`: path to Google application credentials.
+- Application Default Credentials, when running on a Google Cloud host.
+
+Optional: `FIREBASE_APP_NAME` (defaults to `aegis-api`). Never commit a service-account file or its contents. If credentials are absent or invalid, protected routes return `503`; they never fall back to unauthenticated access.
+
+The Firebase project used by the backend must be the same project that issues the Flutter client's ID tokens.
+
 ## Required files on the volume
 
 Upload this exact structure to the mounted volume:
@@ -42,9 +57,11 @@ The four pickle files are required for inference. `evaluation_metrics.json` cont
    `railway volume files upload .\ML\models\best_model.pkl /models/best_model.pkl`
    Repeat for the other three model files, `evaluation_metrics.json`, and `feature_metadata.json`. Run the commands while linked to the correct Railway project and service.
 6. Generate a public domain in Railway.
-7. Confirm `https://YOUR-DOMAIN/health` returns `{"status":"ok"}`.
-8. Confirm `GET /demo/transactions?limit=2` returns real rows and test `POST /demo/predict`.
-9. Only after those checks, set Flutter's API base URL to the generated HTTPS domain.
+7. Add the Firebase Admin credential secret described above.
+8. Confirm `https://YOUR-DOMAIN/health` returns `{"status":"ok"}`.
+9. Confirm `GET /api/status` is public and that `GET /demo/transactions` returns `401` without a token.
+10. Sign in through the Flutter app and confirm the same request succeeds with its Firebase ID token.
+11. Only after those checks, set Flutter's API base URL to the generated HTTPS domain.
 
 ## Resource sizing
 

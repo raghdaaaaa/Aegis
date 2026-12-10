@@ -10,7 +10,6 @@ import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_brand_mark.dart';
 import 'package:aegis/core/widgets/app_button.dart';
 
-import '../../../auth/presentation/screens/login_screen.dart';
 import '../widgets/onboarding_widgets.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -32,6 +31,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   late final PageController _pageController;
   int _currentPage = 0;
+  bool _isAdvancing = false;
+  bool _isFinishing = false;
 
   @override
   void initState() {
@@ -48,36 +49,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _openLogin() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => const LoginScreen(),
-      ),
-    );
-  }
-
   void _handleSkip() {
-    if (widget.onSkip != null) {
-      widget.onSkip!();
-      return;
-    }
-    _openLogin();
+    _finish(widget.onSkip);
   }
 
   Future<void> _handleNext() async {
+    if (_isAdvancing || _isFinishing) return;
     if (_currentPage < _pageCount - 1) {
-      await _pageController.animateToPage(
-        _currentPage + 1,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-      );
+      setState(() => _isAdvancing = true);
+      try {
+        await _pageController.animateToPage(
+          _currentPage + 1,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+        );
+      } finally {
+        if (mounted) setState(() => _isAdvancing = false);
+      }
       return;
     }
-    if (widget.onNext != null) {
-      widget.onNext!();
-      return;
-    }
-    _openLogin();
+    _finish(widget.onNext);
+  }
+
+  void _finish(VoidCallback? callback) {
+    if (callback == null || _isFinishing) return;
+    setState(() => _isFinishing = true);
+    callback();
   }
 
   @override
@@ -128,7 +125,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: AppBrandMark(size: scale * 32.927),
                     ),
                     TextButton(
-                      onPressed: _handleSkip,
+                      onPressed:
+                          (_isAdvancing || _isFinishing) ? null : _handleSkip,
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.muted,
                         minimumSize: Size(0, scale * 32.927),
@@ -165,7 +163,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 scale: scale,
               ),
               const SizedBox(height: AppSpacing.md),
-              AppPrimaryButton(label: 'Next', onPressed: _handleNext),
+              AppPrimaryButton(
+                label: 'Next',
+                onPressed:
+                    (_isAdvancing || _isFinishing) ? null : _handleNext,
+              ),
             ],
           ),
         ),

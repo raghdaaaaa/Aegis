@@ -2,9 +2,10 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
 
+from backend.auth import require_firebase_user
 from backend.services.demo_transactions import (
     DemoTransactionStore,
     TEST_PATH,
@@ -130,6 +131,7 @@ def api_status() -> dict[str, Any]:
 @app.get("/demo/transactions")
 def list_demo_transactions(
     request: Request,
+    _user: dict[str, Any] = Depends(require_firebase_user),
     limit: int = Query(default=30, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
@@ -145,6 +147,7 @@ def list_demo_transactions(
 def predict_demo_transaction(
     payload: DemoPredictionRequest,
     request: Request,
+    _user: dict[str, Any] = Depends(require_firebase_user),
 ) -> dict[str, Any]:
     store = get_demo_store(request)
     service = get_inference_service(request)
@@ -157,7 +160,7 @@ def predict_demo_transaction(
 
 
 @app.post("/predict")
-def predict(payload: PredictionRequest, request: Request) -> dict[str, Any]:
+def predict(payload: PredictionRequest, request: Request, _user: dict[str, Any] = Depends(require_firebase_user)) -> dict[str, Any]:
     service = get_inference_service(request)
     try:
         return service.predict_transaction(
@@ -181,6 +184,7 @@ def get_decision_store(request: Request) -> AnalystDecisionStore:
 def record_analyst_decision(
     payload: AnalystDecisionRequest,
     request: Request,
+    _user: dict[str, Any] = Depends(require_firebase_user),
 ) -> dict[str, Any]:
     transactions = get_demo_store(request)
     service = get_inference_service(request)
@@ -202,6 +206,7 @@ def record_analyst_decision(
 @app.get("/api/decisions")
 def list_analyst_decisions(
     request: Request,
+    _user: dict[str, Any] = Depends(require_firebase_user),
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
@@ -218,6 +223,7 @@ def list_analyst_decisions(
 def get_analyst_decision(
     transaction_id: str,
     request: Request,
+    _user: dict[str, Any] = Depends(require_firebase_user),
 ) -> dict[str, Any]:
     decision = get_decision_store(request).get(transaction_id)
     if decision is None:
@@ -229,6 +235,7 @@ def get_analyst_decision(
 def delete_analyst_decision(
     transaction_id: str,
     request: Request,
+    _user: dict[str, Any] = Depends(require_firebase_user),
 ) -> dict[str, str]:
     get_decision_store(request).delete(transaction_id)
     return {"transaction_id": transaction_id, "status": "deleted"}
@@ -237,6 +244,7 @@ def delete_analyst_decision(
 @app.get("/api/analytics")
 def get_analytics(
     request: Request,
+    _user: dict[str, Any] = Depends(require_firebase_user),
     period: str = Query(default="half_year", pattern="^(week|month|half_year)$"),
 ) -> dict[str, Any]:
     now = datetime.now(timezone.utc)
@@ -250,7 +258,10 @@ def get_analytics(
 
 
 @app.get("/api/dashboard")
-def get_dashboard(request: Request) -> dict[str, Any]:
+def get_dashboard(
+    request: Request,
+    _user: dict[str, Any] = Depends(require_firebase_user),
+) -> dict[str, Any]:
     queue = get_triage_queue(request, limit=30)
     now = datetime.now(timezone.utc)
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -265,6 +276,7 @@ def get_dashboard(request: Request) -> dict[str, Any]:
 @app.get("/api/triage/queue")
 def get_triage_queue(
     request: Request,
+    _user: dict[str, Any] = Depends(require_firebase_user),
     limit: int = Query(default=30, ge=1, le=100),
     scan_offset: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:aegis/core/storage/app_preferences.dart';
+
 import '../services/auth_service.dart';
 
 enum AuthFormMode {
@@ -11,14 +13,17 @@ class AuthFormViewModel extends ChangeNotifier {
   AuthFormViewModel({
     required this.mode,
     AuthService? authService,
+    AppPreferences? preferences,
     bool initialStaySignedIn = true,
   })  : _authService = authService ?? AuthService(),
+        _preferences = preferences ?? AppPreferences(),
         _staySignedIn = initialStaySignedIn;
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final AuthFormMode mode;
   final AuthService _authService;
+  final AppPreferences _preferences;
 
   String _fullName = '';
   String _email = '';
@@ -26,6 +31,7 @@ class AuthFormViewModel extends ChangeNotifier {
   bool _passwordVisible = false;
   bool _staySignedIn;
   bool _isLoading = false;
+  bool _disposed = false;
 
   String? _fullNameError;
   String? _emailError;
@@ -49,7 +55,7 @@ class AuthFormViewModel extends ChangeNotifier {
     _fullName = value;
     _fullNameError = null;
     _noticeMessage = null;
-    if (shouldNotify) notifyListeners();
+    if (shouldNotify) _notify();
   }
 
   void setEmail(String value) {
@@ -57,7 +63,7 @@ class AuthFormViewModel extends ChangeNotifier {
     _email = value;
     _emailError = null;
     _noticeMessage = null;
-    if (shouldNotify) notifyListeners();
+    if (shouldNotify) _notify();
   }
 
   void setPassword(String value) {
@@ -65,43 +71,46 @@ class AuthFormViewModel extends ChangeNotifier {
     _password = value;
     _passwordError = null;
     _noticeMessage = null;
-    if (shouldNotify) notifyListeners();
+    if (shouldNotify) _notify();
   }
 
   void togglePasswordVisibility() {
     _passwordVisible = !_passwordVisible;
-    notifyListeners();
+    _notify();
   }
 
   void setStaySignedIn(bool value) {
     if (_staySignedIn == value) return;
     _staySignedIn = value;
-    notifyListeners();
+    _notify();
   }
 
   Future<bool> submitCredentials() async {
     if (_isLoading) return false;
 
     if (!_validate()) {
-      notifyListeners();
+      _notify();
       return false;
     }
 
     _isLoading = true;
     _noticeMessage = null;
-    notifyListeners();
+    _notify();
 
     try {
+      await _preferences.setStaySignedIn(_staySignedIn);
       if (mode == AuthFormMode.signUp) {
         await _authService.signUp(
           fullName: _fullName.trim(),
           email: _email.trim(),
           password: _password,
+          staySignedIn: _staySignedIn,
         );
       } else {
         await _authService.signIn(
           email: _email.trim(),
           password: _password,
+          staySignedIn: _staySignedIn,
         );
       }
       return true;
@@ -113,7 +122,7 @@ class AuthFormViewModel extends ChangeNotifier {
       return false;
     } finally {
       _isLoading = false;
-      notifyListeners();
+      _notify();
     }
   }
 
@@ -149,6 +158,16 @@ class AuthFormViewModel extends ChangeNotifier {
   void requestCompanySso() {
     if (_isLoading) return;
     _noticeMessage = 'Company SSO is not connected in this build.';
-    notifyListeners();
+    _notify();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

@@ -10,10 +10,13 @@ import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_bottom_nav.dart';
 
 import '../../../activity/presentation/screens/activity_screen.dart';
+import '../../../auth/data/services/auth_service.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../data/models/triage_models.dart';
 import '../../data/data_sources/triage_queue_data_source.dart';
+import '../../data/repositories/today_dashboard_repository.dart';
+import '../../data/view_model/today_dashboard_view_model.dart';
 import '../widgets/today_widgets.dart';
 import 'case_details_screen.dart';
 import 'triage_screen.dart';
@@ -23,9 +26,11 @@ class TodayScreen extends StatefulWidget {
   const TodayScreen({
     super.key,
     this.dashboardDataSource,
+    this.authService,
   });
 
   final TriageQueueDataSource? dashboardDataSource;
+  final AuthService? authService;
 
   static void open(BuildContext context) {
     final navigator = Navigator.of(context);
@@ -57,7 +62,7 @@ class _TodayScreenState extends State<TodayScreen> {
   static final Set<Route<dynamic>> _activeRoutes = <Route<dynamic>>{};
   late final TriageQueueDataSource _dashboardDataSource;
   late final bool _ownsDashboardDataSource;
-  TodayDashboardSnapshot? _dashboard;
+  late final TodayDashboardViewModel _dashboardViewModel;
   Route<dynamic>? _route;
 
   @override
@@ -66,18 +71,17 @@ class _TodayScreenState extends State<TodayScreen> {
     _ownsDashboardDataSource = widget.dashboardDataSource == null;
     _dashboardDataSource =
         widget.dashboardDataSource ?? TriageQueueDataSource();
+    _dashboardViewModel = TodayDashboardViewModel(
+      repository: TodayDashboardRepository(dataSource: _dashboardDataSource),
+    );
+    _dashboardViewModel.addListener(_onDashboardChanged);
     unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
-    unawaited(_loadDashboard());
+    unawaited(_dashboardViewModel.load());
   }
 
-  Future<void> _loadDashboard() async {
-    try {
-      final result = await _dashboardDataSource.getDashboard();
-      if (mounted) setState(() => _dashboard = result);
-    } catch (_) {
-      if (mounted) setState(() => _dashboard = null);
-    }
+  void _onDashboardChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -101,6 +105,8 @@ class _TodayScreenState extends State<TodayScreen> {
       _activeRoutes.remove(_route);
       _route = null;
     }
+    _dashboardViewModel.removeListener(_onDashboardChanged);
+    _dashboardViewModel.dispose();
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     if (_ownsDashboardDataSource) _dashboardDataSource.dispose();
     super.dispose();
@@ -112,7 +118,9 @@ class _TodayScreenState extends State<TodayScreen> {
         builder: (_) => TriageScreen(dataSource: _dashboardDataSource),
       ),
     );
-    if (mounted) await _loadDashboard();
+    if (mounted) {
+      await _dashboardViewModel.load(showLoading: false);
+    }
   }
 
   void _openActivity(BuildContext context) {
@@ -134,7 +142,7 @@ class _TodayScreenState extends State<TodayScreen> {
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const SettingsScreen(),
+        builder: (_) => SettingsScreen(authService: widget.authService),
       ),
     );
   }
@@ -167,15 +175,17 @@ class _TodayScreenState extends State<TodayScreen> {
     BuildContext context,
     TodayAttentionEntry entry,
   ) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final decision = entry.opensVerification
-        ? await Navigator.of(context).push<TriageDecision>(
+        ? await navigator.push<TriageDecision>(
             MaterialPageRoute<TriageDecision>(
               builder: (_) => VerificationScreen(
                 triageCase: entry.triageCase,
               ),
             ),
           )
-        : await Navigator.of(context).push<TriageDecision>(
+        : await navigator.push<TriageDecision>(
             MaterialPageRoute<TriageDecision>(
               builder: (_) => CaseDetailsScreen(
                 triageCase: entry.triageCase,
@@ -184,25 +194,27 @@ class _TodayScreenState extends State<TodayScreen> {
           );
 
     if (!mounted || decision == null) return;
-    try {
-      await _dashboardDataSource.recordDecision(entry.triageCase.id, decision);
-      await _loadDashboard();
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Could not save this decision: ${error.toString().replaceFirst('Exception: ', '')}',
-          ),
+    final saved = await _dashboardViewModel.recordDecision(
+      entry.triageCase.id,
+      decision,
+    );
+    if (!mounted || saved) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          _dashboardViewModel.lastActionError ??
+              'Could not save this decision. Please try again.',
         ),
-      );
-    }
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final scale = AppResponsive.scale(context, 1);
     final pagePadding = AppResponsive.pagePadding(context);
+    final status = _dashboardViewModel.status;
+    final dashboard = _dashboardViewModel.snapshot;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -229,20 +241,43 @@ class _TodayScreenState extends State<TodayScreen> {
                           onTapProfile: () => _openSettings(context),
                           onTapNotifications: _showNotificationsUnavailable,
                         ),
+                        if (status == TodayDashboardStatus.loading) ...[
+                          SizedBox(height: scale * 10),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(99),
+                            child: const LinearProgressIndicator(
+                              key: ValueKey('today-dashboard-loading'),
+                              minHeight: 3,
+                              color: AppColors.teal,
+                              backgroundColor: AppColors.border,
+                            ),
+                          ),
+                        ],
+                        if (status == TodayDashboardStatus.error) ...[
+                          SizedBox(height: scale * 12),
+                          TodayDashboardErrorCard(
+                            scale: scale,
+                            message: _dashboardViewModel.errorMessage ??
+                                'The dashboard could not be loaded.',
+                            onRetry: () => unawaited(
+                              _dashboardViewModel.load(),
+                            ),
+                          ),
+                        ],
                         SizedBox(height: scale * 17.56),
                         QueueCard(
                           scale: scale,
-                          queueCount: _dashboard?.queueCount,
+                          queueCount: dashboard?.queueCount,
                           onStartTriage: () => _openTriageQueue(context),
                         ),
                         SizedBox(height: scale * 13.17),
                         TodayStatistics(
                           scale: scale,
-                          fraudValue: _dashboard == null
+                          fraudValue: dashboard == null
                               ? '—'
-                              : '\$ ${_dashboard!.confirmedFraudValue.toStringAsFixed(0)}',
-                          reviewedCount: _dashboard?.reviewedCount,
-                          otpSentCount: _dashboard?.otpSentCount,
+                              : '\$ ${dashboard.confirmedFraudValue.toStringAsFixed(0)}',
+                          reviewedCount: dashboard?.reviewedCount,
+                          otpSentCount: dashboard?.otpSentCount,
                         ),
                         SizedBox(height: scale * 19.76),
                         NeedsAttentionHeader(
@@ -252,7 +287,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         SizedBox(height: scale * 10.97),
                         NeedsAttentionCard(
                           scale: scale,
-                          entries: _dashboard?.attentionEntries ?? const [],
+                          entries: dashboard?.attentionEntries ?? const [],
                           onSelectEntry: (entry) =>
                               _openAttentionEntry(context, entry),
                         ),

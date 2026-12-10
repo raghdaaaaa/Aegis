@@ -176,7 +176,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
       await tester.pumpAndSettle();
-      expect(find.byType(LoginScreen), findsOneWidget);
+      // SettingsScreen must not bypass AuthGate by pushing a login route.
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.byType(LoginScreen), findsNothing);
     });
 
     testWidgets('opens profile details instead of Model Health from the profile card',

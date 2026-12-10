@@ -37,9 +37,12 @@ void main() {
       expect(find.text('Work email'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
       expect(
-          find.text(
-              'Sessions lock after 10 minutes idle. Every decision is logged.'),
-          findsOneWidget);
+        find.text(
+          'Sign-in is protected by Firebase Authentication. '
+          'Every analyst decision is recorded.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('logo respects a top display cutout', (tester) async {

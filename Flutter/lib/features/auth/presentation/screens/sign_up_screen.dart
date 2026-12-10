@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:aegis/core/storage/app_preferences.dart';
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_button.dart';
 
-import '../../../triage/presentation/screens/today_screen.dart';
+import '../../data/services/auth_service.dart';
 import '../../data/view_model/auth_form_view_model.dart';
 import '../widgets/auth_shared_widgets.dart';
 import 'login_screen.dart';
@@ -18,10 +19,14 @@ class SignUpScreen extends StatefulWidget {
   const SignUpScreen({
     super.key,
     this.viewModel,
+    this.authService,
+    this.preferences,
     this.openedFromLogin = false,
   });
 
   final AuthFormViewModel? viewModel;
+  final AuthService? authService;
+  final AppPreferences? preferences;
   final bool openedFromLogin;
 
   @override
@@ -40,7 +45,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void initState() {
     super.initState();
     _ownsViewModel = widget.viewModel == null;
-    _viewModel = widget.viewModel ?? AuthFormViewModel(mode: AuthFormMode.signUp);
+    _viewModel = widget.viewModel ??
+        AuthFormViewModel(
+          mode: AuthFormMode.signUp,
+          authService: widget.authService,
+          preferences: widget.preferences,
+        );
     _fullNameController = TextEditingController(text: _viewModel.fullName);
     _emailController = TextEditingController(text: _viewModel.email);
     _passwordController = TextEditingController(text: _viewModel.password);
@@ -71,9 +81,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   Future<void> _submitCreateAccount() async {
     FocusScope.of(context).unfocus();
-    final created = await _viewModel.submitCredentials();
-    if (!mounted || !created) return;
-    TodayScreen.open(context);
+    await _viewModel.submitCredentials();
   }
 
   void _requestCompanySso() {
@@ -88,7 +96,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const LoginScreen(openedFromSignUp: true),
+        builder: (_) => LoginScreen(
+          openedFromSignUp: true,
+          authService: widget.authService,
+          preferences: widget.preferences,
+        ),
       ),
     );
   }
@@ -218,7 +230,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                       child: const SessionSecurityNote(
                         message:
-                            'Sessions lock after 15 minutes idle. Every session is logged.',
+                            'Sign-in is protected by Firebase Authentication. Every analyst decision is recorded.',
                       ),
                     ),
                   ],

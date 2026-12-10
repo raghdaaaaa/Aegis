@@ -1,5 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
@@ -9,29 +7,37 @@ import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
 import '../widgets/settings_widgets.dart';
-import '../../../auth/presentation/screens/login_screen.dart';
+import '../../../auth/data/models/auth_user.dart';
+import '../../../auth/data/services/auth_service.dart';
 import '../../../model_health/presentation/screens/model_health_screen.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 import '../../data/models/settings_models.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({
+    super.key,
+    this.authService,
+  });
+
+  final AuthService? authService;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  late final AuthService _authService;
   late final AnalystProfile _profile;
+  bool _isSigningOut = false;
 
   @override
   void initState() {
     super.initState();
-    _profile = _currentUserProfile();
+    _authService = widget.authService ?? AuthService();
+    _profile = _profileFor(_authService.currentUser);
   }
 
-  AnalystProfile _currentUserProfile() {
-    final user = Firebase.apps.isEmpty ? null : FirebaseAuth.instance.currentUser;
+  AnalystProfile _profileFor(AuthUser? user) {
     final name = user?.displayName?.trim() ?? '';
     final email = user?.email?.trim() ?? '';
     final initials = name.isNotEmpty
@@ -100,6 +106,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _confirmSignOut() async {
+    if (_isSigningOut) return;
     final shouldSignOut = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -127,18 +134,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     if (!mounted || shouldSignOut != true) return;
-    if (Firebase.apps.isNotEmpty) {
-      await FirebaseAuth.instance.signOut();
+
+    setState(() => _isSigningOut = true);
+    try {
+      await _authService.signOut();
+    } on AuthServiceException catch (error) {
       if (!mounted) return;
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      setState(() => _isSigningOut = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+      return;
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isSigningOut = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Sign-out could not be completed. Please try again.'),
+        ),
+      );
       return;
     }
 
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const LoginScreen(),
-      ),
-    );
+    if (!mounted) return;
+    setState(() => _isSigningOut = false);
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.popUntil((route) => route.isFirst);
+    }
   }
 
   @override
@@ -248,13 +271,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SizedBox(height: scale * 14),
                   Center(
                     child: TextButton.icon(
-                      onPressed: _confirmSignOut,
+                      onPressed: _isSigningOut ? null : _confirmSignOut,
                       icon: const Icon(
                         Icons.logout_rounded,
                         size: 16,
                         color: AppColors.red,
                       ),
-                      label: const Text('Sign out'),
+                      label: Text(_isSigningOut ? 'Signing out...' : 'Sign out'),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.red,
                         textStyle: AppTypography.label.copyWith(

@@ -53,7 +53,15 @@ From `Aegis/ML`, start the API with the project's virtual environment:
 .venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-The API loads `FraudInferenceService` and its model artifacts once at startup. `GET /health` returns `{"status":"ok"}` when the API is running. `POST /predict` accepts the JSON request shown below and returns the service's prediction result. Both the current transaction and each history row are validated against the raw transaction fields; `card_history` is required but may be empty. When historical features are required, callers must supply the complete set of earlier transactions belonging to the same card. The API cannot determine whether a card is genuinely new or verify that the supplied history is complete. Invalid request data or service validation errors return HTTP 422; unexpected inference failures return HTTP 500.
+The API loads `FraudInferenceService` and its model artifacts once at startup. `GET /health` returns `{"status":"ok"}` when the API is running. `GET /api/status` is also public for readiness. All other routes, including `/predict`, `/demo/*`, `/api/decisions`, `/api/analytics`, `/api/dashboard`, and `/api/triage/queue`, require a Firebase ID token:
+
+```http
+Authorization: Bearer <Firebase ID token>
+```
+
+The token is verified with the Firebase Admin SDK. Configure one of `FIREBASE_CREDENTIALS_JSON`, `FIREBASE_CREDENTIALS`, `GOOGLE_APPLICATION_CREDENTIALS`, or platform Application Default Credentials. Missing or invalid tokens return `401`; a server without credentials returns `503` rather than allowing unauthenticated access. Never commit service-account credentials. See [DEPLOYMENT.md](../DEPLOYMENT.md) for the full environment list.
+
+`POST /predict` accepts the JSON request shown below and returns the service's prediction result. Both the current transaction and each history row are validated against the raw transaction fields; `card_history` is required but may be empty. When historical features are required, callers must supply the complete set of earlier transactions belonging to the same card. The API cannot determine whether a card is genuinely new or verify that the supplied history is complete. Invalid request data or service validation errors return HTTP 422; unexpected inference failures return HTTP 500.
 
 ### JSON input
 
@@ -146,3 +154,5 @@ The FastAPI service also exposes the analyst workflow:
 Decisions are stored in SQLite at `$AEGIS_ML_DIR/data/analyst_decisions.sqlite3`. In Railway, `AEGIS_ML_DIR=/app/assets`, which is already mounted to the persistent `aegis-dataset` volume. SQLite is part of Python's standard library, so no additional database service or package is required.
 
 These endpoints operate on the project's demo transaction dataset. They do not represent a live bank feed. The OTP screen remains a local preview because no SMS provider or cardholder phone-number source is configured. The analytics report confirmed fraud transaction value; it does not estimate financial savings or operating costs.
+
+Authentication failures are intentionally generic: the API returns `401` for missing, malformed, expired, or otherwise invalid Firebase ID tokens and does not echo verifier exception details. Automated tests replace the verifier with a fake, so they never need real Firebase credentials or live accounts.

@@ -6,7 +6,12 @@ import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {
+    // Keep the app usable for onboarding and show safe auth errors at sign-in
+    // when platform Firebase configuration is missing or invalid.
+  }
   runApp(const AegisApp());
 }
 

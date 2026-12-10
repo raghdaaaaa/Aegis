@@ -1,3 +1,4 @@
+import 'package:aegis/core/errors/app_exceptions.dart';
 import 'package:aegis/features/payment_check/data/data_sources/demo_transaction_data_source.dart';
 import 'package:aegis/features/payment_check/data/models/demo_transaction_models.dart';
 import 'package:aegis/features/triage/data/models/triage_models.dart';
@@ -33,39 +34,47 @@ class TriageQueueDataSource {
 
 
   Future<TodayDashboardSnapshot> getDashboard() async {
-    final payload = await _transactions.getDashboard();
-    final stats = payload['stats'] as Map<String, dynamic>;
-    final rawEntries = payload['needs_attention'] as List<dynamic>;
-    final entries = rawEntries.map((raw) {
-      final prediction = DemoPrediction.fromJson(raw as Map<String, dynamic>);
-      final triageCase = _toTriageCase(prediction);
-      final words = triageCase.merchant
-          .trim()
-          .split(RegExp(r'\s+'))
-          .where((word) => word.isNotEmpty)
-          .toList();
-      final initials = words.isEmpty
-          ? 'TX'
-          : words.take(2).map((word) => word[0].toUpperCase()).join();
-      return TodayAttentionEntry(
-        triageCase: triageCase,
-        initials: initials,
-        displayMerchant: triageCase.merchant,
-        displayDescription:
-            '${triageCase.amountLabel} · ${triageCase.category}',
-        displayStatus: 'Review',
-        level: TriageSignalLevel.critical,
-      );
-    }).toList();
+    try {
+      final payload = await _transactions.getDashboard();
+      final stats = payload['stats'] as Map<String, dynamic>;
+      final rawEntries = payload['needs_attention'] as List<dynamic>;
+      final entries = rawEntries.map((raw) {
+        final prediction = DemoPrediction.fromJson(raw as Map<String, dynamic>);
+        final triageCase = _toTriageCase(prediction);
+        final words = triageCase.merchant
+            .trim()
+            .split(RegExp(r'\s+'))
+            .where((word) => word.isNotEmpty)
+            .toList();
+        final initials = words.isEmpty
+            ? 'TX'
+            : words.take(2).map((word) => word[0].toUpperCase()).join();
+        return TodayAttentionEntry(
+          triageCase: triageCase,
+          initials: initials,
+          displayMerchant: triageCase.merchant,
+          displayDescription:
+              '${triageCase.amountLabel} · ${triageCase.category}',
+          displayStatus: 'Review',
+          level: TriageSignalLevel.critical,
+        );
+      }).toList();
 
-    return TodayDashboardSnapshot(
-      queueCount: payload['queue_count'] as int,
-      confirmedFraudValue:
-          (stats['confirmed_fraud_value'] as num).toDouble(),
-      reviewedCount: stats['reviewed_count'] as int,
-      otpSentCount: stats['otp_sent_count'] as int,
-      attentionEntries: entries,
-    );
+      return TodayDashboardSnapshot(
+        queueCount: payload['queue_count'] as int,
+        confirmedFraudValue:
+            (stats['confirmed_fraud_value'] as num).toDouble(),
+        reviewedCount: stats['reviewed_count'] as int,
+        otpSentCount: stats['otp_sent_count'] as int,
+        attentionEntries: entries,
+      );
+    } on AppException {
+      rethrow;
+    } catch (_) {
+      throw const ResponseFormatException(
+        'The Aegis API returned an unexpected dashboard response.',
+      );
+    }
   }
 
 

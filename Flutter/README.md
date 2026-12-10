@@ -31,6 +31,24 @@ The app uses a feature-first structure:
 - `features/model_health/`: API and model readiness.
 - `features/settings/`: analyst preferences and session settings.
 
+## Authentication and routing
+
+- Firebase email/password authentication is the only enabled identity provider. Company SSO is intentionally unavailable until a real provider is configured.
+- `AuthGate` is the single routing authority. It chooses `OnboardingScreen`, `LoginScreen`, or `TodayScreen` from persisted onboarding completion plus Firebase auth state. Login and sign-up screens never push `TodayScreen` themselves.
+- Onboarding completion is stored in `shared_preferences`; signing out does not reset it.
+- Protected API calls use `AuthHttpClient`, which adds `Authorization: Bearer <Firebase ID token>` to every request. A request is not sent when no token is available. Tokens are never logged.
+- "Stay signed in" is honoured on web through Firebase persistence (`LOCAL` or `NONE`). Native Firebase sessions persist by default; turning the option off signs the restored session out on the next app start.
+
+## API configuration
+
+The API base URL defaults to the deployed Railway service and can be overridden at build time:
+
+```powershell
+flutter run --dart-define=AEGIS_API_BASE_URL=http://10.0.2.2:8000
+```
+
+Firebase client configuration is not committed. Supply the platform files (`android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`, and the web options) locally or through CI secrets.
+
 ## Data and integration boundaries
 
 - Transaction examples come from the project's public fraud benchmark dataset. They are not a live bank feed.

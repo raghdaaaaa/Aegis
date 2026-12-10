@@ -63,7 +63,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 64),
                     child: Text(
-                      "Loading today's queue...",
+                      "Preparing your workspace...",
                       style: AppTypography.caption.copyWith(
                         color: const Color.fromARGB(128, 255, 255, 255),
                         letterSpacing: 0,
