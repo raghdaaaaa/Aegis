@@ -114,7 +114,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       timeLabel: time,
       amountLabel: '\$ ${transaction.amount.toStringAsFixed(2)}',
       action: null,
-      decisionLabel: 'Unreviewed',
+      decisionLabel: 'Decision unavailable',
       status: ActivityStatus.neutral,
     );
   }
