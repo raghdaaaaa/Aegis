@@ -141,12 +141,16 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Settings'), findsOneWidget);
-        expect(find.text('Aegis analyst'), findsOneWidget);
-        expect(find.text('Model health'), findsOneWidget);
+        expect(find.text('Fraud Analyst'), findsOneWidget);
+        expect(find.text('Decision costs'), findsOneWidget);
+        expect(find.text('OTP cost'), findsOneWidget);
+        expect(find.text('OTP stops'), findsOneWidget);
+        expect(find.text('Review cost'), findsOneWidget);
+        expect(find.text('Notifications'), findsOneWidget);
+        expect(find.text('Cases over $1,000 at risk'), findsOneWidget);
+        expect(find.text('Expired OTPs'), findsOneWidget);
+        expect(find.text('Daily summary'), findsOneWidget);
         expect(find.text('Sign out'), findsOneWidget);
-        expect(find.text('Decision costs'), findsNothing);
-        expect(find.text('OTP cost'), findsNothing);
-        expect(find.text('Expired OTPs'), findsNothing);
       }
     });
 
@@ -179,22 +183,16 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
     });
 
-    testWidgets('opens profile details instead of Model Health from the profile card',
+    testWidgets('profile card opens Model Health as in the Figma flow',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Aegis analyst'));
+      await tester.tap(find.text('Fraud Analyst'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Profile'), findsOneWidget);
-      expect(find.textContaining('signed-in account'), findsOneWidget);
-      expect(find.byType(ModelHealthScreen), findsNothing);
-
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
-      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.byType(ModelHealthScreen), findsOneWidget);
     });
   });
 
