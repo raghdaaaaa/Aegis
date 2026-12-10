@@ -4,6 +4,9 @@ import 'package:aegis/features/activity/data/models/activity_models.dart';
 import 'package:aegis/features/activity/data/view_model/activity_view_model.dart';
 import 'package:aegis/features/activity/presentation/screens/activity_screen.dart';
 import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
+import 'package:aegis/features/payment_check/data/data_sources/demo_transaction_data_source.dart';
+import 'package:aegis/features/payment_check/data/models/demo_transaction_models.dart';
+import 'package:aegis/features/payment_check/data/view_model/demo_transaction_view_model.dart';
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
 import 'fixtures/triage_test_data.dart';
@@ -107,10 +110,12 @@ void main() {
 
     testWidgets('shows an empty state before the API provides transactions', (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: ActivityScreen()));
+      final viewModel = ActivityViewModel();
+      addTearDown(viewModel.dispose);
+      await tester.pumpWidget(MaterialApp(home: ActivityScreen(viewModel: viewModel)));
       await tester.pumpAndSettle();
       expect(find.text('Activity'), findsNWidgets(2));
-      expect(find.text('Could not load transactions'), findsOneWidget);
+      expect(find.text('No transactions yet'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -196,14 +201,21 @@ void main() {
       ]) {
         await _setViewport(tester, size);
         await tester.pumpWidget(
-          MaterialApp(home: CheckPaymentScreen(key: ValueKey(size))),
+          MaterialApp(
+            home: CheckPaymentScreen(
+              key: ValueKey(size),
+              viewModel: DemoTransactionViewModel(
+                dataSource: _EmptyDemoTransactionDataSource(),
+              ),
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
         expect(find.text('Check a payment'), findsOneWidget);
         expect(find.textContaining('Choose a transaction from the test dataset'), findsOneWidget);
-        expect(find.textContaining('The API retrieves the selected card history'), findsOneWidget);
+        expect(find.textContaining('Earlier card transactions are retrieved from fraudTrain.csv.'), findsOneWidget);
         expect(find.text('Select transaction'), findsOneWidget);
         expect(find.text('Get decision'), findsOneWidget);
       }
@@ -212,11 +224,17 @@ void main() {
     testWidgets('shows the API empty state and disables decision without a selection',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: CheckPaymentScreen()));
+      final viewModel = DemoTransactionViewModel(
+        dataSource: _EmptyDemoTransactionDataSource(),
+      );
+      addTearDown(viewModel.dispose);
+      await tester.pumpWidget(
+        MaterialApp(home: CheckPaymentScreen(viewModel: viewModel)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Select transaction'), findsOneWidget);
-      expect(find.textContaining('Request failed (400)'), findsOneWidget);
+      expect(find.text('No benchmark transactions are available.'), findsOneWidget);
       final decisionButton = tester.widget<FilledButton>(
         find.ancestor(
           of: find.text('Get decision'),
@@ -337,4 +355,14 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+class _EmptyDemoTransactionDataSource extends DemoTransactionDataSource {
+  @override
+  Future<List<DemoTransaction>> getTransactions({
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    return [];
+  }
 }
