@@ -8,7 +8,7 @@ import 'package:aegis/features/payment_check/data/data_sources/demo_transaction_
 import 'package:aegis/features/payment_check/data/models/demo_transaction_models.dart';
 import 'package:aegis/features/payment_check/data/view_model/demo_transaction_view_model.dart';
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
-import 'package:aegis/features/payment_check/presentation/screens/decision_screen.dart';
+import 'package:aegis/features/payment_check/presentation/screens/demo_decision_screen.dart';
 import 'package:aegis/features/savings/data/models/savings_models.dart';
 import 'package:aegis/features/savings/data/view_model/savings_view_model.dart';
 import 'package:aegis/features/savings/presentation/screens/savings_screen.dart';
@@ -21,9 +21,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('DecisionScreen', () {
-    testWidgets('renders the empty decision state without overflow',
+  group('DemoDecisionScreen', () {
+    testWidgets('renders the prediction returned by the API across viewports',
         (tester) async {
+      final result = DemoPrediction(
+        transaction: DemoTransaction(
+          id: 'tx-1',
+          merchant: 'Example Store',
+          category: 'grocery_pos',
+          amount: 120.5,
+          dateTime: DateTime(2020, 6, 21, 12, 14),
+          card: '•••• 1234',
+        ),
+        isFraud: true,
+        selectedSystem: 'xgboost',
+        rawProbability: 0.91,
+        calibratedSupervisedProbability: 0.88,
+        calibratedAnomalyProbability: 0.82,
+        calibratedHybridProbability: 0.86,
+        threshold: 0.5,
+        transactionIndex: 4,
+      );
+
       for (final size in const [
         Size(320, 480),
         Size(360, 799),
@@ -31,21 +50,27 @@ void main() {
       ]) {
         await _setViewport(tester, size);
         await tester.pumpWidget(
-          MaterialApp(home: DecisionScreen(key: ValueKey(size))),
+          MaterialApp(
+            home: DemoDecisionScreen(key: ValueKey(size), result: result),
+          ),
         );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Decision'), findsOneWidget);
-        expect(find.text('No decision available'), findsOneWidget);
-        expect(
-          find.text('Decision details will appear here after the API responds.'),
-          findsOneWidget,
-        );
+        expect(find.text('Potential fraud detected'), findsOneWidget);
+        expect(find.text('Example Store'), findsOneWidget);
+        expect(find.text('Fraud probability'), findsOneWidget);
+        expect(find.text('91.00%'), findsOneWidget);
+        expect(find.text('Decision threshold'), findsOneWidget);
+        expect(find.text('50.00%'), findsOneWidget);
+        expect(find.text('XGBOOST'), findsOneWidget);
+        expect(find.text('Model scores'), findsOneWidget);
         expect(find.text('Check another'), findsOneWidget);
       }
     });
+  });
 
+  group('CheckPaymentScreen', () {
     testWidgets('CheckPaymentScreen shows the empty API state without a selection',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
