@@ -181,34 +181,3 @@ class SavingsAnalytics {
   static String _count(int? value) => value?.toString() ?? '—';
 }
 
-String _formatCurrency(double value, {int decimalPlaces = 0}) {
-  final parts = value.toStringAsFixed(decimalPlaces).split('.');
-  final digits = parts.first;
-  final formatted = StringBuffer(r';
-  for (var index = 0; index < digits.length; index++) {
-    if (index > 0 && (digits.length - index) % 3 == 0) {
-      formatted.write(',');
-    }
-    formatted.write(digits[index]);
-  }
-  if (decimalPlaces > 0) {
-    formatted
-      ..write('.')
-      ..write(parts.last);
-  }
-  return formatted.toString();
-}
-);
-  for (var index = 0; index < digits.length; index++) {
-    if (index > 0 && (digits.length - index) % 3 == 0) {
-      formatted.write(',');
-    }
-    formatted.write(digits[index]);
-  }
-  if (decimalPlaces > 0) {
-    formatted
-      ..write('.')
-      ..write(parts.last);
-  }
-  return formatted.toString();
-}
