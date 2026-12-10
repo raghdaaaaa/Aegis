@@ -4,8 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/triage_models.dart';
 
-/// Client-side ViewModel managing OTP countdown, expiration, resend, and
-/// escalation states for a verification session.
+/// Manages the local OTP preview countdown, expiration, and review states.
 class VerificationViewModel extends ChangeNotifier {
   VerificationViewModel({
     required TriageCase triageCase,
