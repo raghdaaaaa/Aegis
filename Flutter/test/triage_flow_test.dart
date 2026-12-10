@@ -328,7 +328,7 @@ class _TestTriageQueueDataSource extends TriageQueueDataSource {
       queueCount: 3,
       confirmedFraudValue: 0,
       reviewedCount: 0,
-      otpSentCount: 0,
+      otpPreviewCount: 0,
       attentionEntries: TriageTestData.attentionEntries,
     );
   }
