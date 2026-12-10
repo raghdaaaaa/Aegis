@@ -50,7 +50,7 @@ class VerificationStatusCard extends StatelessWidget {
     final subtitle = switch (status) {
       VerificationStatus.waiting => resendCount > 0
           ? 'Code timer reset locally ($resendCount×) — no SMS backend connected'
-          : 'One-time code sent by SMS to the number on file',
+          : 'OTP step started in local preview — no SMS provider is connected',
       VerificationStatus.verified =>
         'Confirmed in local preview — no SMS backend is connected yet',
       VerificationStatus.expired =>
@@ -303,8 +303,8 @@ class VerificationProgressCard extends StatelessWidget {
     };
 
     final step3Subtitle = switch (status) {
-      VerificationStatus.waiting => 'Approve if the code is entered',
-      VerificationStatus.verified => 'Cardholder approved in local preview',
+      VerificationStatus.waiting => 'Approve only after an external verification is completed',
+      VerificationStatus.verified => 'Marked verified in local preview',
       VerificationStatus.expired => 'Verification window expired',
       VerificationStatus.escalated => 'Skipped after manual escalation',
     };
