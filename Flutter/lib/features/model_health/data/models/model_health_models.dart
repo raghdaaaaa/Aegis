@@ -184,6 +184,15 @@ class ModelHealthSummary {
       _ => evaluation.selectedSystem,
     };
 
+    final bestCvKey = evaluation.cvModels.isEmpty
+        ? null
+        : evaluation.cvModels.reduce((a, b) => a.f1 >= b.f1 ? a : b).key;
+    final selectedPrAuc = switch (evaluation.selectedSystem) {
+      'isolation_forest' => evaluation.isolationForestTestPrAuc,
+      'hybrid' => evaluation.hybridTestPrAuc,
+      _ => evaluation.xgboostTestPrAuc,
+    };
+
     return ModelHealthSummary(
       statusLabel: statusLabel,
       activeModelTitle: activeName,
@@ -199,7 +208,7 @@ class ModelHealthSummary {
           label: 'Recall',
         ),
         ModelHealthMetric(
-          valueLabel: evaluation.hybridTestPrAuc.toStringAsFixed(3),
+          valueLabel: selectedPrAuc.toStringAsFixed(3),
           label: 'PR-AUC',
         ),
       ],
@@ -232,7 +241,7 @@ class ModelHealthSummary {
               precision: _percent(row.precision),
               recall: _percent(row.recall),
               f1: _percent(row.f1),
-              isActive: row.key == activeKey,
+              isActive: row.key == bestCvKey,
             ),
           )
           .toList(),
