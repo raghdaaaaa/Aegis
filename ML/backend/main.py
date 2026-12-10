@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -9,6 +9,7 @@ from backend.services.demo_transactions import (
     TEST_PATH,
     TRAIN_PATH,
 )
+from backend.services.analyst_decisions import AnalystDecisionStore
 from backend.services.fraud_inference import (
     MODELS_DIR,
     FraudInferenceService,
@@ -39,6 +40,12 @@ class PredictionRequest(BaseModel):
 
 class DemoPredictionRequest(BaseModel):
     transaction_id: StrictStr
+
+
+class AnalystDecisionRequest(BaseModel):
+    transaction_id: StrictStr
+    decision: StrictStr
+    analyst_id: StrictStr | None = None
 
 
 MODEL_FILES = [
@@ -145,3 +152,78 @@ def predict(payload: PredictionRequest, request: Request) -> dict[str, Any]:
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+
+def get_decision_store(request: Request) -> AnalystDecisionStore:
+    store = getattr(request.app.state, "analyst_decisions", None)
+    if store is None:
+        store = AnalystDecisionStore()
+        request.app.state.analyst_decisions = store
+    return store
+
+
+@app.post("/api/decisions")
+def record_analyst_decision(
+    payload: AnalystDecisionRequest,
+    request: Request,
+) -> dict[str, Any]:
+    transactions = get_demo_store(request)
+    service = get_inference_service(request)
+    decisions = get_decision_store(request)
+    try:
+        prediction = transactions.predict(payload.transaction_id, service)
+        return decisions.record(
+            transaction_id=payload.transaction_id,
+            decision=payload.decision,
+            prediction=prediction,
+            analyst_id=payload.analyst_id,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Transaction ID was not found") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/analytics")
+def get_analytics(
+    request: Request,
+    period: str = Query(default="half_year", pattern="^(week|month|half_year)$"),
+) -> dict[str, Any]:
+    now = datetime.now(timezone.utc)
+    durations = {
+        "week": timedelta(days=7),
+        "month": timedelta(days=30),
+        "half_year": timedelta(days=183),
+    }
+    result = get_decision_store(request).analytics(now - durations[period])
+    return {"period": period, **result}
+
+
+@app.get("/api/dashboard")
+def get_dashboard(request: Request) -> dict[str, Any]:
+    transactions = get_demo_store(request)
+    service = get_inference_service(request)
+    decisions = get_decision_store(request)
+    reviewed_ids = decisions.reviewed_ids()
+    needs_attention = []
+
+    for item in transactions.list_transactions(limit=30):
+        transaction_id = item["transaction_id"]
+        if transaction_id in reviewed_ids:
+            continue
+        try:
+            result = transactions.predict(transaction_id, service)
+        except (KeyError, ValueError):
+            continue
+        if result["prediction"]["is_fraud"]:
+            needs_attention.append(result)
+
+    now = datetime.now(timezone.utc)
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    stats = decisions.analytics(today_start)
+    return {
+        "queue_count": len(needs_attention),
+        "needs_attention": needs_attention[:5],
+        "stats": stats,
+    }
