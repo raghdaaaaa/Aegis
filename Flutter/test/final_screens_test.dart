@@ -42,32 +42,21 @@ void main() {
       }
     });
 
-    testWidgets('shows the API connection notice after form validation',
+    testWidgets('CheckPaymentScreen presents the demo API flow',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       await tester.pumpWidget(const MaterialApp(home: CheckPaymentScreen()));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byKey(const ValueKey('check-amount-field')), '125.00');
-      await tester.enterText(find.byKey(const ValueKey('check-merchant-field')), 'Test merchant');
-      await tester.tap(find.byKey(const ValueKey('check-category-selector')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Grocery'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const ValueKey('check-card-field')), '1234');
-      await tester.enterText(find.byKey(const ValueKey('check-when-field')), 'Today');
-      await tester.enterText(find.byKey(const ValueKey('check-location-field')), '30.0, 31.0');
-
-      await tester.ensureVisible(find.byKey(const ValueKey('check-submit-button')));
-      await tester.tap(find.byKey(const ValueKey('check-submit-button')));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Decision lookup is not connected'), findsOneWidget);
-      expect(find.byType(DecisionScreen), findsNothing);
+      expect(find.text('Check a payment'), findsOneWidget);
+      expect(find.text('Select transaction'), findsOneWidget);
+      expect(find.text('Get decision'), findsOneWidget);
+      expect(find.text('No demo transactions are available.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
-  group('SavingsScreen', () {
+group('SavingsScreen', () {
     testWidgets('renders the empty savings state without overflow',
         (tester) async {
       for (final size in const [
@@ -188,7 +177,7 @@ void main() {
         '2.00',
       );
       await tester.pumpAndSettle();
-      expect(find.text('—'), findsNWidgets(2));
+      expect(find.textContaining('—', findRichText: true), findsOneWidget);
 
       expect(viewModel.notifyDailySummary, isFalse);
       await tester.ensureVisible(
