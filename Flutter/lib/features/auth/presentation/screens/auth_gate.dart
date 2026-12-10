@@ -28,7 +28,7 @@ class AuthGate extends StatelessWidget {
               ? user.displayName!.trim()
               : user.email?.trim() ?? '';
           final parts = name
-              .split(RegExp(r'\\s+'))
+              .split(RegExp(r'\s+'))
               .where((part) => part.isNotEmpty)
               .take(2)
               .toList();
