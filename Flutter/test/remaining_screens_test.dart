@@ -56,7 +56,7 @@ void main() {
       final viewModel = TriageQueueViewModel(
         cases: [
           TriageTestData.primaryCase,
-          TriageTestData.lindBuckridgeCase,
+          TriageTestData.secondCase,
         ],
         displayTotalCount: 2,
       );
