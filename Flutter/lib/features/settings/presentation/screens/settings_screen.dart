@@ -9,7 +9,6 @@ import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
 import '../widgets/settings_widgets.dart';
-import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../model_health/presentation/screens/model_health_screen.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 import '../../data/models/settings_models.dart';
@@ -203,13 +202,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             fontSize: 15,
                             letterSpacing: -0.1,
                           ),
-                        ),
-                      ),
-                      Text(
-                        'Admin',
-                        style: AppTypography.caption.copyWith(
-                          fontSize: 10.5,
-                          letterSpacing: 0,
                         ),
                       ),
                     ],
