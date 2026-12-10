@@ -241,7 +241,7 @@ class TriageDecisionBar extends StatelessWidget {
                 width: scale * 46,
                 height: scale * 46,
                 child: Tooltip(
-                  message: 'Send OTP',
+                  message: 'Open OTP preview',
                   child: OutlinedButton(
                     onPressed: onOtp,
                     style: OutlinedButton.styleFrom(
