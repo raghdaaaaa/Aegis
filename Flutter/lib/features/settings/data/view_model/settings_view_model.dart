@@ -31,6 +31,7 @@ class SettingsViewModel extends ChangeNotifier {
   bool _dailySummary = false;
 
   AnalystProfile get profile => _profile;
+  bool get isSignedIn => _authService.currentUser != null;
   bool get highValueAlerts => _highValueAlerts;
   bool get expiredOtpAlerts => _expiredOtpAlerts;
   bool get dailySummary => _dailySummary;
