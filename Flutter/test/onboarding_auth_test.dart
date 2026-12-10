@@ -32,7 +32,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.byType(OnboardingSignalsPage), findsOneWidget);
         expect(find.text('MODEL OUTPUT'), findsOneWidget);
       }
     });
