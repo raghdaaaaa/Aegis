@@ -113,7 +113,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: AppTypography.title.copyWith(fontSize: 17),
         ),
         content: Text(
-          'End this local preview session and return to the sign-in screen?',
+          'Sign out of your Aegis account?',
           style: AppTypography.bodySmall.copyWith(color: AppColors.navy),
         ),
         actions: [
@@ -131,11 +131,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     if (!mounted || shouldSignOut != true) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const LoginScreen(),
-      ),
-    );
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not sign out: $error')),
+      );
+    }
   }
 
   @override
@@ -195,7 +198,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Decision costs',
+                          'Decision costs · local only',
                           style: AppTypography.title.copyWith(
                             fontSize: 15,
                             letterSpacing: -0.1,
@@ -253,7 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   SizedBox(height: scale * 18),
                   Text(
-                    'Notifications',
+                    'Notifications · local only',
                     style: AppTypography.title.copyWith(
                       fontSize: 15,
                       letterSpacing: -0.1,
@@ -297,7 +300,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                             ),
                             const TriageStatusPill(
-                              label: 'Not connected',
+                              label: 'View status',
                               tone: TriageTone.amber,
                               horizontalPadding: 9,
                               verticalPadding: 3,
