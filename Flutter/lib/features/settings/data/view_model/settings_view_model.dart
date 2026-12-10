@@ -62,7 +62,7 @@ class SettingsViewModel extends ChangeNotifier {
       teamSummary: 'Review team · — cases reviewed',
     );
     notifyListeners();
-    _loadReviewedCount();
+    if (user != null) _loadReviewedCount();
   }
 
   Future<void> _loadReviewedCount() async {
