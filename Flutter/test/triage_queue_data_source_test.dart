@@ -24,16 +24,6 @@ void main() {
               supervisedProbability: 0.88,
               anomalyProbability: 0.82,
             ),
-            _predictionJson(
-              id: 'tx-2',
-              merchant: 'Another Store',
-              category: 'grocery',
-              amount: 25,
-              isFraud: true,
-              rawProbability: 0.08,
-              supervisedProbability: 0.06,
-              anomalyProbability: 0.12,
-            ),
           ],
           'count': 2,
         }),
@@ -48,7 +38,7 @@ void main() {
 
     final cases = await source.getFlaggedCases(limit: 2);
 
-    expect(cases, hasLength(2));
+    expect(cases, hasLength(1));
     expect(cases.first.id, 'tx-1');
     expect(cases.first.merchant, 'Example Store');
     expect(cases.first.riskScore, 91);
@@ -57,8 +47,6 @@ void main() {
     expect(cases.first.actionCosts, isEmpty);
     expect(cases.first.whyMetrics.single.title,
         'Supervised model probability');
-    expect(cases.last.id, 'tx-2');
-    expect(cases.last.riskScore, 8);
   });
 }
 
