@@ -41,6 +41,10 @@ class PredictionRequest(BaseModel):
 
 class DemoPredictionRequest(BaseModel):
     transaction_id: StrictStr
+    amount: float | None = None
+    merchant: StrictStr | None = None
+    category: StrictStr | None = None
+    date_time: datetime | None = None
 
 
 class AnalystDecisionRequest(BaseModel):
@@ -149,6 +153,18 @@ def predict_demo_transaction(
     store = get_demo_store(request)
     service = get_inference_service(request)
     try:
+        if any(
+            value is not None
+            for value in (payload.amount, payload.merchant, payload.category, payload.date_time)
+        ):
+            return store.predict_with_overrides(
+                payload.transaction_id,
+                service,
+                amount=payload.amount,
+                merchant=payload.merchant,
+                category=payload.category,
+                date_time=payload.date_time,
+            )
         return store.predict(payload.transaction_id, service)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Transaction ID was not found") from exc
