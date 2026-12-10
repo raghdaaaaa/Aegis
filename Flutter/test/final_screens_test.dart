@@ -268,13 +268,16 @@ group('SavingsScreen', () {
       await tester.pumpAndSettle();
 
       final dashboardSource = _FakeTriageQueueDataSource();
+      final savingsViewModel = SavingsViewModel();
       addTearDown(dashboardSource.dispose);
+      addTearDown(savingsViewModel.dispose);
       unawaited(
         navigatorKey.currentState!.push(
           MaterialPageRoute<void>(
             builder: (_) => TodayScreen(
               dashboardDataSource: dashboardSource,
               backendStatusDataSource: _FakeBackendStatusDataSource(),
+              savingsScreenBuilder: (_) => SavingsScreen(viewModel: savingsViewModel),
             ),
           ),
         ),
