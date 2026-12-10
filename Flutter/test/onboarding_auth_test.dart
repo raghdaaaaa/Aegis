@@ -3,7 +3,6 @@ import 'package:aegis/features/auth/data/view_model/auth_form_view_model.dart';
 import 'package:aegis/features/auth/presentation/screens/login_screen.dart';
 import 'package:aegis/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
-import 'package:aegis/features/startup/presentation/widgets/onboarding_widgets.dart';
 import 'package:aegis/features/triage/presentation/screens/today_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
