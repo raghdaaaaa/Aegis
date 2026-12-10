@@ -12,6 +12,7 @@ import '../../../activity/presentation/screens/activity_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../data/view_model/savings_view_model.dart';
+import '../../data/data_sources/savings_data_source.dart';
 
 class SavingsScreen extends StatefulWidget {
   const SavingsScreen({
@@ -33,7 +34,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
   void initState() {
     super.initState();
     _ownsViewModel = widget.viewModel == null;
-    _viewModel = widget.viewModel ?? SavingsViewModel();
+    _viewModel = widget.viewModel ??
+        SavingsViewModel(dataSource: SavingsDataSource());
+    if (_ownsViewModel) _viewModel.load();
     _viewModel.addListener(_onViewModelChanged);
   }
 
@@ -108,10 +111,40 @@ class _SavingsScreenState extends State<SavingsScreen> {
                         SizedBox(height: scale * 14),
                         PeriodSegmentedControl(
                           selected: _viewModel.selectedPeriod,
-                          onChanged: _viewModel.selectPeriod,
+                          onChanged: (period) {
+                            _viewModel.selectPeriod(period);
+                          },
                         ),
                         SizedBox(height: scale * 14),
-                        if (snapshot == null)
+                        if (_viewModel.isLoading && snapshot == null)
+                          const Padding(
+                            padding: EdgeInsets.all(28),
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        else if (_viewModel.errorMessage != null && snapshot == null)
+                          AppCard(
+                            padding: EdgeInsets.all(scale * 20),
+                            child: Column(
+                              children: [
+                                Text(
+                                  'Could not load savings analytics',
+                                  style: AppTypography.sectionTitle,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  _viewModel.errorMessage!,
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.bodySmall,
+                                ),
+                                const SizedBox(height: 12),
+                                FilledButton(
+                                  onPressed: _viewModel.load,
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          )
+                        else if (snapshot == null)
                           AppCard(
                             padding: EdgeInsets.all(scale * 20),
                             borderRadius: AppRadii.lg,
@@ -129,7 +162,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
                                 ),
                                 const SizedBox(height: 5),
                                 Text(
-                                  'Savings metrics will appear here when the API is connected.',
+                                  'Reviewed transaction outcomes will appear here when available.',
                                   textAlign: TextAlign.center,
                                   style: AppTypography.bodySmall,
                                 ),
