@@ -135,7 +135,12 @@ class TriageCase {
   final CardHistorySummary cardHistory;
   final OtpSessionConfig otpConfig;
 
-);
+class TriageDecisionRecord {
+  const TriageDecisionRecord({
+    required this.index,
+    required this.triageCase,
+    required this.decision,
+  });
 
   final int index;
   final TriageCase triageCase;
