@@ -133,7 +133,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                           status: status,
                           remainingText: _formatDuration(_viewModel.remaining),
                           progress: _viewModel.progressFraction,
-                          resendCount: _viewModel.resendCount,
+                          previewRestartCount: _viewModel.previewRestartCount,
                           scale: scale,
                         ),
                         SizedBox(height: scale * 12),
@@ -153,7 +153,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                         VerificationProgressCard(
                           config: _viewModel.config,
                           status: status,
-                          resendCount: _viewModel.resendCount,
+                          previewRestartCount: _viewModel.previewRestartCount,
                           scale: scale,
                         ),
                       ],
@@ -170,7 +170,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                   child: VerificationBottomBar(
                     status: status,
                     scale: scale,
-                    onResend: _viewModel.resendCode,
+                    onRestartPreview: _viewModel.restartPreview,
                     onEscalate: _viewModel.escalateNow,
                     onCompleteVerified: () =>
                         _finishWithResult(TriageDecision.legit),
