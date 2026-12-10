@@ -130,7 +130,7 @@ group('SavingsScreen', () {
   });
 
   group('ModelHealthScreen', () {
-    testWidgets('renders metrics, outcomes, and comparison table without overflow',
+    testWidgets('renders live backend status without placeholder model metrics',
         (tester) async {
       for (final size in const [
         Size(320, 480),
