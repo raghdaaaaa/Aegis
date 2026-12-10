@@ -1,6 +1,6 @@
 enum TriageSignalLevel { neutral, positive, warning, critical }
 
-enum TriageDecision { legit, fraud, otpSent, escalated }
+enum TriageDecision { legit, fraud, otpPreview, escalated }
 
 enum VerificationStatus { waiting, verified, expired, escalated }
 
