@@ -26,7 +26,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.byType(OnboardingProtectPage), findsOneWidget);
+        expect(find.textContaining('Review suspicious'), findsOneWidget);
 
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
