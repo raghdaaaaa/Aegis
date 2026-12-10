@@ -13,7 +13,7 @@ class BackendStatusDataSource {
 
   Future<BackendStatus> getStatus() async {
     final uri = Uri.parse('${ApiConfig.baseUrl}/api/status');
-    final response = await (_client == null ? http.get(uri) : _client!.get(uri))
+    final response = await (_client == null ? http.get(uri) : _client.get(uri))
         .timeout(const Duration(seconds: 12));
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
