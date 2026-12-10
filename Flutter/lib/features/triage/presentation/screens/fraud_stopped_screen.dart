@@ -49,7 +49,7 @@ class FraudStoppedScreen extends StatelessWidget {
                       children: [
                         FraudHeroCard(triageCase: triageCase, scale: scale),
                         SizedBox(height: scale * 14),
-                        FollowUpChecklistCard(scale: scale),
+                        FraudActionNoticeCard(scale: scale),
                         SizedBox(height: scale * 12),
                       ],
                     ),
