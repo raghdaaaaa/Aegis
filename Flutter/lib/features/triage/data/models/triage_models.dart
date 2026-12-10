@@ -102,7 +102,7 @@ class OtpSessionConfig {
   const OtpSessionConfig({
     required this.flaggedTitle,
     required this.flaggedSubtitle,
-    required this.codeSentSubtitle,
+    required this.providerStatusLabel,
     required this.initialRemaining,
     required this.totalDuration,
     this.initialStatus = VerificationStatus.waiting,
@@ -110,7 +110,7 @@ class OtpSessionConfig {
 
   final String flaggedTitle;
   final String flaggedSubtitle;
-  final String codeSentSubtitle;
+  final String providerStatusLabel;
   final Duration initialRemaining;
   final Duration totalDuration;
   final VerificationStatus initialStatus;
@@ -195,13 +195,13 @@ class TodayDashboardSnapshot {
     required this.queueCount,
     required this.confirmedFraudValue,
     required this.reviewedCount,
-    required this.otpSentCount,
+    required this.otpPreviewCount,
     required this.attentionEntries,
   });
 
   final int queueCount;
   final double confirmedFraudValue;
   final int reviewedCount;
-  final int otpSentCount;
+  final int otpPreviewCount;
   final List<TodayAttentionEntry> attentionEntries;
 }
