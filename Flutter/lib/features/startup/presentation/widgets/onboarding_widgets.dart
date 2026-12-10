@@ -48,8 +48,8 @@ class OnboardingProtectPage extends StatelessWidget {
   }
 }
 
-class OnboardingCostPage extends StatelessWidget {
-  const OnboardingCostPage({required this.scale});
+class OnboardingSignalsPage extends StatelessWidget {
+  const OnboardingSignalsPage({required this.scale});
 
   final double scale;
 
