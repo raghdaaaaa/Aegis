@@ -1,13 +1,13 @@
 # Aegis - Machine Learning
 
-This folder contains the fraud-detection notebook, source datasets, and generated model artifacts.
+This folder contains the fraud-detection notebook, benchmark datasets, generated model artifacts, and the FastAPI backend.
 
 ## Folder layout
 
 - `dataset/`: `fraudTrain.csv` and `fraudTest.csv` source data.
 - `notebooks/`: original exploratory/training notebook.
 - `models/`: generated `.pkl` model artifacts.
-- `backend/`: reserved for the FastAPI integration.
+- `backend/`: FastAPI inference API, dataset endpoints, dashboard analytics, and persistent analyst decisions.
 
 ## Environment setup
 
