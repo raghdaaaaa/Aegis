@@ -76,12 +76,12 @@ void main() {
     expect(cases, hasLength(1));
     expect(cases.single.id, 'tx-1');
     expect(cases.single.merchant, 'Example Store');
-    expect(cases.single.riskScore, 86);
+    expect(cases.single.riskScore, 91);
     expect(cases.single.anomalyScore, 0.82);
     expect(cases.single.fraudPatternScore, 0.88);
     expect(cases.single.actionCosts, isEmpty);
     expect(cases.single.whyMetrics.single.title,
-        'Calibrated hybrid fraud probability');
+        'Supervised model probability');
   });
 }
 
