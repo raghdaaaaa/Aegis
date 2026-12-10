@@ -280,7 +280,7 @@ class CompletedQueueCard extends StatelessWidget {
               Text(
                 viewModel.cases.isEmpty
                     ? 'No transactions in the current API batch were flagged by the model.'
-                    : 'All ${viewModel.cases.length} API-sourced cases have been reviewed. Decisions remain in this app session because the backend has no decision-storage endpoint.',
+                    : 'All ${viewModel.cases.length} API-sourced cases in this batch have been reviewed. Decisions are saved by the backend.',
                 style: AppTypography.bodySmall.copyWith(height: 1.4),
               ),
               const SizedBox(height: AppSpacing.md),
