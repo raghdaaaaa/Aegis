@@ -11,7 +11,6 @@ import '../../../activity/presentation/screens/activity_screen.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
-import '../../data/models/demo_transaction_models.dart';
 import '../../data/view_model/demo_transaction_view_model.dart';
 import 'demo_decision_screen.dart';
 
