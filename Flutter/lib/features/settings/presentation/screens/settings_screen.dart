@@ -38,7 +38,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _ownsViewModel = widget.viewModel == null;
-    _viewModel = widget.viewModel ?? SettingsViewModel(defaults: _currentUserDefaults());
+    _viewModel = widget.viewModel ??
+        SettingsViewModel(defaults: _currentUserDefaults());
     _otpCostController = TextEditingController(text: _viewModel.otpCostText);
     _otpStopsController =
         TextEditingController(text: _viewModel.otpStopsPercentText);
@@ -65,7 +66,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final email = user?.email?.trim() ?? '';
     final initials = name.isNotEmpty
         ? name
-            .split(RegExp(r'\\s+'))
+            .split(RegExp(r'\s+'))
             .where((part) => part.isNotEmpty)
             .take(2)
             .map((part) => part[0].toUpperCase())
