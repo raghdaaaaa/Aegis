@@ -21,7 +21,7 @@ void main() {
         await _setViewport(tester, size);
 
         await tester.pumpWidget(
-          const MaterialApp(home: OnboardingScreen()),
+          MaterialApp(home: OnboardingScreen(key: ValueKey(size))),
         );
         await tester.pumpAndSettle();
 
