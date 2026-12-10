@@ -200,6 +200,22 @@ class DemoTransactionStoreTests(unittest.TestCase):
         result = self.store.predict("tx-early", self.service)
         self.assertEqual(result["prediction"]["transaction_index"], 1)
 
+    def test_custom_payment_uses_selected_card_history_and_overrides(self) -> None:
+        result = self.store.predict_with_overrides(
+            "tx-fraud-first",
+            self.service,
+            amount=25.0,
+            merchant="Edited merchant",
+            category="travel",
+        )
+
+        self.assertEqual(result["transaction"]["merchant"], "Edited merchant")
+        self.assertEqual(result["transaction"]["category"], "travel")
+        self.assertEqual(result["transaction"]["amount"], 25.0)
+        self.assertEqual(result["prediction"]["transaction_index"], 2)
+        self.assertFalse(result["prediction"]["is_fraud"])
+        self.assertEqual(self.store.predict("tx-fraud-first", self.service), result)
+
     def test_queue_endpoint_exposes_pagination_metadata(self) -> None:
         request = SimpleNamespace(
             app=SimpleNamespace(
