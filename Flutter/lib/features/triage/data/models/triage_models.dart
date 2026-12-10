@@ -179,7 +179,6 @@ class TodayAttentionEntry {
     required this.displayDescription,
     required this.displayStatus,
     required this.level,
-    this.opensVerification = false,
   });
 
   final TriageCase triageCase;
@@ -188,7 +187,6 @@ class TodayAttentionEntry {
   final String displayDescription;
   final String displayStatus;
   final TriageSignalLevel level;
-  final bool opensVerification;
 }
 
 
