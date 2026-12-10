@@ -24,6 +24,43 @@ class TriageQueueDataSource {
   }
 
 
+
+  Future<TodayDashboardSnapshot> getDashboard() async {
+    final payload = await _transactions.getDashboard();
+    final stats = payload['stats'] as Map<String, dynamic>;
+    final rawEntries = payload['needs_attention'] as List<dynamic>;
+    final entries = rawEntries.map((raw) {
+      final prediction = DemoPrediction.fromJson(raw as Map<String, dynamic>);
+      final triageCase = _toTriageCase(prediction);
+      final words = triageCase.merchant
+          .trim()
+          .split(RegExp(r'\\s+'))
+          .where((word) => word.isNotEmpty)
+          .toList();
+      final initials = words.isEmpty
+          ? 'TX'
+          : words.take(2).map((word) => word[0].toUpperCase()).join();
+      return TodayAttentionEntry(
+        triageCase: triageCase,
+        initials: initials,
+        displayMerchant: triageCase.merchant,
+        displayDescription:
+            '${triageCase.amountLabel} · ${triageCase.category}',
+        displayStatus: 'Review',
+        level: TriageSignalLevel.critical,
+      );
+    }).toList();
+
+    return TodayDashboardSnapshot(
+      queueCount: payload['queue_count'] as int,
+      confirmedFraudValue:
+          (stats['confirmed_fraud_value'] as num).toDouble(),
+      reviewedCount: stats['reviewed_count'] as int,
+      otpSentCount: stats['otp_sent_count'] as int,
+      attentionEntries: entries,
+    );
+  }
+
   Future<void> recordDecision(
     String transactionId,
     TriageDecision decision,
