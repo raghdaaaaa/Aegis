@@ -202,7 +202,10 @@ def record_analyst_decision(
     service = get_inference_service(request)
     decisions = get_decision_store(request)
     try:
-        prediction = transactions.predict(payload.transaction_id, service)
+        prediction = transactions.prediction_for_decision(
+            payload.transaction_id,
+            service,
+        )
         return decisions.record(
             transaction_id=payload.transaction_id,
             decision=payload.decision,
