@@ -77,7 +77,7 @@ class FraudHeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            'kept from being lost',
+            'Analyst decision recorded',
             textAlign: TextAlign.center,
             style: AppTypography.caption.copyWith(
               color: Colors.white.withAlpha(210),
