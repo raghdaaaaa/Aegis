@@ -1,4 +1,5 @@
 import 'fixtures/triage_test_data.dart';
+import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
 import 'package:aegis/features/triage/data/models/triage_models.dart';
 import 'package:aegis/features/triage/data/view_model/triage_queue_view_model.dart';
 import 'package:aegis/features/triage/data/view_model/verification_view_model.dart';
@@ -19,11 +20,15 @@ void main() {
         Size(480, 900),
       ]) {
         await _setViewport(tester, size);
-        await tester.pumpWidget(const MaterialApp(home: TriageScreen()));
+        final source = _TestTriageQueueDataSource();
+        addTearDown(source.dispose);
+        await tester.pumpWidget(
+          MaterialApp(home: TriageScreen(dataSource: source)),
+        );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Case 1 of 1,978'), findsOneWidget);
+        expect(find.text('Case 1 of 3'), findsOneWidget);
         expect(find.text('76 in 100 risk'), findsOneWidget);
         expect(find.text('ID 108301'), findsOneWidget);
         expect(find.text('\$4,152.73'), findsOneWidget);
@@ -45,6 +50,7 @@ void main() {
           TriageTestData.primaryCase,
           TriageTestData.lindBuckridgeCase,
         ],
+        displayTotalCount: 2,
       );
       addTearDown(viewModel.dispose);
 
@@ -55,12 +61,12 @@ void main() {
 
       await tester.tap(find.text('Legit'));
       await tester.pumpAndSettle();
-      expect(find.text('Case 2 of 1,978'), findsOneWidget);
+      expect(find.text('Case 2 of 2'), findsOneWidget);
       expect(find.text('Lind-Buckridge'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Undo last decision'));
       await tester.pumpAndSettle();
-      expect(find.text('Case 1 of 1,978'), findsOneWidget);
+      expect(find.text('Case 1 of 2'), findsOneWidget);
       expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
 
       await tester.tap(find.text('Legit'));
@@ -69,13 +75,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Fraud stopped'), findsOneWidget);
-      await tester.tap(find.text('Next case · 1,976 left'));
+      await tester.tap(find.text('Next case · 0 left'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Sample queue reviewed'), findsOneWidget);
-      expect(find.text('Review sample cases again'), findsOneWidget);
+      expect(find.text('Queue reviewed'), findsOneWidget);
+      expect(find.text('Review these cases again'), findsOneWidget);
 
-      await tester.tap(find.text('Review sample cases again'));
+      await tester.tap(find.text('Review these cases again'));
       await tester.pumpAndSettle();
       expect(find.text('Rippin, Kub and Mann'), findsOneWidget);
     });
@@ -89,7 +95,7 @@ void main() {
           TriageTestData.lindBuckridgeCase,
           TriageTestData.fisherSchowalterCase,
         ],
-        displayTotalCount: 1978,
+        displayTotalCount: 3,
       );
       addTearDown(viewModel.dispose);
 
@@ -113,7 +119,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(viewModel.history.last.decision, TriageDecision.fraud);
       expect(find.text('Fraud stopped'), findsOneWidget);
-      await tester.tap(find.text('Next case · 1,976 left'));
+      await tester.tap(find.text('Next case · 1 left'));
       await tester.pumpAndSettle();
       expect(find.text('Fisher-Schowalter'), findsOneWidget);
     });
@@ -145,7 +151,7 @@ void main() {
         expect(find.text('Time of day'), findsOneWidget);
         expect(find.text('Distance to merchant'), findsOneWidget);
         expect(find.text('Category share on this card'), findsOneWidget);
-        expect(find.textContaining('anomaly model 0.93'), findsOneWidget);
+        expect(find.textContaining('0.64'), findsOneWidget);
         expect(find.text('Send OTP'), findsOneWidget);
 
         await tester.tap(find.text('Costs'));
@@ -255,7 +261,11 @@ void main() {
     testWidgets('navigates Today -> Triage -> Case Details -> Verification',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: TodayScreen()));
+      final source = _TestTriageQueueDataSource();
+      addTearDown(source.dispose);
+      await tester.pumpWidget(
+        MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Start triage'));
@@ -276,7 +286,11 @@ void main() {
         'tapping expired attention row opens Verification in expired state',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: TodayScreen()));
+      final source = _TestTriageQueueDataSource();
+      addTearDown(source.dispose);
+      await tester.pumpWidget(
+        MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Fisher-Schowalter'));
@@ -288,7 +302,11 @@ void main() {
     testWidgets('tapping attention case, See all, and Triage nav navigates cleanly',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      await tester.pumpWidget(const MaterialApp(home: TodayScreen()));
+      final source = _TestTriageQueueDataSource();
+      addTearDown(source.dispose);
+      await tester.pumpWidget(
+        MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Rippin, Kub and Ma...'));
@@ -320,4 +338,32 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+
+class _TestTriageQueueDataSource extends TriageQueueDataSource {
+  @override
+  Future<List<TriageCase>> getFlaggedCases({int limit = 30}) async {
+    return TriageTestData.queue.take(limit).toList();
+  }
+
+  @override
+  Future<TodayDashboardSnapshot> getDashboard() async {
+    return const TodayDashboardSnapshot(
+      queueCount: 3,
+      confirmedFraudValue: 0,
+      reviewedCount: 0,
+      otpSentCount: 0,
+      attentionEntries: TriageTestData.attentionEntries,
+    );
+  }
+
+  @override
+  Future<void> recordDecision(
+    String transactionId,
+    TriageDecision decision,
+  ) async {}
+
+  @override
+  Future<void> deleteDecision(String transactionId) async {}
 }
