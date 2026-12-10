@@ -73,7 +73,8 @@ class AnalystDecisionStore:
             float(transaction["amount"]),
             str(transaction["merchant"]),
             str(transaction["category"]),
-            float(model_prediction["raw_supervised_probability"]),
+            # Same score the Activity / Today / Triage screens display.
+            float(model_prediction["calibrated_hybrid_probability"]),
             analyst_id,
             created_at,
         )

@@ -307,6 +307,9 @@ class DemoTransactionStore:
             },
             "prediction": prediction,
         }
+        # Same compact card summary as predict(); the history itself never
+        # leaves the server. Cached with the custom prediction.
+        result["card_summary"] = build_card_summary(card_history, transaction)
         # Keep the exact prediction associated with this transaction so the
         # analyst decision endpoint records the values shown in the app.
         self._custom_prediction_cache[transaction_id] = result

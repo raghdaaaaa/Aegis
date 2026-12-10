@@ -17,6 +17,7 @@ class ActivityTransactionItem {
     required this.decisionLabel,
     required this.status,
     this.hasCheckmark = false,
+    this.sortMoment,
   });
 
   final String id;
@@ -30,4 +31,8 @@ class ActivityTransactionItem {
   final String decisionLabel;
   final ActivityStatus status;
   final bool hasCheckmark;
+
+  /// Moment the row happened, used to sort newest first. Null when the
+  /// backend did not provide a parseable timestamp.
+  final DateTime? sortMoment;
 }

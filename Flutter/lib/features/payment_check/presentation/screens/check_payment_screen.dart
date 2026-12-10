@@ -12,6 +12,7 @@ import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
 import '../../data/view_model/demo_transaction_view_model.dart';
+import '../widgets/check_payment_form_fields.dart';
 import 'demo_decision_screen.dart';
 
 class CheckPaymentScreen extends StatefulWidget {
@@ -29,31 +30,11 @@ class CheckPaymentScreen extends StatefulWidget {
 }
 
 class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
-  static const _categories = [
-    'shopping_net',
-    'shopping_pos',
-    'grocery_pos',
-    'grocery_net',
-    'misc_net',
-    'misc_pos',
-    'entertainment',
-    'health_fitness',
-    'gas_transport',
-    'home',
-    'kids_pets',
-    'personal_care',
-    'food_dining',
-    'travel',
-  ];
-
   late final DemoTransactionViewModel _viewModel;
   late final bool _ownsViewModel;
   late final TextEditingController _amountController;
   late final TextEditingController _merchantController;
   late final TextEditingController _dateController;
-  String? _category;
-  DateTime? _selectedDate;
-  bool _formInitialized = false;
 
   @override
   void initState() {
@@ -69,7 +50,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
       if (widget.initialTransactionId != null) {
         _viewModel.selectTransaction(widget.initialTransactionId);
       }
-      _syncFormFromSelection();
+      _syncControllers();
     });
   }
 
@@ -85,42 +66,28 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
 
   void _onViewModelChanged() {
     if (!mounted) return;
-    if (!_formInitialized && _viewModel.selectedTransaction != null) {
-      _syncFormFromSelection();
+    _syncControllers();
+    setState(() {});
+  }
+
+  /// Mirrors the ViewModel's form state into the local controllers; the text
+  /// itself is parsed and formatted by the ViewModel.
+  void _syncControllers() {
+    if (_amountController.text != _viewModel.amountText) {
+      _amountController.text = _viewModel.amountText;
     }
-    setState(() {});
-  }
-
-  void _syncFormFromSelection() {
-    final transaction = _viewModel.selectedTransaction;
-    if (transaction == null) return;
-    _amountController.text = transaction.amount.toStringAsFixed(2);
-    _merchantController.text = transaction.merchant.replaceFirst('fraud_', '');
-    _category = _categories.contains(transaction.category)
-        ? transaction.category
-        : _categories.first;
-    _selectedDate = transaction.dateTime;
-    _dateController.text = _formatDate(transaction.dateTime);
-    _formInitialized = true;
-    setState(() {});
-  }
-
-  String _formatDate(DateTime value) {
-    final local = value.toLocal();
-    String two(int number) => number.toString().padLeft(2, '0');
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    return '${two(local.day)} ${months[local.month - 1]} ${local.year}, '
-        '${two(local.hour)}:${two(local.minute)}';
+    if (_merchantController.text != _viewModel.merchantText) {
+      _merchantController.text = _viewModel.merchantText;
+    }
+    if (_dateController.text != _viewModel.dateLabel) {
+      _dateController.text = _viewModel.dateLabel;
+    }
   }
 
   Future<void> _pickDate() async {
-    final current = _selectedDate ?? DateTime.now();
     final date = await showDatePicker(
       context: context,
-      initialDate: current,
+      initialDate: _viewModel.initialPickDate,
       firstDate: DateTime(2010),
       lastDate: DateTime(2035),
       builder: (context, child) => Theme(
@@ -134,42 +101,14 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
       ),
     );
     if (date == null || !mounted) return;
-    _selectedDate = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      current.hour,
-      current.minute,
-    );
-    _dateController.text = _formatDate(_selectedDate!);
-    setState(() {});
+    _viewModel.setDate(date);
   }
 
   Future<void> _submit() async {
-    final selected = _viewModel.selectedTransaction;
-    final amount = double.tryParse(_amountController.text.trim());
-    final merchant = _merchantController.text.trim();
-    if (selected == null || amount == null || amount <= 0 ||
-        merchant.isEmpty || _category == null || _selectedDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid amount and merchant.')),
-      );
-      return;
-    }
-
-    final result = await _viewModel.submit(
-      amount: amount,
-      merchant: merchant,
-      category: _category!,
-      dateTime: _selectedDate!,
-    );
-    if (!mounted) return;
-    if (result == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_viewModel.errorMessage ?? 'Could not get a decision.')),
-      );
-      return;
-    }
+    final submitted = await _viewModel.submitDecision();
+    if (!submitted || !mounted) return;
+    final result = _viewModel.lastPrediction;
+    if (result == null) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => DemoDecisionScreen(result: result)),
     );
@@ -227,6 +166,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
     final scale = AppResponsive.scale(context, 1);
     final padding = AppResponsive.pagePadding(context);
     final selected = _viewModel.selectedTransaction;
+    final distanceChip = _viewModel.distanceChipLabel;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -258,12 +198,11 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                           style: AppTypography.bodySmall.copyWith(fontSize: 12.5),
                         ),
                         SizedBox(height: scale * 18),
-                        _fieldLabel('AMOUNT'),
-                        TextField(
+                        AmountInputCard(
                           controller: _amountController,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: AppTypography.sectionTitle.copyWith(fontSize: 29),
-                          decoration: _decoration(),
+                          errorText: null,
+                          onChanged: _viewModel.setAmount,
+                          scale: scale,
                         ),
                         SizedBox(height: scale * 12),
                         _fieldLabel('Merchant'),
@@ -272,25 +211,21 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                           textCapitalization: TextCapitalization.words,
                           style: AppTypography.body.copyWith(fontSize: 14),
                           decoration: _decoration(),
+                          onChanged: _viewModel.setMerchant,
                         ),
                         SizedBox(height: scale * 12),
-                        Text(
-                          'Choose a transaction from the test dataset to load its original card history.',
-                          style: AppTypography.caption.copyWith(fontSize: 11),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          'Earlier card transactions are retrieved from fraudTrain.csv.',
-                          style: AppTypography.caption.copyWith(fontSize: 11),
-                        ),
-                        const SizedBox(height: 10),
                         if (_viewModel.transactions.isEmpty && !_viewModel.isLoading)
                           AppCard(
                             padding: const EdgeInsets.all(14),
                             borderRadius: AppRadii.md,
                             child: Text(
-                              _viewModel.errorMessage ?? 'No benchmark transactions are available.',
-                              style: AppTypography.bodySmall,
+                              _viewModel.errorMessage ??
+                                  'No benchmark transactions are available.',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: _viewModel.errorMessage != null
+                                    ? AppColors.red
+                                    : null,
+                              ),
                             ),
                           ),
                         Row(
@@ -303,14 +238,17 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                 children: [
                                   _fieldLabel('Category'),
                                   DropdownButtonFormField<String>(
-                                    initialValue: _category,
+                                    key: ValueKey('check-category-${_viewModel.category}'),
+                                    initialValue: _viewModel.category,
                                     isExpanded: true,
                                     decoration: _decoration(),
-                                    items: _categories.map((item) => DropdownMenuItem(
-                                      value: item,
-                                      child: Text(item.replaceAll('_', ' '), overflow: TextOverflow.ellipsis),
-                                    )).toList(),
-                                    onChanged: (value) => setState(() => _category = value),
+                                    items: DemoTransactionViewModel.categories
+                                        .map((item) => DropdownMenuItem(
+                                              value: item,
+                                              child: Text(item.replaceAll('_', ' '), overflow: TextOverflow.ellipsis),
+                                            ))
+                                        .toList(),
+                                    onChanged: _viewModel.setCategory,
                                   ),
                                 ],
                               ),
@@ -335,6 +273,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                     )
                                   else
                                   DropdownButtonFormField<String>(
+                                    key: ValueKey('check-card-${selected?.id}'),
                                     initialValue: selected?.id,
                                     isExpanded: true,
                                     decoration: _decoration(),
@@ -342,10 +281,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                       value: item.id,
                                       child: Text(item.card.replaceAll('••••', '••'), overflow: TextOverflow.ellipsis),
                                     )).toList(),
-                                    onChanged: (id) {
-                                      _viewModel.selectTransaction(id);
-                                      _syncFormFromSelection();
-                                    },
+                                    onChanged: _viewModel.selectTransaction,
                                   ),
                                 ],
                               ),
@@ -385,6 +321,27 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                                   style: AppTypography.bodySmall.copyWith(color: AppColors.navy),
                                 ),
                               ),
+                              // Real distance from the backend's card_summary;
+                              // hidden until a decision provides one.
+                              if (distanceChip != null) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.amberTint,
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  child: Text(
+                                    distanceChip,
+                                    style: AppTypography.label.copyWith(
+                                      color: AppColors.amber,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -399,7 +356,7 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                               const SizedBox(width: 9),
                               Expanded(
                                 child: Text(
-                                  'Card history is loaded automatically for the selected card.',
+                                  'Card history is loaded automatically.',
                                   style: AppTypography.caption.copyWith(fontSize: 11.5),
                                 ),
                               ),
@@ -411,11 +368,11 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
                             padding: EdgeInsets.all(18),
                             child: Center(child: CircularProgressIndicator()),
                           ),
-                        if (_viewModel.errorMessage != null)
+                        if (_viewModel.formErrorMessage != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
                             child: Text(
-                              _viewModel.errorMessage!,
+                              _viewModel.formErrorMessage!,
                               style: AppTypography.caption.copyWith(color: AppColors.red),
                             ),
                           ),

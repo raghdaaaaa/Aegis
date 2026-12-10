@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
@@ -6,84 +8,68 @@ import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
+import '../../../triage/presentation/widgets/costs_view.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 import '../../data/data_sources/demo_transaction_data_source.dart';
 import '../../data/models/demo_transaction_models.dart';
+import '../../data/view_model/demo_transaction_view_model.dart';
 
 class DemoDecisionScreen extends StatefulWidget {
   const DemoDecisionScreen({
     super.key,
     required this.result,
     this.dataSource,
+    this.viewModel,
   });
 
   final DemoPrediction result;
   final DemoTransactionDataSource? dataSource;
+  final DemoTransactionViewModel? viewModel;
 
   @override
   State<DemoDecisionScreen> createState() => _DemoDecisionScreenState();
 }
 
 class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
-  late final DemoTransactionDataSource _dataSource;
-  late final bool _ownsDataSource;
-  AnalystDecision? _decision;
-  bool _isSaving = false;
-  String? _saveError;
+  late final DemoTransactionViewModel _viewModel;
+  late final bool _ownsViewModel;
 
   DemoPrediction get result => widget.result;
 
   @override
   void initState() {
     super.initState();
-    _ownsDataSource = widget.dataSource == null;
-    _dataSource = widget.dataSource ?? DemoTransactionDataSource();
-    _loadDecision();
+    _ownsViewModel = widget.viewModel == null;
+    _viewModel =
+        widget.viewModel ?? DemoTransactionViewModel(dataSource: widget.dataSource);
+    _viewModel.addListener(_onViewModelChanged);
+    // CostPolicy comparison, saved decision and score labels all come from
+    // the ViewModel; this screen only renders them.
+    _viewModel.showPrediction(result);
+    unawaited(_viewModel.loadDecisionFor(result.transaction.id));
   }
 
   @override
   void dispose() {
-    if (_ownsDataSource) _dataSource.dispose();
+    _viewModel.removeListener(_onViewModelChanged);
+    if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
   }
 
-  Future<void> _loadDecision() async {
-    try {
-      final decision =
-          await _dataSource.getDecision(result.transaction.id);
-      if (!mounted) return;
-      setState(() => _decision = decision);
-    } catch (_) {
-      // The model result stays usable when the decision lookup fails.
-    }
+  void _onViewModelChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _record(String decision) async {
-    setState(() {
-      _isSaving = true;
-      _saveError = null;
-    });
-    try {
-      final saved = await _dataSource.recordDecision(
-        transactionId: result.transaction.id,
-        decision: decision,
-      );
-      if (!mounted) return;
-      setState(() => _decision = saved);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Analyst decision saved')),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _saveError = error.toString().replaceFirst('Exception: ', '');
-      });
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
-    }
+    final saved = await _viewModel.recordDecisionFor(
+      result.transaction.id,
+      decision,
+    );
+    if (!mounted || !saved) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Analyst decision saved')),
+    );
   }
-
-  String _percentage(double value) => '${(value * 100).toStringAsFixed(2)}%';
 
   TriageTone _toneFor(String decision) => switch (decision) {
         'fraud' => TriageTone.red,
@@ -96,7 +82,10 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
   Widget build(BuildContext context) {
     final scale = AppResponsive.scale(context, 1);
     final padding = AppResponsive.pagePadding(context);
-    final riskColor = result.isFraud ? AppColors.red : AppColors.teal;
+    final viewModel = _viewModel;
+    final riskIsHigh = viewModel.riskIsHigh;
+    final riskColor = riskIsHigh ? AppColors.red : AppColors.teal;
+    final costs = viewModel.costs;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -132,16 +121,14 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                         ),
                         SizedBox(height: scale * 14),
                         AppCard(
-                          color: result.isFraud
-                              ? AppColors.redTint
-                              : AppColors.warm,
+                          color: riskIsHigh ? AppColors.redTint : AppColors.warm,
                           padding: EdgeInsets.all(scale * 18),
                           borderRadius: AppRadii.lg,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                result.isFraud ? 'HIGH RISK' : 'LOW RISK',
+                                viewModel.riskBadgeLabel ?? '',
                                 style: AppTypography.label.copyWith(
                                   color: riskColor,
                                   fontSize: 10,
@@ -149,9 +136,7 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                result.isFraud
-                                    ? 'Potential fraud detected'
-                                    : 'No fraud detected',
+                                viewModel.riskHeadline ?? '',
                                 style: AppTypography.sectionTitle.copyWith(
                                   fontSize: 20,
                                 ),
@@ -172,33 +157,24 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '\$ ${result.transaction.amount.toStringAsFixed(2)}',
+                                viewModel.amountLabel ?? '',
                                 style: AppTypography.display.copyWith(
                                   fontSize: 27,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                result.transaction.merchant,
+                                viewModel.merchantLabel ?? '',
                                 style: AppTypography.body,
                               ),
                               Text(
-                                '${result.transaction.category} · ${result.transaction.card}',
+                                viewModel.transactionCaptionLabel ?? '',
                                 style: AppTypography.caption,
                               ),
                               const SizedBox(height: 14),
-                              _MetricRow(
-                                label: 'Fraud probability',
-                                value: _percentage(result.rawProbability),
-                              ),
-                              _MetricRow(
-                                label: 'Decision threshold',
-                                value: _percentage(result.threshold),
-                              ),
-                              _MetricRow(
-                                label: 'Selected model',
-                                value: result.selectedSystem.toUpperCase(),
-                              ),
+                              for (final row in viewModel.decisionMetricRows) ...[
+                                _MetricRow(label: row.label, value: row.value),
+                              ],
                             ],
                           ),
                         ),
@@ -216,27 +192,16 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                                 ),
                               ),
                               const SizedBox(height: 10),
-                              _MetricRow(
-                                label: 'Calibrated supervised',
-                                value: _percentage(
-                                  result.calibratedSupervisedProbability,
-                                ),
-                              ),
-                              _MetricRow(
-                                label: 'Calibrated anomaly',
-                                value: _percentage(
-                                  result.calibratedAnomalyProbability,
-                                ),
-                              ),
-                              _MetricRow(
-                                label: 'Calibrated hybrid',
-                                value: _percentage(
-                                  result.calibratedHybridProbability,
-                                ),
-                              ),
+                              for (final row in viewModel.decisionScoreRows) ...[
+                                _MetricRow(label: row.label, value: row.value),
+                              ],
                             ],
                           ),
                         ),
+                        if (costs != null) ...[
+                          SizedBox(height: scale * 12),
+                          CostsView(costs: costs),
+                        ],
                         SizedBox(height: scale * 12),
                         AppCard(
                           padding: EdgeInsets.all(scale * 16),
@@ -245,11 +210,11 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const TriageSectionLabel('ANALYST DECISION'),
-                              if (_decision != null) ...[
+                              if (viewModel.savedDecision != null) ...[
                                 const SizedBox(height: 7),
                                 TriageStatusPill(
-                                  label: 'Recorded · ${_decision!.label}',
-                                  tone: _toneFor(_decision!.decision),
+                                  label: 'Recorded · ${viewModel.savedDecision!.label}',
+                                  tone: _toneFor(viewModel.savedDecision!.decision),
                                   icon: Icons.check_circle_outline_rounded,
                                 ),
                               ],
@@ -265,10 +230,10 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                                 'The model prediction above is not an analyst decision. Your choice is saved to the backend decision history.',
                                 style: AppTypography.bodySmall,
                               ),
-                              if (_saveError != null) ...[
+                              if (viewModel.decisionSaveError != null) ...[
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Could not save this decision: $_saveError',
+                                  'Could not save this decision: ${viewModel.decisionSaveError}',
                                   style: AppTypography.caption.copyWith(
                                     color: AppColors.red,
                                   ),
@@ -276,15 +241,17 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
                               ],
                               const SizedBox(height: 14),
                               TriageDecisionBar(
-                                onLegit:
-                                    _isSaving ? null : () => _record('legit'),
-                                onOtp: _isSaving
+                                onLegit: viewModel.isSavingDecision
+                                    ? null
+                                    : () => _record('legit'),
+                                onOtp: viewModel.isSavingDecision
                                     ? null
                                     : () => _record('otp_sent'),
-                                onFraud:
-                                    _isSaving ? null : () => _record('fraud'),
+                                onFraud: viewModel.isSavingDecision
+                                    ? null
+                                    : () => _record('fraud'),
                                 otpLabel: 'OTP preview',
-                                helperCaption: _isSaving
+                                helperCaption: viewModel.isSavingDecision
                                     ? 'Saving decision…'
                                     : 'Decisions are stored by the backend',
                               ),

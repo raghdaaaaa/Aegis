@@ -1,11 +1,31 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../triage/data/models/cost_policy.dart';
 import '../data_sources/demo_transaction_data_source.dart';
 import '../models/demo_transaction_models.dart';
 
 class DemoTransactionViewModel extends ChangeNotifier {
   DemoTransactionViewModel({DemoTransactionDataSource? dataSource})
       : _dataSource = dataSource ?? DemoTransactionDataSource();
+
+  /// Category values accepted by `/demo/predict` and offered by the
+  /// check-a-payment form.
+  static const categories = [
+    'shopping_net',
+    'shopping_pos',
+    'grocery_pos',
+    'grocery_net',
+    'misc_net',
+    'misc_pos',
+    'entertainment',
+    'health_fitness',
+    'gas_transport',
+    'home',
+    'kids_pets',
+    'personal_care',
+    'food_dining',
+    'travel',
+  ];
 
   final DemoTransactionDataSource _dataSource;
   final List<DemoTransaction> _transactions = [];
@@ -25,6 +45,97 @@ class DemoTransactionViewModel extends ChangeNotifier {
 
   int _offset = 0;
 
+  // Check-a-payment form state. The screen only mirrors these values into its
+  // controllers; parsing, validation and formatting happen here.
+  String amountText = '';
+  String merchantText = '';
+  String? category = categories.first;
+  DateTime? selectedDate;
+  String dateLabel = '';
+  String? formErrorMessage;
+
+  /// Distance of the last decision, e.g. '118 km'. Null until the backend
+  /// returns a `card_summary` with a distance, so the chip stays hidden.
+  String? distanceChipLabel;
+
+  DemoPrediction? lastPrediction;
+  String? _syncedTransactionId;
+
+  // Decision result screen state.
+  CostBreakdown? costs;
+  AnalystDecision? savedDecision;
+  bool isSavingDecision = false;
+  String? decisionSaveError;
+
+  // Decision screen labels, derived from [lastPrediction] so the screen never
+  // formats a number or builds a label itself.
+  bool get riskIsHigh => lastPrediction?.isFraud ?? false;
+
+  String? get riskBadgeLabel {
+    final prediction = lastPrediction;
+    if (prediction == null) return null;
+    return prediction.isFraud ? 'HIGH RISK' : 'LOW RISK';
+  }
+
+  String? get riskHeadline {
+    final prediction = lastPrediction;
+    if (prediction == null) return null;
+    return prediction.isFraud
+        ? 'Potential fraud detected'
+        : 'No fraud detected';
+  }
+
+  String? get amountLabel {
+    final prediction = lastPrediction;
+    if (prediction == null) return null;
+    return '\$ ${prediction.transaction.amount.toStringAsFixed(2)}';
+  }
+
+  String? get merchantLabel =>
+      lastPrediction?.transaction.merchant
+          .replaceFirst(RegExp(r'^fraud_'), '');
+
+  String? get transactionCaptionLabel {
+    final prediction = lastPrediction;
+    if (prediction == null) return null;
+    return '${prediction.transaction.category} · ${prediction.transaction.card}';
+  }
+
+  List<({String label, String value})> get decisionMetricRows {
+    final prediction = lastPrediction;
+    if (prediction == null) return const [];
+    return [
+      (label: 'Fraud probability', value: _percent(prediction.rawProbability)),
+      (label: 'Decision threshold', value: _percent(prediction.threshold)),
+      (
+        label: 'Selected model',
+        value: prediction.selectedSystem.toUpperCase(),
+      ),
+    ];
+  }
+
+  List<({String label, String value})> get decisionScoreRows {
+    final prediction = lastPrediction;
+    if (prediction == null) return const [];
+    return [
+      (
+        label: 'Calibrated supervised',
+        value: _percent(prediction.calibratedSupervisedProbability),
+      ),
+      (
+        label: 'Calibrated anomaly',
+        value: _percent(prediction.calibratedAnomalyProbability),
+      ),
+      (
+        label: 'Calibrated hybrid',
+        value: _percent(prediction.calibratedHybridProbability),
+      ),
+    ];
+  }
+
+  static String _percent(double value) =>
+      '${(value * 100).toStringAsFixed(2)}%';
+
   Future<void> loadTransactions() async {
     if (isLoading || !hasMore) return;
 
@@ -43,9 +154,10 @@ class DemoTransactionViewModel extends ChangeNotifier {
       hasMore = items.length == limit;
       if (selectedTransaction == null && _transactions.isNotEmpty) {
         selectedTransaction = _transactions.first;
+        syncFormFromSelection();
       }
     } catch (error) {
-      errorMessage = error.toString().replaceFirst('Exception: ', '');
+      errorMessage = _messageOf(error);
     } finally {
       isLoading = false;
       notifyListeners();
@@ -58,9 +170,145 @@ class DemoTransactionViewModel extends ChangeNotifier {
       if (transaction.id == id) {
         selectedTransaction = transaction;
         errorMessage = null;
+        syncFormFromSelection();
         notifyListeners();
         return;
       }
+    }
+  }
+
+  /// Copies the selected benchmark transaction into the form fields. It runs
+  /// once per transaction so later edits by the analyst are not overwritten.
+  void syncFormFromSelection() {
+    final transaction = selectedTransaction;
+    if (transaction == null || _syncedTransactionId == transaction.id) return;
+    _syncedTransactionId = transaction.id;
+    amountText = transaction.amount.toStringAsFixed(2);
+    merchantText = transaction.merchant.replaceFirst('fraud_', '');
+    category = categories.contains(transaction.category)
+        ? transaction.category
+        : categories.first;
+    selectedDate = transaction.dateTime;
+    dateLabel = _formatDate(transaction.dateTime);
+    // A distance belongs to a specific decision, not to a card selection.
+    distanceChipLabel = null;
+    notifyListeners();
+  }
+
+  void setAmount(String value) => amountText = value;
+
+  void setMerchant(String value) => merchantText = value;
+
+  void setCategory(String? value) {
+    if (value == null || value == category) return;
+    category = value;
+    notifyListeners();
+  }
+
+  /// Date the "When" picker opens on.
+  DateTime get initialPickDate => selectedDate ?? DateTime.now();
+
+  /// Applies a picked calendar day, keeping the time of the current value.
+  void setDate(DateTime picked) {
+    final base = selectedDate ?? DateTime.now();
+    selectedDate = DateTime(
+      picked.year,
+      picked.month,
+      picked.day,
+      base.hour,
+      base.minute,
+    );
+    dateLabel = _formatDate(selectedDate!);
+    notifyListeners();
+  }
+
+  /// Validates the form, asks the backend for a decision and keeps the result
+  /// for the decision screen. Returns false with [formErrorMessage] set when
+  /// the form is incomplete or the request failed.
+  Future<bool> submitDecision() async {
+    final selected = selectedTransaction;
+    final amount = double.tryParse(amountText.trim());
+    final merchant = merchantText.trim();
+    if (selected == null ||
+        amount == null ||
+        amount <= 0 ||
+        merchant.isEmpty ||
+        category == null ||
+        selectedDate == null) {
+      formErrorMessage = 'Enter a valid amount and merchant.';
+      notifyListeners();
+      return false;
+    }
+
+    isSubmitting = true;
+    formErrorMessage = null;
+    notifyListeners();
+
+    try {
+      final prediction = await _dataSource.predict(
+        selected.id,
+        amount: amount,
+        merchant: merchant,
+        category: category!,
+        dateTime: selectedDate!,
+      );
+      showPrediction(prediction);
+      distanceChipLabel = _distanceLabel(prediction);
+      return true;
+    } catch (error) {
+      formErrorMessage = _messageOf(error);
+      return false;
+    } finally {
+      isSubmitting = false;
+      notifyListeners();
+    }
+  }
+
+  /// Keeps a prediction for the decision screen and derives its CostPolicy
+  /// comparison (recommended action and the three action costs).
+  void showPrediction(DemoPrediction result) {
+    lastPrediction = result;
+    costs = CostPolicy.evaluate(
+      probability: result.calibratedHybridProbability
+          .clamp(0.0, 1.0)
+          .toDouble(),
+      amount: result.transaction.amount,
+    );
+    notifyListeners();
+  }
+
+  /// Loads the analyst decision already stored for [transactionId], if any.
+  Future<void> loadDecisionFor(String transactionId) async {
+    try {
+      savedDecision = await _dataSource.getDecision(transactionId);
+    } catch (_) {
+      // The model result stays usable when the decision lookup fails.
+      savedDecision = null;
+    }
+    notifyListeners();
+  }
+
+  /// Records the analyst decision through `POST /api/decisions`. Returns false
+  /// with [decisionSaveError] set when the backend rejects the request.
+  Future<bool> recordDecisionFor(
+    String transactionId,
+    String decision,
+  ) async {
+    isSavingDecision = true;
+    decisionSaveError = null;
+    notifyListeners();
+    try {
+      savedDecision = await _dataSource.recordDecision(
+        transactionId: transactionId,
+        decision: decision,
+      );
+      return true;
+    } catch (error) {
+      decisionSaveError = _messageOf(error);
+      return false;
+    } finally {
+      isSavingDecision = false;
+      notifyListeners();
     }
   }
 
@@ -92,41 +340,30 @@ class DemoTransactionViewModel extends ChangeNotifier {
           ),
         );
     } catch (error) {
-      decisionErrorMessage = error.toString().replaceFirst('Exception: ', '');
+      decisionErrorMessage = _messageOf(error);
     } finally {
       isLoadingDecisions = false;
       notifyListeners();
     }
   }
 
-  Future<DemoPrediction?> submit({
-    required double amount,
-    required String merchant,
-    required String category,
-    required DateTime dateTime,
-  }) async {
-    final selected = selectedTransaction;
-    if (selected == null || isSubmitting) return null;
+  String? _distanceLabel(DemoPrediction prediction) {
+    final distance = prediction.cardSummary?.distanceKm;
+    return distance == null ? null : '${distance.toStringAsFixed(0)} km';
+  }
 
-    isSubmitting = true;
-    errorMessage = null;
-    notifyListeners();
+  String _messageOf(Object error) =>
+      error.toString().replaceFirst('Exception: ', '');
 
-    try {
-      return await _dataSource.predict(
-        selected.id,
-        amount: amount,
-        merchant: merchant,
-        category: category,
-        dateTime: dateTime,
-      );
-    } catch (error) {
-      errorMessage = error.toString().replaceFirst('Exception: ', '');
-      return null;
-    } finally {
-      isSubmitting = false;
-      notifyListeners();
-    }
+  String _formatDate(DateTime value) {
+    final local = value.toLocal();
+    String two(int number) => number.toString().padLeft(2, '0');
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${two(local.day)} ${months[local.month - 1]} ${local.year}, '
+        '${two(local.hour)}:${two(local.minute)}';
   }
 
   @override

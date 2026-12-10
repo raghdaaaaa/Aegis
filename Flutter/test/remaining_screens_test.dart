@@ -220,8 +220,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Check a payment'), findsOneWidget);
-        expect(find.textContaining('Choose a transaction from the test dataset'), findsOneWidget);
-        expect(find.textContaining('Earlier card transactions are retrieved from fraudTrain.csv.'), findsOneWidget);
+        expect(find.text('Card history is loaded automatically.'), findsOneWidget);
         expect(find.text('Select transaction'), findsOneWidget);
         expect(find.text('Get decision'), findsOneWidget);
       }

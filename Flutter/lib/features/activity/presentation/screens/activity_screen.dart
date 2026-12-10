@@ -14,7 +14,6 @@ import '../../../payment_check/presentation/screens/check_payment_screen.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
-import '../../data/models/activity_transaction_mapper.dart';
 import '../../data/view_model/activity_view_model.dart';
 import '../widgets/activity_check_payment_card.dart';
 import '../widgets/activity_date_header.dart';
@@ -56,18 +55,17 @@ class _ActivityScreenState extends State<ActivityScreen> {
     _ownsTransactionsViewModel = widget.transactionsViewModel == null;
     _transactionsViewModel =
         widget.transactionsViewModel ?? DemoTransactionViewModel();
-    _transactionsViewModel.addListener(_onTransactionsChanged);
+    // The ViewModel owns the rows, loading and error state; it listens to the
+    // transaction/decision source itself.
+    _viewModel.attach(_transactionsViewModel);
     if (_ownsViewModel && _ownsTransactionsViewModel) {
-      unawaited(_transactionsViewModel.loadTransactions());
-      unawaited(_transactionsViewModel.loadDecisions());
-    } else if (!_ownsTransactionsViewModel) {
-      _onTransactionsChanged();
+      unawaited(_viewModel.load());
     }
   }
 
   @override
   void dispose() {
-    _transactionsViewModel.removeListener(_onTransactionsChanged);
+    _viewModel.detach();
     if (_ownsTransactionsViewModel) _transactionsViewModel.dispose();
     _viewModel.removeListener(_onViewModelChanged);
     _searchController.dispose();
@@ -85,28 +83,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
     if (mounted) setState(() {});
   }
 
-  void _onTransactionsChanged() {
-    if (!mounted) return;
-    // The decisions endpoint is the source of truth for reviewed history.
-    // Its records include all display fields, even when the transaction is
-    // outside the first page returned by /demo/transactions.
-    final decisions = _transactionsViewModel.decisions.values.toList();
-    final reviewedIds = decisions.map((decision) => decision.transactionId).toSet();
-    final decisionItems = decisions.map(activityItemFromDecision).toList();
-    final unreviewedTransactionItems = _transactionsViewModel.transactions
-        .where((transaction) => !reviewedIds.contains(transaction.id))
-        .map(activityItemFromTransaction)
-        .toList();
-
-    _viewModel.replaceItems([
-      ...decisionItems,
-      ...unreviewedTransactionItems,
-    ]);
-  }
-
   Future<void> _reloadDecisions() async {
     if (!_ownsTransactionsViewModel) return;
-    await _transactionsViewModel.loadDecisions();
+    await _viewModel.reloadDecisions();
   }
 
   void _openCheckPayment() {
@@ -181,30 +160,60 @@ class _ActivityScreenState extends State<ActivityScreen> {
                           selectedTab: _viewModel.selectedTab,
                           onSelect: _viewModel.selectTab,
                         ),
-                        if (_transactionsViewModel.decisionErrorMessage !=
-                            null) ...[
-                          SizedBox(height: scale * 8),
-                          Text(
-                            'Decision history unavailable: '
-                            '${_transactionsViewModel.decisionErrorMessage}',
-                            style: AppTypography.caption.copyWith(
-                              color: AppColors.red,
-                              fontSize: 10.5,
-                            ),
-                          ),
-                        ],
                         SizedBox(height: scale * 16),
-                        if (groupedItems.isEmpty)
+                        if (_viewModel.isLoading && groupedItems.isEmpty)
+                          const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(18),
+                              child: CircularProgressIndicator(),
+                            ),
+                          )
+                        else if (groupedItems.isEmpty)
                           _viewModel.hasItems
                               ? ActivityEmptyState(onClear: _viewModel.clearAll)
-                              : ActivityEmptyState(
-                                  title: _transactionsViewModel.errorMessage == null
-                                      ? 'No transactions yet'
-                                      : 'Could not load transactions',
-                                  message: _transactionsViewModel.errorMessage ??
-                                      'Transactions will appear here.',
-                                )
-                        else
+                              : _viewModel.errorMessage != null
+                                  ? ActivityEmptyState(
+                                      title: 'Could not load transactions',
+                                      message: _viewModel.errorMessage!,
+                                      actionLabel: 'Retry',
+                                      onClear: () => _viewModel.retry(),
+                                    )
+                                  : const ActivityEmptyState(
+                                      title: 'No transactions yet',
+                                      message: 'Transactions will appear here.',
+                                    )
+                        else ...[
+                          if (_viewModel.errorMessage != null) ...[
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'Decision history unavailable: '
+                                    '${_viewModel.errorMessage}',
+                                    style: AppTypography.caption.copyWith(
+                                      color: AppColors.red,
+                                      fontSize: 10.5,
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () => _viewModel.retry(),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: AppColors.teal,
+                                    minimumSize: Size.zero,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 4,
+                                    ),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: scale * 8),
+                          ],
                           for (final group in groupedItems.entries) ...[
                             ActivityDateHeader(label: group.key),
                             SizedBox(height: scale * 8),
@@ -226,6 +235,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                             ),
                             SizedBox(height: scale * 14),
                           ],
+                        ],
                         ActivityCheckPaymentCard(onTap: _openCheckPayment),
                       ],
                     ),

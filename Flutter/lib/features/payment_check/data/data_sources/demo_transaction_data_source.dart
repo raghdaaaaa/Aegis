@@ -177,7 +177,18 @@ class DemoTransactionDataSource {
     var message = 'Request failed (${response.statusCode})';
     try {
       final body = jsonDecode(response.body) as Map<String, dynamic>;
-      message = body['detail']?.toString() ?? message;
+      final detail = body['detail'];
+      // FastAPI returns a string for our 404/422 handlers and a list of
+      // field errors for schema validation failures.
+      if (detail is List) {
+        message = detail
+            .map((entry) => entry is Map
+                ? (entry['msg'] ?? entry).toString()
+                : entry.toString())
+            .join(', ');
+      } else if (detail != null) {
+        message = detail.toString();
+      }
     } catch (_) {
       // Keep the HTTP status message when the response is not JSON.
     }

@@ -125,7 +125,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Example Store'), findsOneWidget);
-      expect(find.text('Fraud confirmed'), findsOneWidget);
+      // Confirmed fraud is shown as "Fraud ✓" instead of an action label.
+      expect(find.text('Fraud ✓'), findsOneWidget);
       expect(find.text('Not checked'), findsNothing);
     });
   });

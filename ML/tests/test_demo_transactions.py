@@ -270,6 +270,9 @@ class DemoTransactionStoreTests(unittest.TestCase):
         self.assertEqual(result["transaction"]["category"], "travel")
         self.assertEqual(result["transaction"]["amount"], 25.0)
         self.assertEqual(result["prediction"]["transaction_index"], 2)
+        # The custom payment response carries the same compact summary.
+        self.assertIn("card_summary", result)
+        self.assertIn("recent_payments", result["card_summary"])
         self.assertFalse(result["prediction"]["is_fraud"])
         self.assertTrue(
             self.store.predict("tx-fraud-first", self.service)["prediction"]["is_fraud"]

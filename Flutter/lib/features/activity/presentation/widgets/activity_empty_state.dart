@@ -11,12 +11,17 @@ class ActivityEmptyState extends StatelessWidget {
     this.title = 'No matching transactions',
     this.message = 'Try clearing the search query or action filters.',
     this.onClear,
+    this.actionLabel = 'Clear filters',
     this.width,
   });
 
   final String title;
   final String message;
   final VoidCallback? onClear;
+
+  /// Label of the action button rendered when [onClear] is set, e.g. the
+  /// "Retry" of an error state.
+  final String actionLabel;
   final double? width;
 
   @override
@@ -40,7 +45,7 @@ class ActivityEmptyState extends StatelessWidget {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Clear filters'),
+                child: Text(actionLabel),
               ),
             ],
           ],

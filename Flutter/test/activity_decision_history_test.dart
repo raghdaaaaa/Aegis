@@ -46,7 +46,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Hermann and Sons'), findsOneWidget);
-    expect(find.text('Fraud confirmed'), findsOneWidget);
+    expect(find.text('Fraud ✓'), findsOneWidget);
     expect(find.text(r'$ 1128.26'), findsOneWidget);
 
     transactionsViewModel.dispose();

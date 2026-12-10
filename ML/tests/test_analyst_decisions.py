@@ -26,6 +26,7 @@ class AnalystDecisionStoreTests(unittest.TestCase):
             "prediction": {
                 "is_fraud": True,
                 "raw_supervised_probability": 0.99,
+                "calibrated_hybrid_probability": 0.76,
             },
         }
 
@@ -90,7 +91,9 @@ class AnalystDecisionStoreTests(unittest.TestCase):
         self.assertEqual(stored["merchant"], "Test merchant")
         self.assertEqual(stored["analyst_id"], "analyst-1")
         self.assertTrue(stored["is_model_fraud"])
-        self.assertEqual(stored["risk_score"], 0.99)
+        # risk_score stores the calibrated hybrid probability, the same value
+        # the Activity rows display (not the raw supervised probability).
+        self.assertEqual(stored["risk_score"], 0.76)
 
         listed = self.store.list(limit=10)
         self.assertEqual(
