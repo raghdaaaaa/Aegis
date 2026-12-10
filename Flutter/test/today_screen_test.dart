@@ -44,6 +44,23 @@ void main() {
       expect(padding.right, closeTo(18, 0.01));
     });
 
+    testWidgets('shows a retry state when the dashboard API is unavailable',
+        (tester) async {
+      await _setViewport(tester, const Size(360, 799));
+      final source = _FailingDashboardDataSource();
+      addTearDown(source.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(home: TodayScreen(dashboardDataSource: source)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Dashboard unavailable: offline'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('No attention items yet'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('renders without overflow at 480x900', (tester) async {
       await _setViewport(tester, const Size(480, 900));
       final source = _EmptyDashboardDataSource();
@@ -100,4 +117,12 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+
+class _FailingDashboardDataSource extends TriageQueueDataSource {
+  @override
+  Future<TodayDashboardSnapshot> getDashboard() async {
+    throw Exception('offline');
+  }
 }
