@@ -42,7 +42,8 @@ void main() {
         expect(find.text('Fraud decision saved'), findsOneWidget);
         expect(find.text('Example Store · ID tx-001'), findsOneWidget);
         expect(find.text('\$ 120.50'), findsOneWidget);
-        expect(find.text('Decision saved for this transaction'), findsOneWidget);
+        expect(find.textContaining('The analyst decision is saved.'), findsOneWidget);
+        expect(find.text('Analyst decision recorded'), findsOneWidget);
         expect(find.text('External actions are not connected'), findsOneWidget);
         expect(find.text('Card freezing and customer notifications are not performed by this app.'), findsOneWidget);
         expect(find.text('Cardholder told'), findsNothing);
