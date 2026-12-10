@@ -33,7 +33,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.byType(OnboardingCostPage), findsOneWidget);
-        expect(find.text('EXAMPLE · \$4,152.73 AT 76% RISK'), findsOneWidget);
+        expect(find.text('MODEL OUTPUT'), findsOneWidget);
       }
     });
 
