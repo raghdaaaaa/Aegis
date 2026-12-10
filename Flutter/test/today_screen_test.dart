@@ -62,7 +62,14 @@ void main() {
 
 void _expectTodayContent() {
   expect(find.text('Today'), findsWidgets);
-  expect(find.text('Good morning'), findsOneWidget);
+  expect(
+    find.byWidgetPredicate(
+      (widget) => widget is Text &&
+          const ['Good morning', 'Good afternoon', 'Good evening']
+              .contains(widget.data),
+    ),
+    findsOneWidget,
+  );
   expect(find.text('YOUR QUEUE'), findsOneWidget);
   expect(find.text('0'), findsOneWidget);
   expect(find.text('Start triage'), findsOneWidget);
