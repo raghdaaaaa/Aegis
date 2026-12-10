@@ -1,3 +1,5 @@
+import 'package:aegis/core/utils/number_format.dart';
+
 enum SavingsPeriod { week, month, halfYear }
 
 class SavingsStrategy {
@@ -63,7 +65,7 @@ class SavingsStrategy {
     );
   }
 
-  static String _money(double value) => '\$ ${value.toStringAsFixed(0)}';
+  static String _money(double value) => '\${formatGroupedInt(value.round())}';
 }
 
 class SavingsPolicyComparison {
