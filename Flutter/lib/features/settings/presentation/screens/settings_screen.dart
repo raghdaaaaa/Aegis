@@ -9,6 +9,7 @@ import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
 import '../widgets/settings_widgets.dart';
+import '../../../model_health/data/data_sources/backend_status_data_source.dart';
 import '../../../model_health/presentation/screens/model_health_screen.dart';
 import '../../../auth/data/services/auth_service.dart';
 import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
@@ -20,10 +21,12 @@ class SettingsScreen extends StatefulWidget {
     super.key,
     this.viewModel,
     this.authService,
+    this.backendStatusDataSource,
   });
 
   final SettingsViewModel? viewModel;
   final AuthService? authService;
+  final BackendStatusDataSource? backendStatusDataSource;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -102,7 +105,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _openModelHealth() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const ModelHealthScreen(),
+        builder: (_) => ModelHealthScreen(dataSource: widget.backendStatusDataSource),
       ),
     );
   }
