@@ -195,12 +195,12 @@ class WhyTabContent extends StatelessWidget {
                     ),
                     children: [
                       const TextSpan(
-                        text: 'Unusual for this card ',
+                        text: 'Model signals ',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       TextSpan(
                         text:
-                            '(anomaly model ${triageCase.anomalyScore.toStringAsFixed(2)}).\nSupervised model probability is ${triageCase.fraudPatternScore.toStringAsFixed(2)}.',
+                            '(anomaly probability ${triageCase.anomalyScore.toStringAsFixed(2)}).\nSupervised probability is ${triageCase.fraudPatternScore.toStringAsFixed(2)}.',
                       ),
                     ],
                   ),
