@@ -90,8 +90,8 @@ class FraudHeroCard extends StatelessWidget {
   }
 }
 
-class FollowUpChecklistCard extends StatelessWidget {
-  const FollowUpChecklistCard({required this.scale, super.key});
+class FraudActionNoticeCard extends StatelessWidget {
+  const FraudActionNoticeCard({required this.scale, super.key});
 
   final double scale;
 
