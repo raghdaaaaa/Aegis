@@ -65,8 +65,15 @@ group('SavingsScreen', () {
         Size(480, 900),
       ]) {
         await _setViewport(tester, size);
+        final viewModel = SavingsViewModel();
+        addTearDown(viewModel.dispose);
         await tester.pumpWidget(
-          MaterialApp(home: SavingsScreen(key: ValueKey(size))),
+          MaterialApp(
+            home: SavingsScreen(
+              key: ValueKey(size),
+              viewModel: viewModel,
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 
