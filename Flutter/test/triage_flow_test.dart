@@ -182,7 +182,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('Verification'), findsOneWidget);
         expect(find.text('Verify'), findsOneWidget);
-        expect(find.text('4:12'), findsOneWidget);
+        expect(find.text('5:00'), findsOneWidget);
         expect(find.text('Grocery Store'), findsOneWidget);
         expect(find.text('\$ 107.23'), findsOneWidget);
         expect(find.text('Progress'), findsOneWidget);
@@ -210,7 +210,7 @@ void main() {
 
       await tester.tap(find.text('Resend code'));
       await tester.pumpAndSettle();
-      expect(find.text('4:12'), findsOneWidget);
+      expect(find.text('5:00'), findsOneWidget);
 
       await tester.tap(find.text('Escalate now'));
       await tester.pumpAndSettle();
