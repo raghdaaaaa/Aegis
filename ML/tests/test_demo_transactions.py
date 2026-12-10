@@ -214,7 +214,13 @@ class DemoTransactionStoreTests(unittest.TestCase):
         self.assertEqual(result["transaction"]["amount"], 25.0)
         self.assertEqual(result["prediction"]["transaction_index"], 2)
         self.assertFalse(result["prediction"]["is_fraud"])
-        self.assertEqual(self.store.predict("tx-fraud-first", self.service), result)
+        self.assertTrue(
+            self.store.predict("tx-fraud-first", self.service)["prediction"]["is_fraud"]
+        )
+        self.assertEqual(
+            self.store.prediction_for_decision("tx-fraud-first", self.service),
+            result,
+        )
 
     def test_queue_endpoint_exposes_pagination_metadata(self) -> None:
         request = SimpleNamespace(
