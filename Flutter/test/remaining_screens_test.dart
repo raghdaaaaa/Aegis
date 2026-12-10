@@ -109,14 +109,14 @@ void main() {
 
     ActivityViewModel createViewModel() => ActivityViewModel(items: items);
 
-    testWidgets('shows an empty state before the API provides transactions', (tester) async {
+    testWidgets('shows an empty state before the API provides saved decisions', (tester) async {
       await _setViewport(tester, const Size(360, 799));
       final viewModel = ActivityViewModel();
       addTearDown(viewModel.dispose);
       await tester.pumpWidget(MaterialApp(home: ActivityScreen(viewModel: viewModel)));
       await tester.pumpAndSettle();
       expect(find.text('Activity'), findsNWidgets(2));
-      expect(find.text('No transactions yet'), findsOneWidget);
+      expect(find.text('No decisions yet'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
