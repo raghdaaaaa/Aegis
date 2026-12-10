@@ -125,16 +125,21 @@ class _AuthGateState extends State<AuthGate> {
     if (_isCompletingOnboarding) return;
     _isCompletingOnboarding = true;
     try {
-      await _preferences.setOnboardingComplete(true);
-    } finally {
-      if (mounted) {
-        setState(() {
-          _onboardingComplete = true;
-          _isCompletingOnboarding = false;
-        });
-      } else {
+      final saved = await _preferences.setOnboardingComplete(true);
+      if (!mounted) return;
+      setState(() {
+        _onboardingComplete = saved;
         _isCompletingOnboarding = false;
-      }
+        _errorMessage = saved
+            ? null
+            : 'Onboarding could not be saved. Please try again.';
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isCompletingOnboarding = false;
+        _errorMessage = _messageFor(error);
+      });
     }
   }
 
