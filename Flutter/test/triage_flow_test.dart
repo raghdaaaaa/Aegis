@@ -37,7 +37,7 @@ void main() {
         expect(find.text('Example Store'), findsOneWidget);
         expect(find.text('Open full case'), findsOneWidget);
         expect(find.text('Legit'), findsOneWidget);
-        expect(find.text('Verify'), findsOneWidget);
+        expect(find.byTooltip('Open OTP preview'), findsOneWidget);
         expect(find.text('Fraud'), findsOneWidget);
         expect(find.text('COST OF EACH ACTION'), findsNothing);
       }
