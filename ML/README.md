@@ -127,3 +127,18 @@ Run the existing notebook workflow with:
 ```powershell
 .venv\Scripts\jupyter.exe nbconvert --to notebook --execute "notebooks/ML Project.ipynb" --inplace --ExecutePreprocessor.timeout=3600
 ```
+
+
+## Analyst decisions and dashboard API
+
+The FastAPI service also exposes the analyst workflow:
+
+- `GET /api/triage/queue?limit=30`: returns unreviewed transactions flagged by the model from the demo test dataset.
+- `POST /api/decisions`: stores an analyst decision for a demo transaction. The JSON body contains `transaction_id` and `decision` (`fraud`, `legit`, `otp_sent`, or `escalated`).
+- `DELETE /api/decisions/{transaction_id}`: removes a saved decision when the analyst uses Undo.
+- `GET /api/dashboard`: returns the unreviewed queue and today's saved decision metrics.
+- `GET /api/analytics?period=week|month|half_year`: returns persisted decision counts and the value of transactions confirmed as fraud.
+
+Decisions are stored in SQLite at `$AEGIS_ML_DIR/data/analyst_decisions.sqlite3`. In Railway, `AEGIS_ML_DIR=/app/assets`, which is already mounted to the persistent `aegis-dataset` volume. SQLite is part of Python's standard library, so no additional database service or package is required.
+
+These endpoints operate on the project's demo transaction dataset. They do not represent a live bank feed. The OTP screen remains a local preview because no SMS provider or cardholder phone-number source is configured. The analytics report confirmed fraud transaction value; it does not estimate financial savings or operating costs.
