@@ -180,7 +180,7 @@ class _ModelHealthScreenState extends State<ModelHealthScreen> {
                     OutcomeGrid(outcomes: summary.outcomes, scale: scale),
                     SizedBox(height: scale * 18),
                     Text(
-                      'Compared models · 3-fold CV',
+                      summary.comparedModelsTitle,
                       style: AppTypography.title.copyWith(fontSize: 15),
                     ),
                     SizedBox(height: scale * 10),
