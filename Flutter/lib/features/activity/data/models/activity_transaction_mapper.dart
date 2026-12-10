@@ -68,7 +68,7 @@ ActivityTransactionItem activityItemFromDecision(AnalystDecision decision) {
     merchant: merchant,
     category: decision.category,
     timeLabel: time,
-    amountLabel: '\\$ ${decision.amount.toStringAsFixed(2)}',
+    amountLabel: '\$ ${decision.amount.toStringAsFixed(2)}',
     action: mapping.action,
     decisionLabel: mapping.label,
     status: mapping.status,
