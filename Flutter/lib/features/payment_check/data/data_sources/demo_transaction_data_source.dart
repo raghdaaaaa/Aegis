@@ -51,6 +51,20 @@ class DemoTransactionDataSource {
 
 
 
+
+  Future<List<DemoPrediction>> getFlaggedTransactions({int limit = 30}) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}/api/triage/queue').replace(
+      queryParameters: {'limit': '$limit'},
+    );
+    final response = await _client.get(uri).timeout(const Duration(seconds: 45));
+    _checkResponse(response);
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
+    final items = body['items'] as List<dynamic>;
+    return items
+        .map((item) => DemoPrediction.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<Map<String, dynamic>> getDashboard() async {
     final response = await _client
         .get(Uri.parse('${ApiConfig.baseUrl}/api/dashboard'))
