@@ -17,7 +17,6 @@ import '../../data/data_sources/triage_queue_data_source.dart';
 import '../widgets/today_widgets.dart';
 import 'case_details_screen.dart';
 import 'triage_screen.dart';
-import 'verification_screen.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({
