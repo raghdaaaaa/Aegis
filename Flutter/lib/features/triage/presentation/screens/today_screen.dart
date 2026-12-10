@@ -25,11 +25,13 @@ class TodayScreen extends StatefulWidget {
     this.dashboardDataSource,
     this.backendStatusDataSource,
     this.activityScreenBuilder,
+    this.savingsScreenBuilder,
   });
 
   final TriageQueueDataSource? dashboardDataSource;
   final BackendStatusDataSource? backendStatusDataSource;
   final WidgetBuilder? activityScreenBuilder;
+  final WidgetBuilder? savingsScreenBuilder;
 
   static void open(
     BuildContext context, {
@@ -147,7 +149,7 @@ class _TodayScreenState extends State<TodayScreen> {
   void _openSavings(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const SavingsScreen(),
+        builder: widget.savingsScreenBuilder ?? (_) => const SavingsScreen(),
       ),
     );
   }
