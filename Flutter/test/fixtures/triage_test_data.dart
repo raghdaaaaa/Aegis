@@ -37,7 +37,6 @@ class TriageTestData {
     cardLast4: '3029',
     riskScore: 48,
     anomalyScore: 0.64,
-    initialStatus: VerificationStatus.expired,
   );
 
   static final verificationSampleCase = _apiCase(
@@ -108,7 +107,6 @@ TriageCase _apiCase({
   required String cardLast4,
   required double riskScore,
   required double anomalyScore,
-  VerificationStatus initialStatus = VerificationStatus.waiting,
 }) {
   final probability = riskScore / 100;
 
@@ -162,11 +160,8 @@ TriageCase _apiCase({
       flaggedSubtitle:
           'Supervised model probability ${riskScore.toStringAsFixed(1)}%',
       codeSentSubtitle: 'OTP provider is not connected',
-      initialRemaining: initialStatus == VerificationStatus.expired
-          ? Duration.zero
-          : const Duration(minutes: 4, seconds: 12),
+      initialRemaining: const Duration(minutes: 4, seconds: 12),
       totalDuration: const Duration(minutes: 5),
-      initialStatus: initialStatus,
     ),
   );
 }
