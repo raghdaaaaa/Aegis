@@ -140,7 +140,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('Case tx-001'), findsOneWidget);
         expect(find.text('Supervised model probability'), findsOneWidget);
-        expect(find.textContaining('Anomaly probability 0.82'), findsOneWidget);
+        expect(find.textContaining('anomaly probability 0.82'), findsOneWidget);
 
         await tester.tap(find.text('Costs'));
         await tester.pumpAndSettle();
@@ -319,13 +319,13 @@ class _TestTriageDataSource extends TriageQueueDataSource {
 
   @override
   Future<TodayDashboardSnapshot> getDashboard() async {
-    return const TodayDashboardSnapshot(
+    return TodayDashboardSnapshot(
       queueCount: 3,
       confirmedFraudValue: 0,
       reviewedCount: 0,
       otpSentCount: 0,
-      attentionEntries: [],
-    ).copyWithAttention(TriageTestData.attentionEntries);
+      attentionEntries: TriageTestData.attentionEntries,
+    );
   }
 
   @override
