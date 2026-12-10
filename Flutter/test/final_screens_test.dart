@@ -12,6 +12,8 @@ import 'package:aegis/features/savings/presentation/screens/savings_screen.dart'
 import 'package:aegis/features/settings/data/view_model/settings_view_model.dart';
 import 'package:aegis/features/settings/presentation/screens/settings_screen.dart';
 import 'package:aegis/features/startup/presentation/screens/onboarding_screen.dart';
+import 'package:aegis/features/triage/data/data_sources/triage_queue_data_source.dart';
+import 'package:aegis/features/triage/data/models/triage_models.dart';
 import 'package:aegis/features/triage/presentation/screens/today_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -311,6 +313,20 @@ class _FakeBackendStatusDataSource extends BackendStatusDataSource {
         'isolation_forest.pkl',
         'decision_layer.pkl',
       ],
+    );
+  }
+}
+
+
+class _FakeTriageQueueDataSource extends TriageQueueDataSource {
+  @override
+  Future<TodayDashboardSnapshot> getDashboard() async {
+    return const TodayDashboardSnapshot(
+      queueCount: 0,
+      confirmedFraudValue: 0,
+      reviewedCount: 0,
+      otpSentCount: 0,
+      attentionEntries: [],
     );
   }
 }
