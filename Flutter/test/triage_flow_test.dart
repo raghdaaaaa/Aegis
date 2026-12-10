@@ -110,7 +110,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(viewModel.history.last.decision, TriageDecision.fraud);
-      expect(find.text('Fraud stopped'), findsOneWidget);
+      expect(find.text('Fraud decision saved'), findsOneWidget);
 
       await tester.tap(find.text('Next case · 1 left'));
       await tester.pumpAndSettle();
