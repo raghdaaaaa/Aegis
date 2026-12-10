@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
+import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_bottom_nav.dart';
 
@@ -138,6 +139,30 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
+  Future<void> _showNotificationsUnavailable() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.white,
+        title: Text(
+          'Notifications',
+          style: AppTypography.title.copyWith(fontSize: 17),
+        ),
+        content: Text(
+          'Notifications are not connected in this demo. No notification '
+          'service or alert feed is available, so there are no alerts to show.',
+          style: AppTypography.bodySmall.copyWith(color: AppColors.navy),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _openAttentionEntry(
     BuildContext context,
     TodayAttentionEntry entry,
@@ -202,6 +227,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         TodayHeader(
                           scale: scale,
                           onTapProfile: () => _openSettings(context),
+                          onTapNotifications: _showNotificationsUnavailable,
                         ),
                         SizedBox(height: scale * 17.56),
                         QueueCard(

@@ -4,6 +4,18 @@ enum TriageDecision { legit, fraud, otpSent, escalated }
 
 enum VerificationStatus { waiting, verified, expired, escalated }
 
+class TriageQueuePage {
+  const TriageQueuePage({
+    required this.cases,
+    required this.scanOffset,
+    required this.hasMore,
+  });
+
+  final List<TriageCase> cases;
+  final int scanOffset;
+  final bool hasMore;
+}
+
 class FlagReason {
   const FlagReason({
     required this.label,

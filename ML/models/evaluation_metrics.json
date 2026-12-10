@@ -1,0 +1,51 @@
+{
+  "source": "notebooks/ML Project.ipynb",
+  "selected_system": "xgboost",
+  "threshold": 0.9837456941604614,
+  "dataset": {
+    "train_transactions": 1296675,
+    "test_transactions": 555719,
+    "test_frauds": 2145
+  },
+  "cv": {
+    "folds": 3,
+    "best_pr_auc": 0.9984,
+    "models": [
+      {
+        "key": "log_reg",
+        "name": "Logistic regression",
+        "precision": 0.8665226781857451,
+        "recall": 0.9184981684981685,
+        "f1": 0.8917537230495666
+      },
+      {
+        "key": "rf_best",
+        "name": "Random forest",
+        "precision": 0.973422941805407,
+        "recall": 0.9726800976800977,
+        "f1": 0.9730513779677838
+      },
+      {
+        "key": "xgb_best",
+        "name": "XGBoost",
+        "precision": 0.9806990881458967,
+        "recall": 0.9848901098901099,
+        "f1": 0.9827901309777642
+      }
+    ]
+  },
+  "test": {
+    "precision": 0.9607329842931938,
+    "recall": 0.8554778554778555,
+    "f1": 0.905055487053021,
+    "confusion_matrix": [
+      [553499, 75],
+      [310, 1835]
+    ],
+    "pr_auc": {
+      "xgboost": 0.962,
+      "isolation_forest": 0.124,
+      "hybrid": 0.963
+    }
+  }
+}

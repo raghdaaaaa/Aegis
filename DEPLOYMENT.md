@@ -24,10 +24,11 @@ Upload this exact structure to the mounted volume:
     best_threshold.pkl
     isolation_forest.pkl
     decision_layer.pkl
+    evaluation_metrics.json
     feature_metadata.json
 ```
 
-The four pickle files are required for inference. The two CSV files are required by the demo transaction selector, card-history lookup, and category metadata. The model binaries are intentionally ignored by Git; never commit secrets or credentials.
+The four pickle files are required for inference. `evaluation_metrics.json` contains the saved notebook evaluation values used by Model Health; without it Model Health reports metrics as unavailable. The two CSV files are required by the demo transaction selector, card-history lookup, and category metadata. The model binaries are intentionally ignored by Git; never commit secrets or credentials.
 
 ## Deploy on Railway
 
@@ -39,7 +40,7 @@ The four pickle files are required for inference. The two CSV files are required
    `railway volume files upload .\ML\dataset\fraudTrain.csv /dataset/fraudTrain.csv`
    `railway volume files upload .\ML\dataset\fraudTest.csv /dataset/fraudTest.csv`
    `railway volume files upload .\ML\models\best_model.pkl /models/best_model.pkl`
-   Repeat for the other three model files and `feature_metadata.json`. Run the commands while linked to the correct Railway project and service.
+   Repeat for the other three model files, `evaluation_metrics.json`, and `feature_metadata.json`. Run the commands while linked to the correct Railway project and service.
 6. Generate a public domain in Railway.
 7. Confirm `https://YOUR-DOMAIN/health` returns `{"status":"ok"}`.
 8. Confirm `GET /demo/transactions?limit=2` returns real rows and test `POST /demo/predict`.

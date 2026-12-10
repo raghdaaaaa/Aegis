@@ -61,6 +61,17 @@ class TriageQueueViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void appendCases(List<TriageCase> cases) {
+    final existingIds = _cases.map((item) => item.id).toSet();
+    final newCases = cases
+        .where((item) => existingIds.add(item.id))
+        .toList(growable: false);
+    if (newCases.isEmpty) return;
+    _cases = List<TriageCase>.unmodifiable([..._cases, ...newCases]);
+    displayTotalCount = _cases.length;
+    notifyListeners();
+  }
+
   void applyDecision(TriageDecision decision) {
     final active = currentCase;
     if (active == null) return;

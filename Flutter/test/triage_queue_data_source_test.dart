@@ -62,4 +62,58 @@ void main() {
     expect(cases.single.whyMetrics, hasLength(1));
     expect(cases.single.cardHistory.bars, isEmpty);
   });
+
+  test('passes the scan offset and returns pagination metadata', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/triage/queue');
+      expect(request.url.queryParameters['limit'], '2');
+      expect(request.url.queryParameters['scan_offset'], '7');
+
+      return http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'count': 1,
+            'scan_offset': 11,
+            'scan_has_more': true,
+            'candidate_count': 2145,
+            'items': [
+              {
+                'transaction': {
+                  'transaction_id': 'tx-2',
+                  'merchant': 'Second Store',
+                  'category': 'grocery',
+                  'amount': 40,
+                  'date_time': '2020-06-21T12:14:25',
+                  'card': '•••• 5678',
+                },
+                'prediction': {
+                  'is_fraud': true,
+                  'selected_system': 'xgboost',
+                  'raw_supervised_probability': 0.99,
+                  'calibrated_supervised_probability': 0.98,
+                  'calibrated_anomaly_probability': 0.1,
+                  'calibrated_hybrid_probability': 0.97,
+                  'threshold': 0.98,
+                  'transaction_index': 2,
+                },
+              },
+            ],
+          }),
+        ),
+        200,
+      );
+    });
+
+    final transactionSource = DemoTransactionDataSource(client: client);
+    final source = TriageQueueDataSource(transactions: transactionSource);
+    addTearDown(transactionSource.dispose);
+    addTearDown(source.dispose);
+
+    final page = await source.getFlaggedCasePage(limit: 2, scanOffset: 7);
+
+    expect(page.cases.single.id, 'tx-2');
+    expect(page.scanOffset, 11);
+    expect(page.hasMore, isTrue);
+  });
 }

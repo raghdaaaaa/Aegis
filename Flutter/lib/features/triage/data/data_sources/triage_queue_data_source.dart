@@ -11,9 +11,23 @@ class TriageQueueDataSource {
   final bool _ownsTransactions;
 
   Future<List<TriageCase>> getFlaggedCases({int limit = 30}) async {
-    final predictions =
-        await _transactions.getFlaggedTransactions(limit: limit);
-    return predictions.map(_toTriageCase).toList();
+    final page = await getFlaggedCasePage(limit: limit);
+    return page.cases;
+  }
+
+  Future<TriageQueuePage> getFlaggedCasePage({
+    int limit = 30,
+    int scanOffset = 0,
+  }) async {
+    final page = await _transactions.getFlaggedTransactionPage(
+      limit: limit,
+      scanOffset: scanOffset,
+    );
+    return TriageQueuePage(
+      cases: page.items.map(_toTriageCase).toList(),
+      scanOffset: page.scanOffset,
+      hasMore: page.hasMore,
+    );
   }
 
 
@@ -62,14 +76,14 @@ class TriageQueueDataSource {
   Future<void> recordDecision(
     String transactionId,
     TriageDecision decision,
-  ) {
+  ) async {
     final value = switch (decision) {
       TriageDecision.fraud => 'fraud',
       TriageDecision.legit => 'legit',
       TriageDecision.otpSent => 'otp_sent',
       TriageDecision.escalated => 'escalated',
     };
-    return _transactions.recordDecision(
+    await _transactions.recordDecision(
       transactionId: transactionId,
       decision: value,
     );

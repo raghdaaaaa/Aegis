@@ -72,3 +72,65 @@ class DemoPrediction {
     );
   }
 }
+
+class FlaggedTransactionPage {
+  const FlaggedTransactionPage({
+    required this.items,
+    required this.scanOffset,
+    required this.hasMore,
+    this.candidateCount = 0,
+  });
+
+  final List<DemoPrediction> items;
+  final int scanOffset;
+  final bool hasMore;
+  final int candidateCount;
+}
+
+class AnalystDecision {
+  const AnalystDecision({
+    required this.transactionId,
+    required this.decision,
+    required this.isModelFraud,
+    required this.amount,
+    required this.merchant,
+    required this.category,
+    required this.riskScore,
+    required this.createdAt,
+    this.analystId,
+  });
+
+  final String transactionId;
+  final String decision;
+  final bool isModelFraud;
+  final double amount;
+  final String merchant;
+  final String category;
+  final double riskScore;
+  final String? analystId;
+  final String createdAt;
+
+  String get label => analystDecisionLabel(decision);
+
+  factory AnalystDecision.fromJson(Map<String, dynamic> json) {
+    return AnalystDecision(
+      transactionId: json['transaction_id'] as String,
+      decision: json['decision'] as String,
+      isModelFraud: json['is_model_fraud'] as bool? ?? false,
+      amount: (json['amount'] as num).toDouble(),
+      merchant: json['merchant'] as String,
+      category: json['category'] as String,
+      riskScore: (json['risk_score'] as num?)?.toDouble() ?? 0,
+      analystId: json['analyst_id'] as String?,
+      createdAt: json['created_at'] as String? ?? '',
+    );
+  }
+}
+
+String analystDecisionLabel(String decision) => switch (decision) {
+      'fraud' => 'Fraud confirmed',
+      'legit' => 'Legit',
+      'otp_sent' => 'OTP preview',
+      'escalated' => 'Escalated',
+      _ => decision,
+    };

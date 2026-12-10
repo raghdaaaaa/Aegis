@@ -24,6 +24,7 @@ MODELS = {
     "best_threshold.pkl": "https://raw.githubusercontent.com/raghdaaaaa/Aegis/main/ML/models/best_threshold.pkl",
     "isolation_forest.pkl": "https://raw.githubusercontent.com/raghdaaaaa/Aegis/main/ML/models/isolation_forest.pkl",
     "decision_layer.pkl": "https://raw.githubusercontent.com/raghdaaaaa/Aegis/main/ML/models/decision_layer.pkl",
+    "evaluation_metrics.json": "https://raw.githubusercontent.com/raghdaaaaa/Aegis/main/ML/models/evaluation_metrics.json",
 }
 
 

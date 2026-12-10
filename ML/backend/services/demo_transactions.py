@@ -1,18 +1,18 @@
-import os
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
-from backend.services.fraud_inference import RAW_REQUIRED_FIELDS, FraudInferenceService
+from backend.services.fraud_inference import (
+    RAW_REQUIRED_FIELDS,
+    FraudInferenceService,
+    dataset_path,
+)
 
 
+TEST_PATH = dataset_path("fraudTest")
+TRAIN_PATH = dataset_path("fraudTrain")
 
-ML_DIR = Path(os.environ.get("AEGIS_ML_DIR", Path(__file__).resolve().parents[2]))
-TEST_PATH = ML_DIR / "dataset" / "fraudTest.csv.gz"
-TRAIN_PATH = ML_DIR / "dataset" / "fraudTrain.csv.gz"
-
-TEST_COLUMNS = RAW_REQUIRED_FIELDS + ["trans_num", "merchant"]
+TEST_COLUMNS = RAW_REQUIRED_FIELDS + ["trans_num", "merchant", "is_fraud"]
 TRAIN_COLUMNS = RAW_REQUIRED_FIELDS
 
 
@@ -38,6 +38,24 @@ class DemoTransactionStore:
             "trans_num", drop=False
         )
 
+        # Card histories are grouped once so a prediction does not filter the
+        # full training frame on every request.
+        self._train_by_card: dict[str, pd.DataFrame] = {
+            str(card): frame.sort_values("trans_date_trans_time")
+            for card, frame in self.train_transactions.groupby("cc_num", sort=False)
+        }
+
+        # The demo queue uses the benchmark's fraud labels only to jump over the
+        # long run of non-fraud rows at the start of the test set. The model
+        # still decides is_fraud for every candidate below.
+        self._fraud_candidate_ids: list[str] = [
+            str(transaction_id)
+            for transaction_id in self.test_transactions.loc[
+                self.test_transactions["is_fraud"] == 1, "trans_num"
+            ].tolist()
+        ]
+        self._prediction_cache: dict[str, dict[str, Any]] = {}
+
     def list_transactions(self, limit: int = 30, offset: int = 0) -> list[dict[str, Any]]:
         rows = self.test_transactions.iloc[offset : offset + limit]
         return [
@@ -53,6 +71,10 @@ class DemoTransactionStore:
         ]
 
     def predict(self, transaction_id: str, service: FraudInferenceService) -> dict[str, Any]:
+        cached = self._prediction_cache.get(transaction_id)
+        if cached is not None:
+            return cached
+
         if transaction_id not in self.test_transactions.index:
             raise KeyError(transaction_id)
 
@@ -64,17 +86,20 @@ class DemoTransactionStore:
         transaction["cc_num"] = str(transaction["cc_num"])
         current_time = transaction["trans_date_trans_time"]
 
-        card_history = self.train_transactions[
-            (self.train_transactions["cc_num"] == transaction["cc_num"])
-            & (self.train_transactions["trans_date_trans_time"] < current_time)
-        ].sort_values("trans_date_trans_time")
+        card_transactions = self._train_by_card.get(transaction["cc_num"])
+        if card_transactions is None:
+            card_history: list[dict[str, Any]] = []
+        else:
+            card_history = card_transactions[
+                card_transactions["trans_date_trans_time"] < current_time
+            ].to_dict(orient="records")
 
         prediction = service.predict_transaction(
             transaction=transaction,
-            card_history=card_history.to_dict(orient="records"),
+            card_history=card_history,
         )
 
-        return {
+        result = {
             "transaction": {
                 "transaction_id": str(selected["trans_num"]),
                 "merchant": str(selected["merchant"]),
@@ -84,4 +109,40 @@ class DemoTransactionStore:
                 "card": f"•••• {transaction['cc_num'][-4:]}",
             },
             "prediction": prediction,
+        }
+        self._prediction_cache[transaction_id] = result
+        return result
+
+    def flagged_candidates(
+        self,
+        service: FraudInferenceService,
+        reviewed_ids: set[str],
+        limit: int,
+        scan_offset: int = 0,
+    ) -> dict[str, Any]:
+        """Scan benchmark fraud candidates until the requested page is full.
+
+        ``scan_offset`` is the position in the candidate index, so callers can
+        request the next page without re-predicting earlier candidates.
+        """
+        items: list[dict[str, Any]] = []
+        offset = max(0, scan_offset)
+
+        while len(items) < limit and offset < len(self._fraud_candidate_ids):
+            transaction_id = self._fraud_candidate_ids[offset]
+            offset += 1
+            if transaction_id in reviewed_ids:
+                continue
+            try:
+                result = self.predict(transaction_id, service)
+            except (KeyError, ValueError):
+                continue
+            if result["prediction"]["is_fraud"]:
+                items.append(result)
+
+        return {
+            "items": items,
+            "scan_offset": offset,
+            "scan_has_more": offset < len(self._fraud_candidate_ids),
+            "candidate_count": len(self._fraud_candidate_ids),
         }

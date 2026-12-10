@@ -178,6 +178,24 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LoginScreen), findsOneWidget);
     });
+
+    testWidgets('opens profile details instead of Model Health from the profile card',
+        (tester) async {
+      await _setViewport(tester, const Size(360, 799));
+      await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Aegis analyst'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Profile'), findsOneWidget);
+      expect(find.textContaining('signed-in account'), findsOneWidget);
+      expect(find.byType(ModelHealthScreen), findsNothing);
+
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsOneWidget);
+    });
   });
 
   group('Navigation across Savings, Settings, Model Health, and Today', () {

@@ -1,3 +1,4 @@
+import json
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
@@ -54,6 +55,16 @@ MODEL_FILES = [
     "isolation_forest.pkl",
     "decision_layer.pkl",
 ]
+EVALUATION_PATH = MODELS_DIR / "evaluation_metrics.json"
+
+
+def load_evaluation_metrics() -> dict[str, Any] | None:
+    try:
+        with EVALUATION_PATH.open("r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    return payload if isinstance(payload, dict) else None
 
 
 app = FastAPI(title="Aegis Fraud Detection API")
@@ -103,12 +114,15 @@ def api_status() -> dict[str, Any]:
     dataset_ready = not missing_datasets
     model_ready = not missing_models
     prediction_ready = dataset_ready and model_ready
+    evaluation = load_evaluation_metrics()
 
     return {
         "api_status": "online",
         "model_status": "ready" if model_ready else "not_available",
         "dataset_status": "ready" if dataset_ready else "not_available",
         "prediction_ready": prediction_ready,
+        "evaluation_status": "ready" if evaluation is not None else "not_available",
+        "evaluation": evaluation,
         "missing_files": missing_datasets + missing_models,
     }
 
@@ -185,6 +199,32 @@ def record_analyst_decision(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+@app.get("/api/decisions")
+def list_analyst_decisions(
+    request: Request,
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> dict[str, Any]:
+    decisions = get_decision_store(request).list(limit=limit, offset=offset)
+    return {
+        "items": decisions,
+        "count": len(decisions),
+        "limit": limit,
+        "offset": offset,
+    }
+
+
+@app.get("/api/decisions/{transaction_id}")
+def get_analyst_decision(
+    transaction_id: str,
+    request: Request,
+) -> dict[str, Any]:
+    decision = get_decision_store(request).get(transaction_id)
+    if decision is None:
+        raise HTTPException(status_code=404, detail="Analyst decision was not found")
+    return decision
+
+
 @app.delete("/api/decisions/{transaction_id}")
 def delete_analyst_decision(
     transaction_id: str,
@@ -226,36 +266,23 @@ def get_dashboard(request: Request) -> dict[str, Any]:
 def get_triage_queue(
     request: Request,
     limit: int = Query(default=30, ge=1, le=100),
+    scan_offset: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
     transactions = get_demo_store(request)
     service = get_inference_service(request)
     reviewed_ids = get_decision_store(request).reviewed_ids()
-    items = []
-    offset = 0
-    batch_size = 30
-    max_scan = 60
-
-    while len(items) < limit and offset < max_scan:
-        batch = transactions.list_transactions(
-            limit=min(batch_size, max_scan - offset),
-            offset=offset,
-        )
-        if not batch:
-            break
-        offset += len(batch)
-        for item in batch:
-            transaction_id = item["transaction_id"]
-            if transaction_id in reviewed_ids:
-                continue
-            try:
-                result = transactions.predict(transaction_id, service)
-            except (KeyError, ValueError):
-                continue
-            if result["prediction"]["is_fraud"]:
-                items.append(result)
-                if len(items) >= limit:
-                    break
-        if len(batch) < batch_size:
-            break
-
-    return {"items": items, "count": len(items)}
+    result = transactions.flagged_candidates(
+        service=service,
+        reviewed_ids=reviewed_ids,
+        limit=limit,
+        scan_offset=scan_offset,
+    )
+    return {
+        **result,
+        "count": len(result["items"]),
+        "candidate_source": "benchmark_fraud_labels",
+        "demo_note": (
+            "Benchmark fraud labels select candidate rows so the demo queue can "
+            "skip empty ranges; the model still decides is_fraud for each case."
+        ),
+    }

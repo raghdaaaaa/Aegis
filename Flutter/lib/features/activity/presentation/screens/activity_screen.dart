@@ -1,18 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
+import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_bottom_nav.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
-import '../../../payment_check/data/models/demo_transaction_models.dart';
 import '../../../payment_check/data/view_model/demo_transaction_view_model.dart';
 import '../../../payment_check/presentation/screens/check_payment_screen.dart';
 import '../../../savings/presentation/screens/savings_screen.dart';
 import '../../../triage/presentation/screens/today_screen.dart';
 import '../../../triage/presentation/screens/triage_screen.dart';
-import '../../data/models/activity_models.dart';
+import '../../data/models/activity_transaction_mapper.dart';
 import '../../data/view_model/activity_view_model.dart';
 import '../widgets/activity_check_payment_card.dart';
 import '../widgets/activity_date_header.dart';
@@ -24,9 +26,14 @@ import '../widgets/activity_tab_bar.dart';
 import '../widgets/activity_transaction_row.dart';
 
 class ActivityScreen extends StatefulWidget {
-  const ActivityScreen({super.key, this.viewModel});
+  const ActivityScreen({
+    super.key,
+    this.viewModel,
+    this.transactionsViewModel,
+  });
 
   final ActivityViewModel? viewModel;
+  final DemoTransactionViewModel? transactionsViewModel;
 
   @override
   State<ActivityScreen> createState() => _ActivityScreenState();
@@ -37,6 +44,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   late final bool _ownsViewModel;
   late final TextEditingController _searchController;
   late final DemoTransactionViewModel _transactionsViewModel;
+  late final bool _ownsTransactionsViewModel;
 
   @override
   void initState() {
@@ -45,17 +53,22 @@ class _ActivityScreenState extends State<ActivityScreen> {
     _viewModel = widget.viewModel ?? ActivityViewModel();
     _searchController = TextEditingController(text: _viewModel.searchQuery);
     _viewModel.addListener(_onViewModelChanged);
-    _transactionsViewModel = DemoTransactionViewModel()
-      ..addListener(_onTransactionsChanged);
-    if (_ownsViewModel) {
-      _transactionsViewModel.loadTransactions();
+    _ownsTransactionsViewModel = widget.transactionsViewModel == null;
+    _transactionsViewModel =
+        widget.transactionsViewModel ?? DemoTransactionViewModel();
+    _transactionsViewModel.addListener(_onTransactionsChanged);
+    if (_ownsViewModel && _ownsTransactionsViewModel) {
+      unawaited(_transactionsViewModel.loadTransactions());
+      unawaited(_transactionsViewModel.loadDecisions());
+    } else if (!_ownsTransactionsViewModel) {
+      _onTransactionsChanged();
     }
   }
 
   @override
   void dispose() {
     _transactionsViewModel.removeListener(_onTransactionsChanged);
-    _transactionsViewModel.dispose();
+    if (_ownsTransactionsViewModel) _transactionsViewModel.dispose();
     _viewModel.removeListener(_onViewModelChanged);
     _searchController.dispose();
     if (_ownsViewModel) _viewModel.dispose();
@@ -75,60 +88,48 @@ class _ActivityScreenState extends State<ActivityScreen> {
   void _onTransactionsChanged() {
     if (!mounted) return;
     _viewModel.replaceItems(
-      _transactionsViewModel.transactions.map(_toActivityItem).toList(),
+      _transactionsViewModel.transactions
+          .map(
+            (transaction) => activityItemFromTransaction(
+              transaction,
+              decision: _transactionsViewModel.decisionFor(transaction.id),
+            ),
+          )
+          .toList(),
     );
   }
 
-  ActivityTransactionItem _toActivityItem(DemoTransaction transaction) {
-    final merchant = transaction.merchant.replaceFirst(RegExp(r'^fraud_'), '');
-    final words = merchant
-        .split(RegExp(r'[^A-Za-z0-9]+'))
-        .where((word) => word.isNotEmpty)
-        .toList();
-    final initials = words.isEmpty
-        ? 'TX'
-        : words.take(2).map((word) => word[0].toUpperCase()).join();
-    final date = transaction.dateTime;
-    const months = [
-      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
-    ];
-    final dateGroup = '${date.day.toString().padLeft(2, '0')} ${months[date.month - 1]} ${date.year}';
-    final time = '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-    return ActivityTransactionItem(
-      id: transaction.id,
-      dateGroup: dateGroup,
-      initials: initials,
-      merchant: merchant,
-      category: transaction.category,
-      timeLabel: time,
-      amountLabel: '\$ ${transaction.amount.toStringAsFixed(2)}',
-      action: null,
-      decisionLabel: 'Not checked',
-      status: ActivityStatus.neutral,
-    );
+  Future<void> _reloadDecisions() async {
+    if (!_ownsTransactionsViewModel) return;
+    await _transactionsViewModel.loadDecisions();
   }
 
   void _openCheckPayment() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const CheckPaymentScreen(),
-    ));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(
+          builder: (_) => const CheckPaymentScreen(),
+        ))
+        .then((_) => _reloadDecisions());
   }
 
   void _openTransaction(String transactionId) {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => CheckPaymentScreen(
-        initialTransactionId: transactionId,
-      ),
-    ));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(
+          builder: (_) => CheckPaymentScreen(
+            initialTransactionId: transactionId,
+          ),
+        ))
+        .then((_) => _reloadDecisions());
   }
 
   void _openToday() => TodayScreen.open(context);
 
   void _openTriage() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const TriageScreen(),
-    ));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(
+          builder: (_) => const TriageScreen(),
+        ))
+        .then((_) => _reloadDecisions());
   }
 
   void _openSavings() {
@@ -175,6 +176,18 @@ class _ActivityScreenState extends State<ActivityScreen> {
                           selectedTab: _viewModel.selectedTab,
                           onSelect: _viewModel.selectTab,
                         ),
+                        if (_transactionsViewModel.decisionErrorMessage !=
+                            null) ...[
+                          SizedBox(height: scale * 8),
+                          Text(
+                            'Decision history unavailable: '
+                            '${_transactionsViewModel.decisionErrorMessage}',
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.red,
+                              fontSize: 10.5,
+                            ),
+                          ),
+                        ],
                         SizedBox(height: scale * 16),
                         if (groupedItems.isEmpty)
                           _viewModel.hasItems

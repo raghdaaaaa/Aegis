@@ -27,6 +27,24 @@ void main() {
       await _pumpToday(tester, const Size(480, 900));
       _expectTodayContent();
     });
+
+    testWidgets('explains that notifications are not connected',
+        (tester) async {
+      await _pumpToday(tester, const Size(360, 799));
+
+      await tester.tap(find.byTooltip('Notifications'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Notifications'), findsOneWidget);
+      expect(
+        find.textContaining('Notifications are not connected'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Today'), findsWidgets);
+    });
   });
 }
 

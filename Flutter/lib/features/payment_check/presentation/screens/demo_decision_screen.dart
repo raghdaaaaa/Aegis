@@ -6,14 +6,91 @@ import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/utils/responsive.dart';
 import 'package:aegis/core/widgets/app_card.dart';
 
+import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
+import '../../data/data_sources/demo_transaction_data_source.dart';
 import '../../data/models/demo_transaction_models.dart';
 
-class DemoDecisionScreen extends StatelessWidget {
-  const DemoDecisionScreen({super.key, required this.result});
+class DemoDecisionScreen extends StatefulWidget {
+  const DemoDecisionScreen({
+    super.key,
+    required this.result,
+    this.dataSource,
+  });
 
   final DemoPrediction result;
+  final DemoTransactionDataSource? dataSource;
+
+  @override
+  State<DemoDecisionScreen> createState() => _DemoDecisionScreenState();
+}
+
+class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
+  late final DemoTransactionDataSource _dataSource;
+  late final bool _ownsDataSource;
+  AnalystDecision? _decision;
+  bool _isSaving = false;
+  String? _saveError;
+
+  DemoPrediction get result => widget.result;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsDataSource = widget.dataSource == null;
+    _dataSource = widget.dataSource ?? DemoTransactionDataSource();
+    _loadDecision();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsDataSource) _dataSource.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadDecision() async {
+    try {
+      final decision =
+          await _dataSource.getDecision(result.transaction.id);
+      if (!mounted) return;
+      setState(() => _decision = decision);
+    } catch (_) {
+      // The model result stays usable when the decision lookup fails.
+    }
+  }
+
+  Future<void> _record(String decision) async {
+    setState(() {
+      _isSaving = true;
+      _saveError = null;
+    });
+    try {
+      final saved = await _dataSource.recordDecision(
+        transactionId: result.transaction.id,
+        decision: decision,
+      );
+      if (!mounted) return;
+      setState(() => _decision = saved);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Analyst decision saved')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _saveError = error.toString().replaceFirst('Exception: ', '');
+      });
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
 
   String _percentage(double value) => '${(value * 100).toStringAsFixed(2)}%';
+
+  TriageTone _toneFor(String decision) => switch (decision) {
+        'fraud' => TriageTone.red,
+        'legit' => TriageTone.teal,
+        'otp_sent' || 'escalated' => TriageTone.amber,
+        _ => TriageTone.neutral,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +158,7 @@ class DemoDecisionScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'The decision uses the raw supervised probability and the saved model threshold.',
+                                'The model decision uses the raw supervised probability and the saved model threshold.',
                                 style: AppTypography.bodySmall,
                               ),
                             ],
@@ -156,6 +233,60 @@ class DemoDecisionScreen extends StatelessWidget {
                                 value: _percentage(
                                   result.calibratedHybridProbability,
                                 ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: scale * 12),
+                        AppCard(
+                          padding: EdgeInsets.all(scale * 16),
+                          borderRadius: AppRadii.lg,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const TriageSectionLabel('ANALYST DECISION'),
+                              if (_decision != null) ...[
+                                const SizedBox(height: 7),
+                                TriageStatusPill(
+                                  label: 'Recorded · ${_decision!.label}',
+                                  tone: _toneFor(_decision!.decision),
+                                  icon: Icons.check_circle_outline_rounded,
+                                ),
+                              ],
+                              const SizedBox(height: 6),
+                              Text(
+                                'Record your decision',
+                                style: AppTypography.sectionTitle.copyWith(
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'The model prediction above is not an analyst decision. Your choice is saved to the backend decision history.',
+                                style: AppTypography.bodySmall,
+                              ),
+                              if (_saveError != null) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Could not save this decision: $_saveError',
+                                  style: AppTypography.caption.copyWith(
+                                    color: AppColors.red,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 14),
+                              TriageDecisionBar(
+                                onLegit:
+                                    _isSaving ? null : () => _record('legit'),
+                                onOtp: _isSaving
+                                    ? null
+                                    : () => _record('otp_sent'),
+                                onFraud:
+                                    _isSaving ? null : () => _record('fraud'),
+                                otpLabel: 'OTP preview',
+                                helperCaption: _isSaving
+                                    ? 'Saving decision…'
+                                    : 'Decisions are stored by the backend',
                               ),
                             ],
                           ),

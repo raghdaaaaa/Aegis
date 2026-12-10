@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import os
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 
 DEFAULT_DB_PATH = Path(os.environ.get("AEGIS_ML_DIR", Path(__file__).resolve().parents[2])) / "data" / "analyst_decisions.sqlite3"
@@ -14,7 +15,7 @@ class AnalystDecisionStore:
     def __init__(self, db_path: Path | None = None) -> None:
         self.db_path = Path(db_path or DEFAULT_DB_PATH)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS analyst_decisions (
@@ -42,6 +43,15 @@ class AnalystDecisionStore:
         connection.row_factory = sqlite3.Row
         return connection
 
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        connection = self._connect()
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
+
     def record(
         self,
         *,
@@ -67,7 +77,7 @@ class AnalystDecisionStore:
             analyst_id,
             created_at,
         )
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute(
                 """
                 INSERT INTO analyst_decisions (
@@ -89,22 +99,58 @@ class AnalystDecisionStore:
         return {
             "transaction_id": transaction_id,
             "decision": decision,
+            "is_model_fraud": bool(values[2]),
             "amount": values[3],
             "merchant": values[4],
             "category": values[5],
+            "risk_score": values[6],
+            "analyst_id": values[7],
             "created_at": created_at,
         }
 
+    def get(self, transaction_id: str) -> dict[str, Any] | None:
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM analyst_decisions WHERE transaction_id = ?",
+                (transaction_id,),
+            ).fetchone()
+        return None if row is None else self._row_to_dict(row)
+
+    def list(self, limit: int = 100, offset: int = 0) -> list[dict[str, Any]]:
+        with self._connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT * FROM analyst_decisions
+                ORDER BY created_at DESC, transaction_id ASC
+                LIMIT ? OFFSET ?
+                """,
+                (limit, offset),
+            ).fetchall()
+        return [self._row_to_dict(row) for row in rows]
+
+    @staticmethod
+    def _row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "transaction_id": str(row["transaction_id"]),
+            "decision": str(row["decision"]),
+            "is_model_fraud": bool(row["is_model_fraud"]),
+            "amount": float(row["amount"]),
+            "merchant": str(row["merchant"]),
+            "category": str(row["category"]),
+            "risk_score": float(row["risk_score"]),
+            "analyst_id": row["analyst_id"],
+            "created_at": str(row["created_at"]),
+        }
 
     def delete(self, transaction_id: str) -> None:
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute(
                 "DELETE FROM analyst_decisions WHERE transaction_id = ?",
                 (transaction_id,),
             )
 
     def reviewed_ids(self) -> set[str]:
-        with self._connect() as connection:
+        with self._connection() as connection:
             rows = connection.execute(
                 "SELECT transaction_id FROM analyst_decisions"
             ).fetchall()
@@ -112,7 +158,7 @@ class AnalystDecisionStore:
 
     def analytics(self, start: datetime) -> dict[str, Any]:
         start_iso = start.astimezone(timezone.utc).isoformat()
-        with self._connect() as connection:
+        with self._connection() as connection:
             rows = connection.execute(
                 """
                 SELECT decision, COUNT(*) AS count,

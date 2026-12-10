@@ -317,6 +317,18 @@ class _TestTriageDataSource extends TriageQueueDataSource {
   }
 
   @override
+  Future<TriageQueuePage> getFlaggedCasePage({
+    int limit = 30,
+    int scanOffset = 0,
+  }) async {
+    return TriageQueuePage(
+      cases: TriageTestData.queue.skip(scanOffset).take(limit).toList(),
+      scanOffset: scanOffset + TriageTestData.queue.length,
+      hasMore: false,
+    );
+  }
+
+  @override
   Future<TodayDashboardSnapshot> getDashboard() async {
     return TodayDashboardSnapshot(
       queueCount: 3,

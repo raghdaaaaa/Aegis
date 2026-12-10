@@ -52,17 +52,39 @@ class DemoTransactionDataSource {
 
 
 
-  Future<List<DemoPrediction>> getFlaggedTransactions({int limit = 30}) async {
+  Future<List<DemoPrediction>> getFlaggedTransactions({
+    int limit = 30,
+    int scanOffset = 0,
+  }) async {
+    final page = await getFlaggedTransactionPage(
+      limit: limit,
+      scanOffset: scanOffset,
+    );
+    return page.items;
+  }
+
+  Future<FlaggedTransactionPage> getFlaggedTransactionPage({
+    int limit = 30,
+    int scanOffset = 0,
+  }) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}/api/triage/queue').replace(
-      queryParameters: {'limit': '$limit'},
+      queryParameters: {
+        'limit': '$limit',
+        if (scanOffset > 0) 'scan_offset': '$scanOffset',
+      },
     );
     final response = await _client.get(uri).timeout(const Duration(seconds: 45));
     _checkResponse(response);
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     final items = body['items'] as List<dynamic>;
-    return items
-        .map((item) => DemoPrediction.fromJson(item as Map<String, dynamic>))
-        .toList();
+    return FlaggedTransactionPage(
+      items: items
+          .map((item) => DemoPrediction.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      scanOffset: body['scan_offset'] as int? ?? 0,
+      hasMore: body['scan_has_more'] as bool? ?? false,
+      candidateCount: body['candidate_count'] as int? ?? 0,
+    );
   }
 
   Future<Map<String, dynamic>> getDashboard() async {
@@ -73,7 +95,7 @@ class DemoTransactionDataSource {
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
-  Future<void> recordDecision({
+  Future<AnalystDecision> recordDecision({
     required String transactionId,
     required String decision,
   }) async {
@@ -88,6 +110,42 @@ class DemoTransactionDataSource {
         )
         .timeout(const Duration(seconds: 15));
     _checkResponse(response);
+    return AnalystDecision.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<AnalystDecision?> getDecision(String transactionId) async {
+    final response = await _client
+        .get(Uri.parse(
+          '${ApiConfig.baseUrl}/api/decisions/${Uri.encodeComponent(transactionId)}',
+        ))
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode == 404) return null;
+    _checkResponse(response);
+    return AnalystDecision.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<List<AnalystDecision>> getDecisions({
+    int limit = 200,
+    int offset = 0,
+  }) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}/api/decisions').replace(
+      queryParameters: {
+        'limit': '$limit',
+        'offset': '$offset',
+      },
+    );
+    final response = await _client.get(uri).timeout(const Duration(seconds: 12));
+    _checkResponse(response);
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
+    final items = body['items'] as List<dynamic>;
+    return items
+        .map((item) =>
+            AnalystDecision.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
 

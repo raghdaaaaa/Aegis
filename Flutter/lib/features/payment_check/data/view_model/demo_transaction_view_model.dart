@@ -9,13 +9,19 @@ class DemoTransactionViewModel extends ChangeNotifier {
 
   final DemoTransactionDataSource _dataSource;
   final List<DemoTransaction> _transactions = [];
+  final Map<String, AnalystDecision> _decisions = {};
 
   List<DemoTransaction> get transactions => List.unmodifiable(_transactions);
+  Map<String, AnalystDecision> get decisions => Map.unmodifiable(_decisions);
+  AnalystDecision? decisionFor(String transactionId) =>
+      _decisions[transactionId];
   DemoTransaction? selectedTransaction;
   bool isLoading = false;
   bool isSubmitting = false;
+  bool isLoadingDecisions = false;
   bool hasMore = true;
   String? errorMessage;
+  String? decisionErrorMessage;
 
   int _offset = 0;
 
@@ -55,6 +61,41 @@ class DemoTransactionViewModel extends ChangeNotifier {
         notifyListeners();
         return;
       }
+    }
+  }
+
+  Future<void> loadDecisions() async {
+    if (isLoadingDecisions) return;
+
+    isLoadingDecisions = true;
+    decisionErrorMessage = null;
+    notifyListeners();
+
+    try {
+      const pageSize = 500;
+      final loaded = <AnalystDecision>[];
+      var offset = 0;
+      while (true) {
+        final page = await _dataSource.getDecisions(
+          limit: pageSize,
+          offset: offset,
+        );
+        loaded.addAll(page);
+        if (page.length < pageSize) break;
+        offset += page.length;
+      }
+      _decisions
+        ..clear()
+        ..addEntries(
+          loaded.map(
+            (decision) => MapEntry(decision.transactionId, decision),
+          ),
+        );
+    } catch (error) {
+      decisionErrorMessage = error.toString().replaceFirst('Exception: ', '');
+    } finally {
+      isLoadingDecisions = false;
+      notifyListeners();
     }
   }
 

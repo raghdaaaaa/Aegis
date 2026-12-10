@@ -58,6 +58,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _openProfileDetails() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.white,
+        title: Text(
+          'Profile',
+          style: AppTypography.title.copyWith(fontSize: 17),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _profile.roleTitle,
+              style: AppTypography.body.copyWith(color: AppColors.navy),
+            ),
+            if (_profile.teamSummary.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                _profile.teamSummary,
+                style: AppTypography.bodySmall,
+              ),
+            ],
+            const SizedBox(height: 10),
+            Text(
+              'Profile details come from the signed-in account.',
+              style: AppTypography.caption.copyWith(color: AppColors.muted),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _confirmSignOut() async {
     final shouldSignOut = await showDialog<bool>(
       context: context,
@@ -149,7 +190,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     roleTitle: _profile.roleTitle,
                     teamSummary: _profile.teamSummary,
                     scale: scale,
-                    onTap: _openModelHealth,
+                    onTap: _openProfileDetails,
                   ),
                   SizedBox(height: scale * 18),
                   Text(

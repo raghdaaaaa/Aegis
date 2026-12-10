@@ -133,11 +133,15 @@ Run the existing notebook workflow with:
 
 The FastAPI service also exposes the analyst workflow:
 
-- `GET /api/triage/queue?limit=30`: returns unreviewed transactions flagged by the model from the demo test dataset.
+- `GET /api/triage/queue?limit=30&scan_offset=0`: returns unreviewed transactions flagged by the model from the demo test dataset. The response includes `scan_offset`, `scan_has_more`, and `candidate_count` so the Flutter queue can request the next page without re-scanning earlier rows. Benchmark fraud labels are used only to select candidates; the model still decides `is_fraud` for every returned case.
 - `POST /api/decisions`: stores an analyst decision for a demo transaction. The JSON body contains `transaction_id` and `decision` (`fraud`, `legit`, `otp_sent`, or `escalated`).
+- `GET /api/decisions?limit=100&offset=0`: lists saved analyst decisions, newest first.
+- `GET /api/decisions/{transaction_id}`: returns one saved analyst decision or `404`.
 - `DELETE /api/decisions/{transaction_id}`: removes a saved decision when the analyst uses Undo.
 - `GET /api/dashboard`: returns the unreviewed queue and today's saved decision metrics.
 - `GET /api/analytics?period=week|month|half_year`: returns persisted decision counts and the value of transactions confirmed as fraud.
+
+`GET /api/status` also exposes the saved notebook evaluation summary from `models/evaluation_metrics.json` when that file is present. Model Health uses only those saved metrics; it reports an unavailable state when the file is missing.
 
 Decisions are stored in SQLite at `$AEGIS_ML_DIR/data/analyst_decisions.sqlite3`. In Railway, `AEGIS_ML_DIR=/app/assets`, which is already mounted to the persistent `aegis-dataset` volume. SQLite is part of Python's standard library, so no additional database service or package is required.
 

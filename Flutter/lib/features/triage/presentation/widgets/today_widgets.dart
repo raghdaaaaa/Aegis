@@ -10,10 +10,12 @@ class TodayHeader extends StatelessWidget {
   const TodayHeader({
     required this.scale,
     required this.onTapProfile,
+    required this.onTapNotifications,
   });
 
   final double scale;
   final VoidCallback onTapProfile;
+  final VoidCallback onTapNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +44,10 @@ class TodayHeader extends StatelessWidget {
           ),
         ),
         SizedBox(width: scale * 10),
-        NotificationButton(scale: scale),
+        NotificationButton(
+          scale: scale,
+          onTap: onTapNotifications,
+        ),
         SizedBox(width: scale * 10.97),
         ProfileButton(
           scale: scale,
@@ -54,38 +59,49 @@ class TodayHeader extends StatelessWidget {
 }
 
 class NotificationButton extends StatelessWidget {
-  const NotificationButton({required this.scale});
+  const NotificationButton({
+    required this.scale,
+    required this.onTap,
+  });
 
   final double scale;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: scale * 38.415,
-      child: Material(
-        color: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(scale * 10.97),
-          side: const BorderSide(color: AppColors.border),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(Icons.notifications_none_rounded,
-                size: scale * 18, color: AppColors.navy),
-            Positioned(
-              top: scale * 5,
-              right: scale * 5,
-              child: Container(
-                width: scale * 6,
-                height: scale * 6,
-                decoration: const BoxDecoration(
-                  color: AppColors.red,
-                  shape: BoxShape.circle,
+    return Tooltip(
+      message: 'Notifications',
+      child: SizedBox.square(
+        dimension: scale * 38.415,
+        child: Material(
+          color: AppColors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(scale * 10.97),
+            side: const BorderSide(color: AppColors.border),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(scale * 10.97),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(Icons.notifications_none_rounded,
+                    size: scale * 18, color: AppColors.navy),
+                Positioned(
+                  top: scale * 5,
+                  right: scale * 5,
+                  child: Container(
+                    width: scale * 6,
+                    height: scale * 6,
+                    decoration: const BoxDecoration(
+                      color: AppColors.red,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

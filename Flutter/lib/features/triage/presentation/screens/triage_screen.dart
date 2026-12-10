@@ -34,7 +34,11 @@ class _TriageScreenState extends State<TriageScreen> {
   late final bool _ownsViewModel;
   late final TriageQueueDataSource _dataSource;
   late final bool _ownsDataSource;
+  static const int _pageSize = 30;
   bool _isLoading = false;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
+  int _scanOffset = 0;
   String? _loadError;
   double _dragOffset = 0;
 
@@ -45,6 +49,7 @@ class _TriageScreenState extends State<TriageScreen> {
     _viewModel = widget.viewModel ?? TriageQueueViewModel();
     _dataSource = widget.dataSource ?? TriageQueueDataSource();
     _ownsDataSource = widget.dataSource == null;
+    _hasMore = _ownsViewModel;
     _viewModel.addListener(_onQueueChanged);
     if (_ownsViewModel) unawaited(_loadQueue());
   }
@@ -63,14 +68,56 @@ class _TriageScreenState extends State<TriageScreen> {
     setState(() {
       _isLoading = true;
       _loadError = null;
+      _hasMore = true;
+      _scanOffset = 0;
     });
     try {
-      final cases = await _dataSource.getFlaggedCases();
-      if (mounted) _viewModel.replaceCases(cases);
+      final page = await _dataSource.getFlaggedCasePage(limit: _pageSize);
+      if (!mounted) return;
+      _scanOffset = page.scanOffset;
+      _hasMore = page.hasMore;
+      _viewModel.replaceCases(page.cases);
+      _maybeLoadMore();
     } catch (error) {
       _loadError = error.toString().replaceFirst('Exception: ', '');
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _loadNextPage() async {
+    if (_isLoadingMore || !_hasMore) return;
+    setState(() => _isLoadingMore = true);
+    try {
+      final page = await _dataSource.getFlaggedCasePage(
+        limit: _pageSize,
+        scanOffset: _scanOffset,
+      );
+      if (!mounted) return;
+      _scanOffset = page.scanOffset;
+      _hasMore = page.hasMore;
+      _viewModel.appendCases(page.cases);
+      if (_viewModel.isCompleted && _hasMore) {
+        _isLoadingMore = false;
+        await _loadNextPage();
+        return;
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loadError = error.toString().replaceFirst('Exception: ', '');
+          _hasMore = false;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _isLoadingMore = false);
+    }
+  }
+
+  void _maybeLoadMore() {
+    if (!_ownsViewModel) return;
+    if (_viewModel.isCompleted && _hasMore && !_isLoadingMore) {
+      unawaited(_loadNextPage());
     }
   }
 
@@ -86,6 +133,7 @@ class _TriageScreenState extends State<TriageScreen> {
     setState(() => _dragOffset = 0);
     if (!await _persistDecision(activeCase, decision)) return;
     _viewModel.applyDecision(decision);
+    _maybeLoadMore();
 
     if (decision == TriageDecision.fraud) {
       await _showFraudStopped(activeCase);
@@ -144,8 +192,11 @@ class _TriageScreenState extends State<TriageScreen> {
     if (!mounted || decision == null) return;
     if (!await _persistDecision(triageCase, decision)) return;
     final applied = _viewModel.applyDecisionIfActive(triageCase.id, decision);
-    if (applied && decision == TriageDecision.fraud) {
-      await _showFraudStopped(triageCase);
+    if (applied) {
+      _maybeLoadMore();
+      if (decision == TriageDecision.fraud) {
+        await _showFraudStopped(triageCase);
+      }
     }
   }
 
@@ -158,6 +209,7 @@ class _TriageScreenState extends State<TriageScreen> {
     if (!mounted || result == null) return;
     if (!await _persistDecision(triageCase, result)) return;
     _viewModel.applyDecisionIfActive(triageCase.id, result);
+    _maybeLoadMore();
   }
 
   Future<bool> _persistDecision(
@@ -250,11 +302,13 @@ class _TriageScreenState extends State<TriageScreen> {
                                 ),
                               )
                             : activeCase == null
-                        ? CompletedQueueCard(
-                            viewModel: _viewModel,
-                            onReset: _viewModel.reset,
-                            onUndo: _viewModel.canUndo ? _handleUndo : null,
-                          )
+                        ? (_isLoadingMore || _hasMore)
+                            ? const Center(child: CircularProgressIndicator())
+                            : CompletedQueueCard(
+                                viewModel: _viewModel,
+                                onReset: _viewModel.reset,
+                                onUndo: _viewModel.canUndo ? _handleUndo : null,
+                              )
                         : _buildStackedCaseDeck(activeCase, scale),
                   ),
                   if (activeCase != null) ...[
