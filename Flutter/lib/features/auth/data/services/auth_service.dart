@@ -8,11 +8,13 @@ class AuthService {
 
   FirebaseAuth get _auth => _firebaseAuth ?? FirebaseAuth.instance;
 
-  User? get currentUser =>
-      Firebase.apps.isEmpty ? null : _auth.currentUser;
+  User? get currentUser => _firebaseAuth?.currentUser ??
+      (Firebase.apps.isEmpty ? null : _auth.currentUser);
 
   Stream<User?> get authStateChanges =>
-      Firebase.apps.isEmpty ? const Stream<User?>.empty() : _auth.authStateChanges();
+      _firebaseAuth != null || Firebase.apps.isNotEmpty
+          ? _auth.authStateChanges()
+          : const Stream<User?>.empty();
 
   Future<void> signIn({
     required String email,
@@ -45,7 +47,9 @@ class AuthService {
   }
 
   Future<void> signOut() {
-    if (Firebase.apps.isEmpty) return Future<void>.value();
+    if (_firebaseAuth == null && Firebase.apps.isEmpty) {
+      return Future<void>.value();
+    }
     return _auth.signOut();
   }
 
