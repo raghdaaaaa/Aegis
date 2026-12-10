@@ -217,6 +217,8 @@ void main() {
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
       final navigatorKey = GlobalKey<NavigatorState>();
+      final dashboardDataSource = _FakeTriageQueueDataSource();
+      addTearDown(dashboardDataSource.dispose);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -228,7 +230,9 @@ void main() {
 
       unawaited(
         navigatorKey.currentState!.push(
-          MaterialPageRoute<void>(builder: (_) => const TodayScreen()),
+          MaterialPageRoute<void>(
+            builder: (_) => TodayScreen(dashboardDataSource: dashboardDataSource),
+          ),
         ),
       );
       await tester.pumpAndSettle();
