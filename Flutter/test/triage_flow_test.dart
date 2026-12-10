@@ -151,7 +151,7 @@ void main() {
         expect(find.text('Time of day'), findsOneWidget);
         expect(find.text('Distance to merchant'), findsOneWidget);
         expect(find.text('Category share on this card'), findsOneWidget);
-        expect(find.textContaining('0.64'), findsOneWidget);
+        expect(find.textContaining('anomaly probability 0.93'), findsOneWidget);
         expect(find.text('Send OTP'), findsOneWidget);
 
         await tester.tap(find.text('Costs'));
