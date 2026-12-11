@@ -69,7 +69,7 @@ class TriageQueueDataSource {
           displayMerchant: merchant,
           displayDescription:
               '${triageCase.category} · ${triageCase.amountLabel} · ${prediction.transaction.card}',
-          atRiskLabel: '\$ ${atRisk.toStringAsFixed(2)}',
+          atRiskLabel: formatMoney(atRisk),
           level: TriageSignalLevel.critical,
         ),
       );
@@ -159,7 +159,7 @@ class TriageQueueDataSource {
       id: transaction.id,
       statusLabel: costs.recommendedLabel,
       riskScore: riskPercent.toDouble(),
-      amountLabel: '\$ ${transaction.amount.toStringAsFixed(2)}',
+      amountLabel: formatMoney(transaction.amount),
       merchant: _stripFraudPrefix(transaction.merchant),
       category: transaction.category,
       dateTimeLabel: dateLabel,
@@ -352,7 +352,7 @@ class TriageQueueDataSource {
     return CardHistorySummary(
       cardLast4: cardLast4,
       averageLabel: summary.averageAmount != null
-          ? '\$ ${summary.averageAmount!.toStringAsFixed(2)}'
+          ? formatMoney(summary.averageAmount!)
           : dash,
       latestBadgeLabel: summary.amountRatio != null
           ? 'Latest is ${summary.amountRatio!.toStringAsFixed(1)}x'
@@ -377,7 +377,7 @@ class TriageQueueDataSource {
           RecentPayment(
             merchant: _stripFraudPrefix(payments[i].merchant),
             dateTimeCategory: _paymentMetaLabel(payments[i]),
-            amountLabel: '\$ ${payments[i].amount.toStringAsFixed(2)}',
+            amountLabel: formatMoney(payments[i].amount),
             isHighlighted: i == 0,
           ),
       ],
