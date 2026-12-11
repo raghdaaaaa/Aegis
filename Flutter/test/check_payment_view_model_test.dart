@@ -103,10 +103,10 @@ void main() {
     final viewModel = DemoTransactionViewModel(dataSource: _FakeDataSource());
     addTearDown(viewModel.dispose);
 
-    viewModel.showPrediction(_prediction());
+    viewModel.showPrediction(_prediction(hybrid: 0.90, amount: 100));
     expect(
       viewModel.recommendationCostLine,
-      'Costs \$8.00 instead of an expected \$116.89 loss if allowed.',
+      'Costs \$8.00 instead of an expected \$90.00 loss if allowed.',
     );
 
     viewModel.showPrediction(_prediction(hybrid: 0.10, amount: 100));
