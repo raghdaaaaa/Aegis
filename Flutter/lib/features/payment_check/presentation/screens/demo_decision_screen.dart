@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../triage/data/models/cost_policy.dart';
 
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
@@ -65,9 +66,19 @@ class _DemoDecisionScreenState extends State<DemoDecisionScreen> {
     );
   }
 
-  Color get _recommendationTint => AppColors.redTint;
+  Color get _recommendationTint => switch (_viewModel.costs?.recommendedAction) {
+        CostAction.review => AppColors.redTint,
+        CostAction.verify => AppColors.amberTint,
+        CostAction.allow => AppColors.tealTint,
+        null => AppColors.warm,
+      };
 
-  Color get _recommendationColor => AppColors.red;
+  Color get _recommendationColor => switch (_viewModel.costs?.recommendedAction) {
+        CostAction.review => AppColors.red,
+        CostAction.verify => AppColors.amber,
+        CostAction.allow => AppColors.teal,
+        null => AppColors.navy,
+      };
 
   @override
   Widget build(BuildContext context) {
