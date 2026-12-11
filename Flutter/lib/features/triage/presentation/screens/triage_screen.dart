@@ -273,7 +273,7 @@ class _TriageScreenState extends State<TriageScreen> {
 
   Widget _buildStackedCaseDeck(TriageCase activeCase, double scale) {
     return LayoutBuilder(
-      builder: (context, constraints) {
+      builder: (context, _) {
         return SizedBox.expand(
           child: Stack(
             clipBehavior: Clip.none,
