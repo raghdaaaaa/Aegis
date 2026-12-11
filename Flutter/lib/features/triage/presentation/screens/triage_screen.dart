@@ -274,51 +274,60 @@ class _TriageScreenState extends State<TriageScreen> {
   Widget _buildStackedCaseDeck(TriageCase activeCase, double scale) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        return SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight - 8),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.bottomCenter,
-                children: [
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: -8,
-                    height: 36,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(AppRadii.xl),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                    ),
+        return SizedBox.expand(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 0,
+                height: 30,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.warm,
+                    borderRadius: BorderRadius.circular(AppRadii.xl),
+                    border: Border.all(color: AppColors.border),
                   ),
-                  GestureDetector(
-                    key: const ValueKey('triage-swipe-card'),
-                    onHorizontalDragUpdate: _onDragUpdate,
-                    onHorizontalDragEnd: _onDragEnd,
-                    child: AnimatedContainer(
-                      duration: _dragOffset == 0
-                          ? const Duration(milliseconds: 180)
-                          : Duration.zero,
-                      curve: Curves.easeOut,
-                      transform: Matrix4.translationValues(_dragOffset, 0, 0)
-                        ..rotateZ(_dragOffset * 0.0005),
-                      transformAlignment: Alignment.center,
-                      child: TriageCaseCard(
-                        triageCase: activeCase,
-                        scale: scale,
-                        dragOffset: _dragOffset,
-                        onOpenFullCase: () => _openFullCase(activeCase),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              Positioned(
+                left: 8,
+                right: 8,
+                bottom: 8,
+                height: 30,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(AppRadii.xl),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                bottom: 16,
+                child: GestureDetector(
+                  key: const ValueKey('triage-swipe-card'),
+                  onHorizontalDragUpdate: _onDragUpdate,
+                  onHorizontalDragEnd: _onDragEnd,
+                  child: AnimatedContainer(
+                    duration: _dragOffset == 0
+                        ? const Duration(milliseconds: 180)
+                        : Duration.zero,
+                    curve: Curves.easeOut,
+                    transform: Matrix4.translationValues(_dragOffset, 0, 0)
+                      ..rotateZ(_dragOffset * 0.0005),
+                    transformAlignment: Alignment.center,
+                    child: TriageCaseCard(
+                      triageCase: activeCase,
+                      scale: scale,
+                      dragOffset: _dragOffset,
+                      onOpenFullCase: () => _openFullCase(activeCase),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },
