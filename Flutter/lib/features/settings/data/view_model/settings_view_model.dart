@@ -23,7 +23,7 @@ class SettingsViewModel extends ChangeNotifier {
   AnalystProfile _profile = const AnalystProfile(
     initials: 'FA',
     roleTitle: 'Fraud Analyst',
-    teamSummary: 'Review team · — cases today',
+    teamSummary: 'Review team · — cases reviewed',
   );
 
   bool _highValueAlerts = true;
