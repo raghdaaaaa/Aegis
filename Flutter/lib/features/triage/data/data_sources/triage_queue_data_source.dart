@@ -220,7 +220,7 @@ class TriageQueueDataSource {
     final start = summary.usualHourStart;
     final end = summary.usualHourEnd;
     if (start != null && end != null &&
-        (date.hour < start || date.hour > end)) {
+        (start <= end ? (date.hour < start || date.hour > end) : (date.hour > end && date.hour < start))) {
       final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
       final suffix = date.hour < 12 ? 'AM' : 'PM';
       reasons.add(FlagReason(
