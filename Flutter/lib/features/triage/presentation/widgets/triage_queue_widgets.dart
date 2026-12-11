@@ -219,7 +219,6 @@ class TriageCaseCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                ),
               ),
             ),
           ),
