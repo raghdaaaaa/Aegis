@@ -155,7 +155,7 @@ void main() {
     expect(metrics[3].markerPosition, 0.5);
 
     final history = cases.single.cardHistory;
-    expect(history.averageLabel, '\$ 25.00');
+    expect(history.averageLabel, '\$25.00');
     expect(history.latestBadgeLabel, 'Latest is 4.8x');
     expect(history.bars, hasLength(2));
     expect(history.bars[0].isLatest, isTrue);
@@ -166,7 +166,7 @@ void main() {
     expect(history.usualDistance, '12.5 km');
     expect(history.recentPayments, hasLength(2));
     expect(history.recentPayments[0].merchant, 'Example Store');
-    expect(history.recentPayments[0].amountLabel, '\$ 40.00');
+    expect(history.recentPayments[0].amountLabel, '\$40.00');
     expect(history.recentPayments[0].isHighlighted, isTrue);
     expect(history.axisLabels, ['20 JUN', '', '19 JUN']);
   });
