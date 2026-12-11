@@ -222,6 +222,7 @@ class TriageCaseCard extends StatelessWidget {
               ),
             ),
           ),
+        ),
           if (showSwipeStamp)
             Positioned(
               top: 2,
