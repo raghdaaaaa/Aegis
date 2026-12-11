@@ -3,6 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('CostPolicy', () {
+    test('exposes the expected loss thresholds', () {
+      expect(CostPolicy.verifyAboveLoss.toStringAsFixed(2), '1.18');
+      expect(CostPolicy.reviewAboveLoss.toStringAsFixed(2), '46.67');
+    });
+
     test('picks Verify when the OTP is the cheapest action', () {
       // Hand-checked: expected loss = 0.10 * 100 = 10.00
       // allow  = 10.00

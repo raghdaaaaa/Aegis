@@ -36,18 +36,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Potential fraud detected'), findsOneWidget);
-      expect(find.textContaining('Your choice is saved'), findsOneWidget);
-      expect(find.text('Record your decision'), findsOneWidget);
+      expect(find.text('RECOMMENDED'), findsOneWidget);
+      expect(find.text('Send to review'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Legit'));
-      await tester.tap(find.text('Legit'));
+      await tester.ensureVisible(find.text('Add to queue'));
+      await tester.tap(find.text('Add to queue'));
       await tester.pumpAndSettle();
 
       expect(source.recorded, hasLength(1));
-      expect(source.recorded.single.$1, 'tx-1');
-      expect(source.recorded.single.$2, 'legit');
-      expect(find.text('Recorded · Legit'), findsOneWidget);
+      expect(source.recorded.single, ('tx-1', 'escalated'));
+      expect(source.saved?.decision, 'escalated');
+      expect(source.saved?.isModelFraud, isTrue);
+      expect(find.text('Analyst decision saved'), findsOneWidget);
     });
 
     test('reads a saved decision and lists decision history', () async {
@@ -165,20 +165,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Evaluated'), findsOneWidget);
-      expect(find.text('XGBoost supervised model'), findsOneWidget);
+      expect(find.text('Healthy'), findsOneWidget);
+      expect(find.text('XGBoost · xgb_best'), findsOneWidget);
       expect(find.text('96.1%'), findsOneWidget);
       expect(find.text('85.5%'), findsOneWidget);
-      expect(find.text('90.5%'), findsOneWidget);
+      expect(find.text('0.962'), findsOneWidget);
       expect(find.text('553,499'), findsOneWidget);
-      expect(find.text('Fraud caught'), findsOneWidget);
+      expect(find.text('Fraud · caught'), findsOneWidget);
     });
 
     test('maps evaluation JSON into summary labels', () {
       final evaluation = ModelEvaluation.fromJson(_evaluationJson());
       final summary = ModelHealthSummary.fromEvaluation(evaluation);
 
-      expect(summary.statusLabel, 'Evaluated');
+      expect(summary.statusLabel, 'Healthy');
       expect(summary.metrics.first.valueLabel, '96.1%');
       expect(summary.outcomes, hasLength(4));
       expect(summary.comparedModels, hasLength(3));
@@ -186,7 +186,7 @@ void main() {
         summary.comparedModels.singleWhere((row) => row.isActive).name,
         'XGBoost',
       );
-      expect(summary.calibrationNote, contains('Source: saved notebook'));
+      expect(summary.metrics.last.label, 'PR-AUC');
     });
   });
 }

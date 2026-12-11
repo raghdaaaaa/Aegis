@@ -277,44 +277,6 @@ class DemoTransactionStoreTests(unittest.TestCase):
         self.assertTrue(
             self.store.predict("tx-fraud-first", self.service)["prediction"]["is_fraud"]
         )
-
-
-class TestPolicyComparison:
-    def test_policy_comparison_json_loads(self):
-        """Verify the policy_comparison.json file is valid and has expected structure."""
-        import json, os
-        data_path = os.path.join(
-            os.path.dirname(__file__), '..', 'backend', 'data', 'policy_comparison.json'
-        )
-        self.assertTrue(os.path.isfile(data_path))
-        with open(data_path, 'r') as f:
-            data = json.load(f)
-        self.assertIn("source", data)
-        self.assertIn("period_label", data)
-        self.assertIn("strategies", data)
-        self.assertEqual(data["period_label"], "Test period")
-        self.assertEqual(len(data["strategies"]), 4)
-        # Verify first strategy is "No model"
-        self.assertEqual(data["strategies"][0]["key"], "no_model")
-        self.assertEqual(data["strategies"][0]["adopted"], False)
-
-    def test_api_savings_returns_data(self):
-        """Verify the /api/savings endpoint returns the comparison data."""
-        from backend.services.demo_transactions import DemoTransactionStore
-        from backend.services.analyst_decisions import AnalystDecisionStore
-        # Just verify the JSON structure is valid; actual FastAPI testing
-        # would require a test client which is beyond this file's scope.
-        import json, os
-        data_path = os.path.join(
-            os.path.dirname(__file__), '..', 'backend', 'data', 'policy_comparison.json'
-        )
-        self.assertTrue(os.path.isfile(data_path))
-        with open(data_path, 'r') as f:
-            data = json.load(f)
-        strategies = data.get("strategies", [])
-        self.assertEqual(len(strategies), 4)
-        adopted_keys = [s["key"] for s in strategies if s.get("adopted")]
-        self.assertIn("cost_aware", adopted_keys)
         self.assertEqual(
             self.store.prediction_for_decision("tx-fraud-first", self.service),
             result,
@@ -408,6 +370,35 @@ class TestPolicyComparison:
         )
         self.assertEqual(response["limit"], 10)
         self.assertEqual(response["offset"], 0)
+
+
+class PolicyComparisonTests(unittest.TestCase):
+    def test_policy_comparison_json_loads(self):
+        """Verify the policy_comparison.json file is valid and has expected structure."""
+        data_path = Path(__file__).parent / ".." / "backend" / "data" / "policy_comparison.json"
+        self.assertTrue(data_path.is_file())
+        with data_path.open(encoding="utf-8") as handle:
+            data = json.load(handle)
+
+        self.assertIn("source", data)
+        self.assertIn("period_label", data)
+        self.assertIn("strategies", data)
+        self.assertEqual(data["period_label"], "Test period")
+        self.assertEqual(len(data["strategies"]), 4)
+        self.assertEqual(data["strategies"][0]["key"], "no_model")
+        self.assertFalse(data["strategies"][0]["adopted"])
+
+    def test_api_savings_returns_data(self):
+        """Verify the /api/savings policy comparison data."""
+        data_path = Path(__file__).parent / ".." / "backend" / "data" / "policy_comparison.json"
+        self.assertTrue(data_path.is_file())
+        with data_path.open(encoding="utf-8") as handle:
+            data = json.load(handle)
+
+        strategies = data.get("strategies", [])
+        self.assertEqual(len(strategies), 4)
+        adopted_keys = [strategy["key"] for strategy in strategies if strategy.get("adopted")]
+        self.assertIn("cost_aware", adopted_keys)
 
 
 class EvaluationStatusTests(unittest.TestCase):

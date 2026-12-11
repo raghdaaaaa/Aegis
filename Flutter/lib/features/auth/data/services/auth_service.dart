@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 class AuthService {
   AuthService({FirebaseAuth? firebaseAuth}) : _firebaseAuth = firebaseAuth;
@@ -7,7 +8,13 @@ class AuthService {
 
   FirebaseAuth get _auth => _firebaseAuth ?? FirebaseAuth.instance;
 
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
+  User? get currentUser => _firebaseAuth?.currentUser ??
+      (Firebase.apps.isEmpty ? null : _auth.currentUser);
+
+  Stream<User?> get authStateChanges =>
+      _firebaseAuth != null || Firebase.apps.isNotEmpty
+          ? _auth.authStateChanges()
+          : const Stream<User?>.empty();
 
   Future<void> signIn({
     required String email,
@@ -40,6 +47,9 @@ class AuthService {
   }
 
   Future<void> signOut() {
+    if (_firebaseAuth == null && Firebase.apps.isEmpty) {
+      return Future<void>.value();
+    }
     return _auth.signOut();
   }
 

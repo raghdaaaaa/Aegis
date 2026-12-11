@@ -98,7 +98,7 @@ class DemoTransactionViewModel extends ChangeNotifier {
   String? get transactionCaptionLabel {
     final prediction = lastPrediction;
     if (prediction == null) return null;
-    return '${prediction.transaction.category} · ${prediction.transaction.card}';
+    return prediction.transaction.category;
   }
 
   List<({String label, String value})> get decisionMetricRows {
@@ -114,21 +114,62 @@ class DemoTransactionViewModel extends ChangeNotifier {
     ];
   }
 
-  List<({String label, String value})> get decisionScoreRows {
+  String? get recommendationLabel {
+    final breakdown = costs;
+    if (breakdown == null) return null;
+    return switch (breakdown.recommendedAction) {
+      CostAction.review => 'Send to review',
+      CostAction.verify => 'Send OTP',
+      CostAction.allow => 'Allow',
+    };
+  }
+
+  String? get recommendationCostLine {
+    final breakdown = costs;
+    if (breakdown == null) return null;
+    final selected = breakdown.rows.firstWhere(
+      (row) => row.action == breakdown.recommendedAction,
+    );
+    return 'Costs ${selected.priceLabel} instead of an expected ${breakdown.expectedLossLabel} loss if allowed.';
+  }
+
+  String? get riskFrequencyLabel {
+    final prediction = lastPrediction;
+    if (prediction == null) return null;
+    return '${(prediction.calibratedHybridProbability * 100).round()} in 100';
+  }
+
+  String? get mainReasonLabel {
+    final prediction = lastPrediction;
+    if (prediction == null) return null;
+    final summary = prediction.cardSummary;
+    final ratio = summary?.amountRatio == null
+        ? '—'
+        : '${summary!.amountRatio!.toStringAsFixed(1)}x card average';
+    final distance = summary?.distanceKm == null
+        ? '—'
+        : '${summary!.distanceKm!.toStringAsFixed(1)} km';
+    final start = summary?.usualHourStart;
+    final end = summary?.usualHourEnd;
+    final hour = start != null && end != null
+        ? '${start.round().toString().padLeft(2, '0')}:00–${end.round().toString().padLeft(2, '0')}:00 usual'
+        : '—';
+    return 'Main reason: amount $ratio · distance $distance · hour $hour.';
+  }
+
+  List<({String label, String value, bool isHighRisk})> get decisionScoreRows {
     final prediction = lastPrediction;
     if (prediction == null) return const [];
     return [
       (
-        label: 'Calibrated supervised',
-        value: _percent(prediction.calibratedSupervisedProbability),
+        label: 'Known-pattern model',
+        value: prediction.calibratedSupervisedProbability.toStringAsFixed(2),
+        isHighRisk: prediction.calibratedSupervisedProbability >= 0.5,
       ),
       (
-        label: 'Calibrated anomaly',
-        value: _percent(prediction.calibratedAnomalyProbability),
-      ),
-      (
-        label: 'Calibrated hybrid',
-        value: _percent(prediction.calibratedHybridProbability),
+        label: 'Unusual-for-card model',
+        value: prediction.calibratedAnomalyProbability.toStringAsFixed(2),
+        isHighRisk: prediction.calibratedAnomalyProbability >= 0.5,
       ),
     ];
   }

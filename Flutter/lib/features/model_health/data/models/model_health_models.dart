@@ -81,6 +81,7 @@ class ModelEvaluation {
     required this.falseNegatives,
     required this.truePositives,
     required this.cvModels,
+    this.cvFolds,
     required this.xgboostTestPrAuc,
     required this.isolationForestTestPrAuc,
     required this.hybridTestPrAuc,
@@ -98,6 +99,7 @@ class ModelEvaluation {
   final int falseNegatives;
   final int truePositives;
   final List<ModelEvaluationRow> cvModels;
+  final int? cvFolds;
   final double xgboostTestPrAuc;
   final double isolationForestTestPrAuc;
   final double hybridTestPrAuc;
@@ -129,6 +131,7 @@ class ModelEvaluation {
           .map((row) =>
               ModelEvaluationRow.fromJson(row as Map<String, dynamic>))
           .toList(),
+      cvFolds: (cv['folds'] as num?)?.toInt(),
       xgboostTestPrAuc: (prAuc['xgboost'] as num).toDouble(),
       isolationForestTestPrAuc:
           (prAuc['isolation_forest'] as num).toDouble(),
@@ -146,6 +149,7 @@ class ModelHealthSummary {
     required this.metrics,
     required this.outcomes,
     required this.comparedModels,
+    required this.comparedModelsTitle,
     required this.calibrationNote,
   });
 
@@ -156,38 +160,43 @@ class ModelHealthSummary {
   final List<ModelHealthMetric> metrics;
   final List<ModelOutcomeStat> outcomes;
   final List<ComparedModelRow> comparedModels;
+  final String comparedModelsTitle;
   final String calibrationNote;
   static const empty = ModelHealthSummary(
-    statusLabel: 'Not connected',
+    statusLabel: 'Unavailable',
     activeModelTitle: 'Model details unavailable',
     trainingWindowLabel: '',
     thresholdLabel: '',
     metrics: [],
     outcomes: [],
     comparedModels: [],
+    comparedModelsTitle: 'Compared models',
     calibrationNote: '',
   );
 
-  factory ModelHealthSummary.fromEvaluation(ModelEvaluation evaluation) {
+  factory ModelHealthSummary.fromEvaluation(
+    ModelEvaluation evaluation, {
+    String statusLabel = 'Healthy',
+  }) {
     final activeName = switch (evaluation.selectedSystem) {
-      'xgboost' => 'XGBoost supervised model',
+      'xgboost' => 'XGBoost · xgb_best',
       'hybrid' => 'Hybrid supervised + anomaly model',
       _ => evaluation.selectedSystem,
     };
-    final activeKey = switch (evaluation.selectedSystem) {
-      'xgboost' => 'xgb_best',
-      'random_forest' => 'rf_best',
-      'logistic_regression' => 'log_reg',
-      _ => evaluation.selectedSystem,
+    final bestCvKey = evaluation.cvModels.isEmpty
+        ? null
+        : evaluation.cvModels.reduce((a, b) => a.f1 >= b.f1 ? a : b).key;
+    final selectedPrAuc = switch (evaluation.selectedSystem) {
+      'isolation_forest' => evaluation.isolationForestTestPrAuc,
+      'hybrid' => evaluation.hybridTestPrAuc,
+      _ => evaluation.xgboostTestPrAuc,
     };
 
     return ModelHealthSummary(
-      statusLabel: 'Evaluated',
+      statusLabel: statusLabel,
       activeModelTitle: activeName,
-      trainingWindowLabel:
-          'Benchmark test set · ${_formatCount(evaluation.testTransactions)} transactions · ${_formatCount(evaluation.testFrauds)} frauds',
-      thresholdLabel:
-          'Threshold ${(evaluation.threshold * 100).toStringAsFixed(2)}%',
+      trainingWindowLabel: '',
+      thresholdLabel: 'threshold ${evaluation.threshold.toStringAsFixed(3)}',
       metrics: [
         ModelHealthMetric(
           valueLabel: _percent(evaluation.precision),
@@ -198,32 +207,35 @@ class ModelHealthSummary {
           label: 'Recall',
         ),
         ModelHealthMetric(
-          valueLabel: _percent(evaluation.f1),
-          label: 'F1',
+          valueLabel: selectedPrAuc.toStringAsFixed(3),
+          label: 'PR-AUC',
         ),
       ],
       outcomes: [
         ModelOutcomeStat(
           countLabel: _formatCount(evaluation.trueNegatives),
-          label: 'True negatives',
+          label: 'Legit · passed',
           level: TriageSignalLevel.positive,
         ),
         ModelOutcomeStat(
           countLabel: _formatCount(evaluation.falsePositives),
-          label: 'False positives',
+          label: 'Legit · flagged',
           level: TriageSignalLevel.warning,
         ),
         ModelOutcomeStat(
           countLabel: _formatCount(evaluation.falseNegatives),
-          label: 'False negatives',
+          label: 'Fraud · missed',
           level: TriageSignalLevel.critical,
         ),
         ModelOutcomeStat(
           countLabel: _formatCount(evaluation.truePositives),
-          label: 'Fraud caught',
+          label: 'Fraud · caught',
           level: TriageSignalLevel.positive,
         ),
       ],
+      comparedModelsTitle: evaluation.cvFolds == null
+          ? 'Compared models'
+          : 'Compared models · ${evaluation.cvFolds}-fold CV',
       comparedModels: evaluation.cvModels
           .map(
             (row) => ComparedModelRow(
@@ -231,17 +243,11 @@ class ModelHealthSummary {
               precision: _percent(row.precision),
               recall: _percent(row.recall),
               f1: _percent(row.f1),
-              isActive: row.key == activeKey,
+              isActive: row.key == bestCvKey,
             ),
           )
           .toList(),
-      calibrationNote:
-          'The saved threshold is applied to the raw supervised probability. '
-          'Benchmark test PR-AUC: XGBoost '
-          '${evaluation.xgboostTestPrAuc.toStringAsFixed(3)}, isolation forest '
-          '${evaluation.isolationForestTestPrAuc.toStringAsFixed(3)}, hybrid '
-          '${evaluation.hybridTestPrAuc.toStringAsFixed(3)}. Source: saved '
-          'notebook evaluation outputs.',
+      calibrationNote: '',
     );
   }
 

@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+
 import 'package:aegis/core/theme/app_colors.dart';
 import 'package:aegis/core/theme/app_spacing.dart';
 import 'package:aegis/core/theme/app_typography.dart';
 import 'package:aegis/core/widgets/app_card.dart';
+
 import '../../data/models/savings_models.dart';
-import '../../../triage/data/models/triage_models.dart';
-import '../../../triage/presentation/widgets/triage_shared_widgets.dart';
 
 class PeriodSegmentedControl extends StatelessWidget {
   const PeriodSegmentedControl({
     required this.selected,
     required this.onChanged,
+    super.key,
   });
 
   final SavingsPeriod selected;
@@ -18,66 +19,40 @@ class PeriodSegmentedControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const periods = [
+    const tabs = [
       (period: SavingsPeriod.week, label: 'Week'),
       (period: SavingsPeriod.month, label: 'Month'),
-      (period: SavingsPeriod.halfYear, label: 'Test period'),
+      (period: SavingsPeriod.halfYear, label: 'Jun–Dec 2020'),
     ];
-
     return Container(
-      padding: const EdgeInsets.all(3.5),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: AppColors.warm,
         borderRadius: BorderRadius.circular(AppRadii.sm),
       ),
       child: Row(
         children: [
-          for (final entry in periods)
+          for (final tab in tabs)
             Expanded(
-              flex: entry.period == SavingsPeriod.halfYear ? 4 : 3,
-              child: Semantics(
-                button: true,
-                selected: selected == entry.period,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(entry.period),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 140),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 7.5,
-                      horizontal: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected == entry.period
-                          ? AppColors.white
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppRadii.sm - 3),
-                      boxShadow: selected == entry.period
-                          ? [
-                              BoxShadow(
-                                color: AppColors.navy.withAlpha(10),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        entry.label,
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        style: AppTypography.label.copyWith(
-                          color: selected == entry.period
-                              ? AppColors.navy
-                              : AppColors.muted,
-                          fontSize: 11.5,
-                          fontWeight: selected == entry.period
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          letterSpacing: 0,
-                        ),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(tab.period),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 140),
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 3),
+                  decoration: BoxDecoration(
+                    color: selected == tab.period ? AppColors.white : Colors.transparent,
+                    borderRadius: BorderRadius.circular(AppRadii.sm - 3),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tab.label,
+                      maxLines: 1,
+                      style: AppTypography.label.copyWith(
+                        fontSize: 11,
+                        color: selected == tab.period ? AppColors.navy : AppColors.muted,
+                        fontWeight: selected == tab.period ? FontWeight.w700 : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -90,112 +65,116 @@ class PeriodSegmentedControl extends StatelessWidget {
   }
 }
 
-class SavingsHeroCard extends StatelessWidget {
-  const SavingsHeroCard({
-    required this.snapshot,
-    required this.scale,
-  });
-
-  final SavingsPeriodSnapshot snapshot;
-  final double scale;
+class SavingsErrorCard extends StatelessWidget {
+  const SavingsErrorCard({required this.message, required this.onRetry, super.key});
+  final String message;
+  final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(scale * 18),
-      decoration: BoxDecoration(
-        color: AppColors.teal,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        boxShadow: subtleCardShadow(),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'CONFIRMED FRAUD VALUE',
-            style: AppTypography.label.copyWith(
-              color: Colors.white.withAlpha(205),
-              fontSize: 9.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
+  Widget build(BuildContext context) => AppCard(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          children: [
+            Text('Could not load savings', style: AppTypography.sectionTitle),
+            const SizedBox(height: 7),
+            Text(message, textAlign: TextAlign.center, style: AppTypography.bodySmall),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retry'),
             ),
-          ),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              snapshot.savedPer100kLabel,
-              style: AppTypography.display.copyWith(
-                color: AppColors.white,
-                fontSize: 34,
-                height: 1.06,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            snapshot.comparisonLine,
-            style: AppTypography.caption.copyWith(
-              color: Colors.white.withAlpha(220),
-              fontSize: 11,
-              height: 1.35,
-              letterSpacing: 0,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Confirmed fraud value (${snapshot.periodLabel}): ${snapshot.totalSavingsLabel}',
-            style: AppTypography.caption.copyWith(
-              color: Colors.white.withAlpha(190),
-              fontSize: 10.5,
-              letterSpacing: 0,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class ModelComparisonCard extends StatelessWidget {
-  const ModelComparisonCard({
-    required this.comparisons,
-    required this.scale,
-  });
-
-  final List<SavingsModelComparison> comparisons;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      padding: EdgeInsets.all(scale * 16),
-      borderRadius: AppRadii.lg,
-      boxShadow: subtleCardShadow(),
-      child: Column(
-        children: [
-          for (var i = 0; i < comparisons.length; i++) ...[
-            ComparisonRow(item: comparisons[i]),
-            if (i != comparisons.length - 1) SizedBox(height: scale * 14),
           ],
-        ],
-      ),
+        ),
+      );
+}
+
+class PolicyComparisonContent extends StatelessWidget {
+  const PolicyComparisonContent({
+    required this.comparison,
+    required this.scale,
+    super.key,
+  });
+
+  final SavingsPolicyComparison? comparison;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = comparison;
+    final adopted = data?.adopted;
+    if (data == null || adopted == null || data.noModel == null) {
+      return const AppCard(child: Text('Savings comparison unavailable'));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: EdgeInsets.all(scale * 18),
+          decoration: BoxDecoration(
+            color: AppColors.teal,
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'SAVED PER 100K PAYMENTS',
+                style: AppTypography.label.copyWith(
+                  color: Colors.white.withAlpha(220),
+                  fontSize: 9.5,
+                  letterSpacing: 1,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                data.savedPer100kLabel,
+                style: AppTypography.display.copyWith(
+                  color: AppColors.white,
+                  fontSize: 36,
+                  height: 1.05,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                data.comparisonLine,
+                style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: scale * 14),
+        AppCard(
+          padding: EdgeInsets.all(scale * 16),
+          child: Column(
+            children: [
+              for (var index = 0; index < data.strategies.length; index++) ...[
+                _StrategyRow(strategy: data.strategies[index]),
+                if (index != data.strategies.length - 1)
+                  SizedBox(height: scale * 14),
+              ],
+            ],
+          ),
+        ),
+        SizedBox(height: scale * 16),
+        Text(
+          data.adoptedCostHeading,
+          style: AppTypography.title.copyWith(fontSize: 15),
+        ),
+        SizedBox(height: scale * 9),
+        _AdoptedCostCard(strategy: adopted),
+      ],
     );
   }
 }
 
-class ComparisonRow extends StatelessWidget {
-  const ComparisonRow({required this.item});
-
-  final SavingsModelComparison item;
+class _StrategyRow extends StatelessWidget {
+  const _StrategyRow({required this.strategy});
+  final SavingsStrategy strategy;
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = item.isAdopted ? AppColors.teal : AppColors.navy;
-    final barColor =
-        item.isAdopted ? AppColors.teal : AppColors.muted.withAlpha(85);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -203,137 +182,204 @@ class ComparisonRow extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                item.name,
+                strategy.name,
                 style: AppTypography.label.copyWith(
-                  color: titleColor,
-                  fontSize: 12.5,
+                  color: strategy.adopted ? AppColors.teal : AppColors.navy,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0,
                 ),
               ),
             ),
-            const SizedBox(width: 8),
             Text(
-              item.costLabel,
-              style: AppTypography.label.copyWith(
-                color: AppColors.navy,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.2,
-              ),
+              strategy.costLabel,
+              style: AppTypography.label.copyWith(fontWeight: FontWeight.w700),
             ),
           ],
         ),
         const SizedBox(height: 6),
-        SizedBox(
-          height: 7,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: ColoredBox(
-              color: AppColors.warm,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: item.barFraction.clamp(0.03, 1.0),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: barColor,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: const SizedBox.expand(),
-                  ),
-                ),
-              ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: LinearProgressIndicator(
+            value: strategy.barFraction,
+            minHeight: 6,
+            backgroundColor: AppColors.warm,
+            valueColor: AlwaysStoppedAnimation(
+              strategy.adopted ? AppColors.teal : AppColors.muted,
             ),
           ),
         ),
         const SizedBox(height: 5),
         Text(
-          item.subtitle,
-          style: AppTypography.caption.copyWith(
-            fontSize: 10,
-            letterSpacing: 0,
-          ),
+          strategy.preventionLabel,
+          style: AppTypography.caption.copyWith(fontSize: 10),
         ),
       ],
     );
   }
 }
 
-class CostBreakdownCard extends StatelessWidget {
-  const CostBreakdownCard({
-    required this.items,
-    required this.scale,
-  });
-
-  final List<SavingsCostBreakdownItem> items;
-  final double scale;
-
-  Color _segmentColor(TriageSignalLevel level) {
-    return switch (level) {
-      TriageSignalLevel.critical => AppColors.red,
-      TriageSignalLevel.warning => AppColors.amber,
-      TriageSignalLevel.positive => AppColors.teal,
-      TriageSignalLevel.neutral => AppColors.navy,
-    };
-  }
+class _AdoptedCostCard extends StatelessWidget {
+  const _AdoptedCostCard({required this.strategy});
+  final SavingsStrategy strategy;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: EdgeInsets.all(scale * 14),
-      borderRadius: AppRadii.lg,
-      boxShadow: subtleCardShadow(),
-      child: items.isEmpty
-          ? Text(
-              'No analyst decisions in this period',
-              style: AppTypography.caption,
-            )
-          : Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.all(15),
+      child: Column(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(30),
             child: SizedBox(
-              height: 10,
+              height: 11,
               child: Row(
                 children: [
-                  for (final item in items)
+                  if (strategy.fraudLossFlex > 0)
                     Expanded(
-                      flex: item.weight,
-                      child: ColoredBox(
-                        color: _segmentColor(item.level),
-                        child: const SizedBox.expand(),
-                      ),
+                      flex: strategy.fraudLossFlex,
+                      child: const ColoredBox(color: AppColors.red),
                     ),
+                  if (strategy.otpCostFlex > 0)
+                    Expanded(
+                      flex: strategy.otpCostFlex,
+                      child: const ColoredBox(color: AppColors.amber),
+                    ),
+                  if (strategy.reviewCostFlex > 0)
+                    Expanded(
+                      flex: strategy.reviewCostFlex,
+                      child: const ColoredBox(color: AppColors.navy),
+                    ),
+                  if (strategy.fraudLossFlex +
+                          strategy.otpCostFlex +
+                          strategy.reviewCostFlex ==
+                      0)
+                    const Expanded(child: ColoredBox(color: AppColors.warm)),
                 ],
               ),
             ),
           ),
-          SizedBox(height: scale * 10),
+          const SizedBox(height: 12),
           Wrap(
-            spacing: 14,
-            runSpacing: 6,
+            spacing: 12,
+            runSpacing: 7,
             children: [
-              for (final item in items)
-                Text.rich(
-                  TextSpan(
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 11,
-                      letterSpacing: 0,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: '${item.amountLabel} ',
-                        style: TextStyle(
-                          color: _segmentColor(item.level),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      TextSpan(text: item.label),
-                    ],
+              _Legend(
+                color: AppColors.red,
+                text: '${strategy.fraudLossLabel} fraud missed',
+              ),
+              _Legend(
+                color: AppColors.amber,
+                text: '${strategy.otpCostLabel} OTPs',
+              ),
+              _Legend(
+                color: AppColors.navy,
+                text: '${strategy.reviewCostLabel} reviews',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend({required this.color, required this.text});
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(text, style: AppTypography.caption.copyWith(fontSize: 10)),
+        ],
+      );
+}
+
+class AnalyticsPeriodContent extends StatelessWidget {
+  const AnalyticsPeriodContent({
+    required this.analytics,
+    required this.scale,
+    super.key,
+  });
+
+  final SavingsAnalytics? analytics;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = analytics;
+    if (data == null || !data.hasDecisions) {
+      return AppCard(
+        padding: EdgeInsets.all(scale * 22),
+        child: Column(
+          children: [
+            const Icon(
+              Icons.analytics_outlined,
+              color: AppColors.muted,
+              size: 30,
+            ),
+            const SizedBox(height: 9),
+            Text(
+              'No decisions in this period',
+              style: AppTypography.sectionTitle,
+            ),
+            const SizedBox(height: 5),
+            Text(
+              'Analyst outcomes will appear here after decisions are recorded.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall,
+            ),
+          ],
+        ),
+      );
+    }
+
+    final rows = [
+      (label: 'Reviewed', value: data.reviewedLabel),
+      (label: 'Fraud confirmed', value: data.fraudConfirmedLabel),
+      (label: 'OTPs sent', value: data.otpsSentLabel),
+      (label: 'Escalated', value: data.escalatedLabel),
+    ];
+    return AppCard(
+      padding: EdgeInsets.all(scale * 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final row in rows) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(row.label, style: AppTypography.bodySmall),
+                ),
+                Text(
+                  row.value,
+                  style: AppTypography.label.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
+              ],
+            ),
+            const Divider(height: 18),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Confirmed fraud value',
+                  style: AppTypography.label,
+                ),
+              ),
+              Text(
+                data.confirmedFraudValueLabel,
+                style: AppTypography.title.copyWith(fontSize: 16),
+              ),
             ],
           ),
         ],

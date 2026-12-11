@@ -79,6 +79,11 @@ class CostPolicy {
   static const double otpStop = 0.85;
   static const double costReview = 8.0;
 
+  static double get verifyAboveLoss => costVerify / otpStop;
+
+  static double get reviewAboveLoss =>
+      (costReview - costVerify) / (1 - otpStop);
+
   /// Builds the cost comparison for a case with calibrated hybrid
   /// probability [probability] and transaction [amount].
   static CostBreakdown evaluate({

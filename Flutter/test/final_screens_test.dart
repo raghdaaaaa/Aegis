@@ -8,6 +8,7 @@ import 'package:aegis/features/payment_check/data/data_sources/demo_transaction_
 import 'package:aegis/features/payment_check/data/models/demo_transaction_models.dart';
 import 'package:aegis/features/payment_check/data/view_model/demo_transaction_view_model.dart';
 import 'package:aegis/features/payment_check/presentation/screens/check_payment_screen.dart';
+import 'package:aegis/features/savings/data/data_sources/savings_data_source.dart';
 import 'package:aegis/features/savings/data/models/savings_models.dart';
 import 'package:aegis/features/savings/data/view_model/savings_view_model.dart';
 import 'package:aegis/features/savings/presentation/screens/savings_screen.dart';
@@ -44,6 +45,38 @@ void main() {
   });
 
   group('SavingsScreen', () {
+    test('formats strategy amounts with grouped thousands', () {
+      final comparison = SavingsPolicyComparison.fromApiJson({
+        'period_label': 'Test period',
+        'test_frauds': 1,
+        'strategies': [
+          {
+            'key': 'no_model',
+            'name': 'No model',
+            'cost_per_100k': 203938,
+            'prevention_rate': 0.0,
+            'fraud_loss': 203938,
+            'otp_cost': 0,
+            'review_cost': 0,
+            'adopted': false,
+          },
+          {
+            'key': 'cost_aware',
+            'name': 'Aegis',
+            'cost_per_100k': 4395,
+            'prevention_rate': 0.9,
+            'fraud_loss': 1000,
+            'otp_cost': 1000,
+            'review_cost': 2395,
+            'adopted': true,
+          },
+        ],
+      });
+
+      expect(comparison.noModel?.costLabel, '\$203,938');
+      expect(comparison.savedPer100kLabel, '\$199,543');
+    });
+
     testWidgets('renders the savings state without overflow',
         (tester) async {
       for (final size in const [
@@ -52,7 +85,7 @@ void main() {
         Size(480, 900),
       ]) {
         await _setViewport(tester, size);
-        final viewModel = SavingsViewModel();
+        final viewModel = SavingsViewModel(dataSource: _FakeSavingsDataSource());
         addTearDown(viewModel.dispose);
         await tester.pumpWidget(
           MaterialApp(
@@ -66,15 +99,15 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Savings'), findsWidgets);
-        // Test period shows policy comparison data from the notebook evaluation
-        expect(find.text('Test period · from model evaluation'), findsOneWidget);
+        expect(find.text('Jun–Dec 2020'), findsOneWidget);
+        expect(find.text('Test period · from model evaluation'), findsNothing);
       }
     });
 
-    testWidgets('period selector remains interactive without API data',
+    testWidgets('period selector remains interactive with local analytics data',
         (tester) async {
       await _setViewport(tester, const Size(360, 799));
-      final viewModel = SavingsViewModel();
+      final viewModel = SavingsViewModel(dataSource: _FakeSavingsDataSource());
       addTearDown(viewModel.dispose);
 
       await tester.pumpWidget(
@@ -82,20 +115,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Test period (default) shows policy comparison data
-      expect(find.text('Test period · from model evaluation'), findsOneWidget);
+      expect(find.text('Jun–Dec 2020'), findsOneWidget);
+      expect(find.text('SAVED PER 100K PAYMENTS'), findsOneWidget);
 
       await tester.tap(find.text('Week'));
       await tester.pumpAndSettle();
       expect(viewModel.selectedPeriod, SavingsPeriod.week);
-      // Week period shows "No savings data yet" when API is unavailable
-      expect(find.text('No savings data yet'), findsOneWidget);
+      expect(viewModel.currentAnalytics?.reviewed, 12);
 
       await tester.tap(find.text('Month'));
       await tester.pumpAndSettle();
       expect(viewModel.selectedPeriod, SavingsPeriod.month);
-      // Month period also shows "No savings data yet" when API is unavailable
-      expect(find.text('No savings data yet'), findsOneWidget);
+      expect(viewModel.currentAnalytics?.reviewed, 28);
     });
   });
 
@@ -120,12 +151,8 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Model health'), findsOneWidget);
-        expect(find.text('Not connected'), findsOneWidget);
+        expect(find.text('Unavailable'), findsOneWidget);
         expect(find.text('Model details unavailable'), findsOneWidget);
-        expect(find.text('Online'), findsOneWidget);
-        expect(find.text('Not available'), findsNWidgets(2));
-        expect(find.text('Not ready'), findsOneWidget);
-        expect(find.textContaining('fraudTest.csv'), findsOneWidget);
       }
     });
   });
@@ -152,7 +179,7 @@ void main() {
         expect(find.text('OTP stops'), findsOneWidget);
         expect(find.text('Review cost'), findsOneWidget);
         expect(find.text('Notifications'), findsOneWidget);
-        expect(find.text('Cases over \$1,000 at risk'), findsOneWidget);
+        expect(find.text('High-value cases at risk'), findsOneWidget);
         expect(find.text('Expired OTPs'), findsOneWidget);
         expect(find.text('Daily summary'), findsOneWidget);
         expect(find.text('Sign out'), findsOneWidget);
@@ -278,6 +305,40 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+class _FakeSavingsDataSource extends SavingsDataSource {
+  @override
+  Future<SavingsPolicyComparison> getPolicyComparison() async {
+    return SavingsPolicyComparison.fromApiJson({
+      'period_label': 'Test period',
+      'test_frauds': 2145,
+      'strategies': [
+        {
+          'key': 'no_model', 'name': 'No model', 'cost_per_100k': 203938,
+          'prevention_rate': 0.0, 'fraud_loss': 203938, 'otp_cost': 0,
+          'review_cost': 0, 'adopted': false,
+        },
+        {
+          'key': 'cost_aware', 'name': 'Aegis (cost-aware)', 'cost_per_100k': 4395,
+          'prevention_rate': 0.936, 'fraud_loss': 793, 'otp_cost': 516,
+          'review_cost': 3086, 'adopted': true,
+        },
+      ],
+    });
+  }
+
+  @override
+  Future<SavingsAnalytics> getAnalytics(SavingsPeriod period) async {
+    return SavingsAnalytics.fromApiJson({
+      'reviewed_count': period == SavingsPeriod.week ? 12 : 28,
+      'fraud_confirmed_count': 4,
+      'legit_count': 6,
+      'otp_sent_count': 1,
+      'escalated_count': 1,
+      'confirmed_fraud_value': 1250.50,
+    });
+  }
 }
 
 class _FakeBackendStatusDataSource extends BackendStatusDataSource {
