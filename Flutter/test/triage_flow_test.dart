@@ -33,7 +33,7 @@ void main() {
         expect(find.text('Case 1 of 3'), findsOneWidget);
         expect(find.text('91 in 100 risk'), findsOneWidget);
         expect(find.text('ID tx-001'), findsOneWidget);
-        expect(find.text('\$ 120.50'), findsOneWidget);
+        expect(find.text('\$120.50'), findsOneWidget);
         expect(find.text('Example Store'), findsOneWidget);
         expect(find.text('Open full case'), findsOneWidget);
         expect(find.text('Legit'), findsOneWidget);
@@ -184,7 +184,7 @@ void main() {
         expect(find.text('Verify'), findsOneWidget);
         expect(find.text('5:00'), findsOneWidget);
         expect(find.text('Grocery Store'), findsOneWidget);
-        expect(find.text('\$ 107.23'), findsOneWidget);
+        expect(find.text('\$107.23'), findsOneWidget);
         expect(find.text('PROGRESS'), findsOneWidget);
       }
     });
