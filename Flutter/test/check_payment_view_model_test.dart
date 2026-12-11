@@ -106,7 +106,7 @@ void main() {
     viewModel.showPrediction(_prediction());
     expect(
       viewModel.recommendationCostLine,
-      'Costs about \$8.00 instead of an expected \$116.89 loss if allowed.',
+      'Costs \$8.00 instead of an expected \$116.89 loss if allowed.',
     );
 
     viewModel.showPrediction(_prediction(hybrid: 0.10, amount: 100));
