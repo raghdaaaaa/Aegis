@@ -1,3 +1,4 @@
+import 'package:aegis/core/utils/number_format.dart';
 import 'package:aegis/features/triage/data/models/triage_models.dart';
 
 class TriageTestData {
@@ -71,7 +72,7 @@ class TriageTestData {
       id: id,
       statusLabel: _costs(risk, amount).recommendedLabel,
       riskScore: risk,
-      amountLabel: '\$ ${amount.toStringAsFixed(2)}',
+      amountLabel: formatMoney(amount),
       merchant: merchant,
       category: category,
       dateTimeLabel: '21 Jun 2020, 12:14',
