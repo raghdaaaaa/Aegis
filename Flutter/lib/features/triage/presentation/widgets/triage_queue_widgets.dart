@@ -122,29 +122,29 @@ class TriageCaseCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-              Row(
-                children: [
-                  TriageStatusPill(
-                    label: triageCase.riskBadgeLabel,
-                    tone: TriageTone.red,
-                    icon: Icons.visibility_outlined,
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      triageCase.idLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(
-                        fontSize: 11,
-                        letterSpacing: 0,
+                  Row(
+                    children: [
+                      TriageStatusPill(
+                        label: triageCase.riskBadgeLabel,
+                        tone: TriageTone.red,
+                        icon: Icons.visibility_outlined,
                       ),
-                    ),
-                  ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          triageCase.idLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption.copyWith(
+                            fontSize: 11,
+                            letterSpacing: 0,
+                          ),
+                        ),
+                      ),
                 ],
-              ),
-              SizedBox(height: scale * 16),
-              FittedBox(
+                ),
+                SizedBox(height: scale * 16),
+                FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
