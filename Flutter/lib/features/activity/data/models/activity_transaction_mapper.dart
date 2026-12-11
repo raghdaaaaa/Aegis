@@ -1,3 +1,5 @@
+import 'package:aegis/core/utils/number_format.dart';
+
 import '../../../payment_check/data/models/demo_transaction_models.dart';
 import '../../../triage/data/models/cost_policy.dart';
 import 'activity_models.dart';
