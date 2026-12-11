@@ -65,6 +65,7 @@ void main() {
     expect(cases.single.fraudPatternScore, 0.88);
     expect(cases.single.whyMetrics, hasLength(4));
     expect(cases.single.cardHistory.bars, isEmpty);
+    expect(cases.single.flagReasons, isEmpty);
     // The response carries no card_summary: every metric stays a dash.
     expect(
       cases.single.whyMetrics.map((metric) => metric.valueLabel),
@@ -153,6 +154,8 @@ void main() {
     expect(metrics[2].usualLabel, 'Usual for this card: 12.5 km');
     expect(metrics[3].valueLabel, '50%');
     expect(metrics[3].markerPosition, 0.5);
+
+    expect(cases.single.flagReasons.map((reason) => reason.label), ['4.8× usual amount']);
 
     final history = cases.single.cardHistory;
     expect(history.averageLabel, '\$25.00');
