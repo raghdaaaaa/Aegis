@@ -116,10 +116,12 @@ class TriageCaseCard extends StatelessWidget {
       boxShadow: subtleCardShadow(),
       child: Stack(
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
+          Positioned.fill(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
               Row(
                 children: [
                   TriageStatusPill(
@@ -217,8 +219,9 @@ class TriageCaseCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                ),
               ),
-            ],
+            ),
           ),
           if (showSwipeStamp)
             Positioned(
