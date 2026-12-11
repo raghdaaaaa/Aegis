@@ -89,7 +89,7 @@ class DemoTransactionViewModel extends ChangeNotifier {
   String? get amountLabel {
     final prediction = lastPrediction;
     if (prediction == null) return null;
-    return '\$ ${prediction.transaction.amount.toStringAsFixed(2)}';
+    return formatMoney(prediction.transaction.amount);
   }
 
   String? get merchantLabel =>
