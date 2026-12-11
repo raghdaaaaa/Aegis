@@ -166,7 +166,7 @@ class SavingsAnalytics {
   String get escalatedLabel => _count(escalated);
   String get confirmedFraudValueLabel => confirmedFraudValue == null
       ? '—'
-      : '\$${confirmedFraudValue!.toStringAsFixed(2)}';
+      : formatMoney(confirmedFraudValue!);
 
   factory SavingsAnalytics.fromApiJson(Map<String, dynamic> json) {
     int? count(String key) => (json[key] as num?)?.toInt();
