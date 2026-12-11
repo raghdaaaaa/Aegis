@@ -1,3 +1,5 @@
+import 'package:aegis/core/utils/number_format.dart';
+
 /// Cost-aware decision layer.
 ///
 /// The constants below are copied from the cost cell of
