@@ -230,6 +230,7 @@ class _AdoptedCostCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(30),
             child: SizedBox(
+              width: double.infinity,
               height: 11,
               child: Row(
                 children: [
