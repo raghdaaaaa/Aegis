@@ -26,5 +26,5 @@ String formatMoney(double value, {int decimals = 2}) {
     if (i > 0 && (digits.length - i) % 3 == 0) grouped.write(',');
     grouped.write(digits[i]);
   }
-  return '\\$${negative ? '-' : ''}$grouped${parts.length > 1 ? '.${parts[1]}' : ''}';
+  return '\$${negative ? '-' : ''}$grouped${parts.length > 1 ? '.${parts[1]}' : ''}';
 }
