@@ -141,90 +141,89 @@ class TriageCaseCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                ],
-                ),
-                SizedBox(height: scale * 16),
-                FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  triageCase.amountLabel,
-                  style: AppTypography.display.copyWith(
-                    fontSize: 32,
-                    height: 1.08,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                triageCase.merchant,
-                style: AppTypography.title.copyWith(
-                  fontSize: 16,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                triageCase.transactionMetaLabel,
-                style: AppTypography.caption.copyWith(
-                  fontSize: 11.5,
-                  letterSpacing: 0,
-                ),
-              ),
-              SizedBox(height: scale * 18),
-              const TriageSectionLabel('COST OF EACH ACTION'),
-              SizedBox(height: scale * 10),
-              CostActionRows(rows: triageCase.costs.rows),
-              SizedBox(height: scale * 18),
-              const TriageSectionLabel('WHY IT WAS FLAGGED'),
-              SizedBox(height: scale * 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final reason in triageCase.flagReasons)
-                    TriageStatusPill(
-                      label: reason.label,
-                      tone: toneForSignal(reason.level),
-                      horizontalPadding: 11,
-                      verticalPadding: 6,
-                      fontSize: 11,
-                    ),
-                ],
-              ),
-              SizedBox(height: scale * 18),
-              InkWell(
-                onTap: onOpenFullCase,
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Open full case',
-                        style: AppTypography.label.copyWith(
-                          color: AppColors.teal,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        size: 16,
-                        color: AppColors.teal,
-                      ),
                     ],
                   ),
-                ),
-              ),
+                  SizedBox(height: scale * 16),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      triageCase.amountLabel,
+                      style: AppTypography.display.copyWith(
+                        fontSize: 32,
+                        height: 1.08,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    triageCase.merchant,
+                    style: AppTypography.title.copyWith(
+                      fontSize: 16,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    triageCase.transactionMetaLabel,
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 11.5,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                  SizedBox(height: scale * 18),
+                  const TriageSectionLabel('COST OF EACH ACTION'),
+                  SizedBox(height: scale * 10),
+                  CostActionRows(rows: triageCase.costs.rows),
+                  SizedBox(height: scale * 18),
+                  const TriageSectionLabel('WHY IT WAS FLAGGED'),
+                  SizedBox(height: scale * 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final reason in triageCase.flagReasons)
+                        TriageStatusPill(
+                          label: reason.label,
+                          tone: toneForSignal(reason.level),
+                          horizontalPadding: 11,
+                          verticalPadding: 6,
+                          fontSize: 11,
+                        ),
+                    ],
+                  ),
+                  SizedBox(height: scale * 18),
+                  InkWell(
+                    onTap: onOpenFullCase,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Open full case',
+                            style: AppTypography.label.copyWith(
+                              color: AppColors.teal,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 16,
+                            color: AppColors.teal,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
-        ),
           if (showSwipeStamp)
             Positioned(
               top: 2,
@@ -232,7 +231,8 @@ class TriageCaseCard extends StatelessWidget {
               child: TriageStatusPill(
                 label: swipeRight ? 'Legit' : 'Fraud',
                 tone: swipeRight ? TriageTone.teal : TriageTone.red,
-                icon: swipeRight ? Icons.check_rounded : Icons.close_rounded,
+                icon:
+                    swipeRight ? Icons.check_rounded : Icons.close_rounded,
               ),
             ),
         ],
