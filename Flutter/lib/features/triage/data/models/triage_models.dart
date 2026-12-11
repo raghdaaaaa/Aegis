@@ -191,7 +191,7 @@ class TriageCase {
   /// '76 in 100 risk', rounded from calibrated_hybrid_probability.
   String get riskBadgeLabel => '${riskScore.round()} in 100 risk';
 
-  String get idLabel => 'ID $id';
+  String get idLabel => 'ID ${id.substring(0, id.length < 8 ? id.length : 8)}';
 
   String get caseTitleLabel => 'Case $id';
 
