@@ -26,7 +26,7 @@ void main() {
                   'merchant': 'Example Store',
                   'category': 'shopping',
                   'amount': 120.5,
-                  'date_time': '2020-06-21T12:14:25',
+                  'date_time': '2020-06-21T02:14:25',
                   'card': '•••• 1234',
                 },
                 'prediction': {
@@ -123,7 +123,7 @@ void main() {
                   'usual_hour_end': 22.0,
                   'category_share': 0.5,
                   'usual_distance_km': 12.5,
-                  'distance_km': 30.0,
+                  'distance_km': 78.0,
                   'payments_last_24h': 1,
                   'hours_since_last': 26.0,
                 },
@@ -148,14 +148,18 @@ void main() {
     expect(metrics[0].usualLabel, 'Usual for this card: 0.4x–1.6x');
     expect(metrics[0].level, TriageSignalLevel.critical);
     expect(metrics[0].markerPosition, closeTo(1.0, 1e-9));
-    expect(metrics[1].valueLabel, '12:14');
+    expect(metrics[1].valueLabel, '02:14');
     expect(metrics[1].usualLabel, 'Usual for this card: 08:00–22:00');
-    expect(metrics[2].valueLabel, '30.0 km');
+    expect(metrics[2].valueLabel, '78.0 km');
     expect(metrics[2].usualLabel, 'Usual for this card: 12.5 km');
     expect(metrics[3].valueLabel, '50%');
     expect(metrics[3].markerPosition, 0.5);
 
-    expect(cases.single.flagReasons.map((reason) => reason.label), ['4.8× usual amount']);
+    expect(cases.single.flagReasons.map((reason) => reason.label), [
+      '4.8× usual amount',
+      '78 km away',
+      '2 AM, outside usual hours',
+    ]);
 
     final history = cases.single.cardHistory;
     expect(history.averageLabel, '\$25.00');
