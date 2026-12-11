@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:aegis/core/utils/number_format.dart';
 
 import '../../../triage/data/models/cost_policy.dart';
 import '../data_sources/demo_transaction_data_source.dart';
@@ -130,7 +131,11 @@ class DemoTransactionViewModel extends ChangeNotifier {
     final selected = breakdown.rows.firstWhere(
       (row) => row.action == breakdown.recommendedAction,
     );
-    return 'Costs ${selected.priceLabel} instead of an expected ${breakdown.expectedLossLabel} loss if allowed.';
+    return switch (breakdown.recommendedAction) {
+      CostAction.review => 'Costs ${formatMoney(CostPolicy.costReview)} instead of an expected ${breakdown.expectedLossLabel} loss if allowed.',
+      CostAction.verify => 'Costs about ${selected.priceLabel} instead of an expected ${breakdown.expectedLossLabel} loss if allowed.',
+      CostAction.allow => 'No action needed. Expected loss is ${breakdown.expectedLossLabel}.',
+    };
   }
 
   String? get riskFrequencyLabel {
