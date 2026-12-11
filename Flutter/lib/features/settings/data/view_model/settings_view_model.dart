@@ -73,7 +73,7 @@ class SettingsViewModel extends ChangeNotifier {
         initials: _profile.initials,
         roleTitle: _profile.roleTitle,
         teamSummary:
-            'Review team · ${snapshot.reviewedCount?.toString() ?? '—'} cases today',
+            'Review team · ${snapshot.reviewedCount?.toString() ?? '—'} cases reviewed',
       );
       notifyListeners();
     } catch (_) {
