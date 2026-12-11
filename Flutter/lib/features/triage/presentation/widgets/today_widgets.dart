@@ -285,7 +285,7 @@ class TodayStatistics extends StatelessWidget {
           child: StatisticCard(
             scale: scale,
             value: reviewedLabel,
-            label: 'Reviewed today',
+            label: 'Reviewed',
             valueColor: AppColors.navy,
           ),
         ),

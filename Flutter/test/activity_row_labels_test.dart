@@ -67,7 +67,7 @@ void main() {
       );
       expect(item.merchant, 'Hermann and Sons');
       expect(item.initials, 'HA');
-      expect(item.amountLabel, '\$ 1128.26');
+      expect(item.amountLabel, '\$1,128.26');
       expect(item.timeLabel, matches(RegExp(r'^\d{2}:\d{2}$')));
       expect(item.dateGroup, matches(RegExp(r'^\d{2} [A-Z]{3} 2020$')));
     });
@@ -96,7 +96,7 @@ void main() {
 
       final groups = viewModel.groupedItems;
       expect(groups.keys.first, newer.dateGroup);
-      expect(groups.values.first.single.amountLabel, '\$ 20.00');
+      expect(groups.values.first.single.amountLabel, '\$20.00');
     });
   });
 }

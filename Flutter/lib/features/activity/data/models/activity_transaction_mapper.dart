@@ -1,3 +1,5 @@
+import 'package:aegis/core/utils/number_format.dart';
+
 import '../../../payment_check/data/models/demo_transaction_models.dart';
 import '../../../triage/data/models/cost_policy.dart';
 import 'activity_models.dart';
@@ -17,7 +19,7 @@ ActivityTransactionItem activityItemFromTransaction(
     merchant: merchant,
     category: transaction.category,
     timeLabel: _time(date),
-    amountLabel: '\$ ${transaction.amount.toStringAsFixed(2)}',
+    amountLabel: formatMoney(transaction.amount),
     action: null,
     decisionLabel: 'Not checked',
     status: ActivityStatus.neutral,
@@ -48,7 +50,7 @@ ActivityTransactionItem activityItemFromDecision(AnalystDecision decision) {
     merchant: merchant,
     category: decision.category,
     timeLabel: createdAt == null ? '—' : _time(createdAt),
-    amountLabel: '\$ ${decision.amount.toStringAsFixed(2)}',
+    amountLabel: formatMoney(decision.amount),
     action: action,
     decisionLabel: confirmedFraud
         ? 'Fraud ✓'

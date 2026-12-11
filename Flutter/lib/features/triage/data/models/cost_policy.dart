@@ -21,8 +21,6 @@
 ///
 /// This class is the single source of truth for those numbers inside the
 /// Flutter app; nothing else may hard-code a cost value.
-library;
-
 enum CostAction { allow, verify, review }
 
 /// One rendered row of the "cost of each action" comparison.

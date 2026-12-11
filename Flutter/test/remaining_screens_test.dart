@@ -41,7 +41,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('Fraud stopped'), findsOneWidget);
         expect(find.text('Example Store · ID tx-001'), findsOneWidget);
-        expect(find.text('\$ 120.50'), findsOneWidget);
+        expect(find.text('\$120.50'), findsOneWidget);
         expect(find.text('kept from being lost'), findsOneWidget);
         expect(
           find.text('Follow-up steps are proposals; not in the notebook'),

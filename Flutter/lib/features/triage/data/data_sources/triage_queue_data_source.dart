@@ -1,4 +1,5 @@
 import 'package:aegis/core/network/api_client.dart';
+import 'package:aegis/core/utils/number_format.dart';
 import 'package:aegis/features/payment_check/data/data_sources/demo_transaction_data_source.dart';
 import 'package:aegis/features/payment_check/data/models/demo_transaction_models.dart';
 import 'package:aegis/features/triage/data/models/triage_models.dart';
@@ -68,7 +69,7 @@ class TriageQueueDataSource {
           displayMerchant: merchant,
           displayDescription:
               '${triageCase.category} · ${triageCase.amountLabel} · ${prediction.transaction.card}',
-          atRiskLabel: '\$ ${atRisk.toStringAsFixed(2)}',
+          atRiskLabel: formatMoney(atRisk),
           level: TriageSignalLevel.critical,
         ),
       );
@@ -158,23 +159,18 @@ class TriageQueueDataSource {
       id: transaction.id,
       statusLabel: costs.recommendedLabel,
       riskScore: riskPercent.toDouble(),
-      amountLabel: '\$ ${transaction.amount.toStringAsFixed(2)}',
+      amountLabel: formatMoney(transaction.amount),
       merchant: _stripFraudPrefix(transaction.merchant),
       category: transaction.category,
       dateTimeLabel: dateLabel,
       shortDateTimeLabel: shortDateLabel,
       cardLast4: cardLast4,
       costs: costs,
-      flagReasons: [
-        FlagReason(
-          label: 'Flagged by ${result.selectedSystem} model',
-          level: TriageSignalLevel.critical,
-        ),
-        FlagReason(
-          label: 'Anomaly score ${anomaly.toStringAsFixed(2)}',
-          level: TriageSignalLevel.warning,
-        ),
-      ],
+      flagReasons: _flagReasons(
+        summary: result.cardSummary,
+        date: date,
+        riskPercent: riskPercent,
+      ),
       // The Why metrics and card history come from the backend's compact
       // card_summary; anything it omits stays a dash.
       whyMetrics: _whyMetrics(
@@ -197,6 +193,48 @@ class TriageQueueDataSource {
         totalDuration: const Duration(minutes: 5),
       ),
     );
+  }
+
+
+  List<FlagReason> _flagReasons({
+    required CardSummary? summary,
+    required DateTime date,
+    required int riskPercent,
+  }) {
+    if (summary == null) return const [];
+    final reasons = <FlagReason>[];
+    final ratio = summary.amountRatio;
+    if (ratio != null && ratio >= 2) {
+      reasons.add(FlagReason(
+        label: '${ratio.toStringAsFixed(1)}× usual amount',
+        level: TriageSignalLevel.critical,
+      ));
+    }
+    final distance = summary.distanceKm;
+    if (distance != null && distance >= 50) {
+      reasons.add(FlagReason(
+        label: '${distance.round()} km away',
+        level: TriageSignalLevel.warning,
+      ));
+    }
+    final start = summary.usualHourStart;
+    final end = summary.usualHourEnd;
+    if (start != null && end != null &&
+        (start <= end ? (date.hour < start || date.hour > end) : (date.hour > end && date.hour < start))) {
+      final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
+      final suffix = date.hour < 12 ? 'AM' : 'PM';
+      reasons.add(FlagReason(
+        label: '$hour $suffix, outside usual hours',
+        level: TriageSignalLevel.critical,
+      ));
+    }
+    if (reasons.isEmpty) {
+      reasons.add(FlagReason(
+        label: 'Model risk $riskPercent in 100',
+        level: TriageSignalLevel.warning,
+      ));
+    }
+    return reasons;
   }
 
   /// The four Why-tab rows, derived from the backend's card_summary.
@@ -314,7 +352,7 @@ class TriageQueueDataSource {
     return CardHistorySummary(
       cardLast4: cardLast4,
       averageLabel: summary.averageAmount != null
-          ? '\$ ${summary.averageAmount!.toStringAsFixed(2)}'
+          ? formatMoney(summary.averageAmount!)
           : dash,
       latestBadgeLabel: summary.amountRatio != null
           ? 'Latest is ${summary.amountRatio!.toStringAsFixed(1)}x'
@@ -339,7 +377,7 @@ class TriageQueueDataSource {
           RecentPayment(
             merchant: _stripFraudPrefix(payments[i].merchant),
             dateTimeCategory: _paymentMetaLabel(payments[i]),
-            amountLabel: '\$ ${payments[i].amount.toStringAsFixed(2)}',
+            amountLabel: formatMoney(payments[i].amount),
             isHighlighted: i == 0,
           ),
       ],

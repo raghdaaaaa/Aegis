@@ -3,13 +3,13 @@ import 'package:aegis/features/payment_check/data/models/demo_transaction_models
 import 'package:aegis/features/payment_check/data/view_model/demo_transaction_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-DemoPrediction _prediction({double? distanceKm}) {
+DemoPrediction _prediction({double? distanceKm, double hybrid = 0.97, double amount = 120.5}) {
   return DemoPrediction(
     transaction: DemoTransaction(
       id: 'tx-1',
       merchant: 'fraud_Example Store',
       category: 'shopping_net',
-      amount: 120.5,
+      amount: amount,
       dateTime: DateTime(2020, 6, 21, 12, 14, 25),
       card: '•••• 1234',
       merchantLocation: '35.10, -80.10',
@@ -19,7 +19,7 @@ DemoPrediction _prediction({double? distanceKm}) {
     rawProbability: 0.99,
     calibratedSupervisedProbability: 0.98,
     calibratedAnomalyProbability: 0.12,
-    calibratedHybridProbability: 0.97,
+    calibratedHybridProbability: hybrid,
     threshold: 0.5,
     transactionIndex: 4,
     cardSummary: CardSummary(distanceKm: distanceKm),
@@ -96,6 +96,30 @@ void main() {
     expect(working.distanceChipLabel, '118 km');
     expect(working.costs, isNotNull);
     expect(working.costs!.recommendedLabel, 'Review');
+  });
+
+
+  test('recommendation cost sentence follows the selected action', () {
+    final viewModel = DemoTransactionViewModel(dataSource: _FakeDataSource());
+    addTearDown(viewModel.dispose);
+
+    viewModel.showPrediction(_prediction(hybrid: 0.90, amount: 100));
+    expect(
+      viewModel.recommendationCostLine,
+      'Costs \$8.00 instead of an expected \$90.00 loss if allowed.',
+    );
+
+    viewModel.showPrediction(_prediction(hybrid: 0.10, amount: 100));
+    expect(
+      viewModel.recommendationCostLine,
+      'Costs about \$2.50 instead of an expected \$10.00 loss if allowed.',
+    );
+
+    viewModel.showPrediction(_prediction(hybrid: 0.001, amount: 100));
+    expect(
+      viewModel.recommendationCostLine,
+      'No action needed. Expected loss is \$0.10.',
+    );
   });
 
   test('the form is filled from the selected benchmark transaction', () async {
