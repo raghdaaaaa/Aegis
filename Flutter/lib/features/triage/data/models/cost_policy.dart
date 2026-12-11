@@ -1,5 +1,3 @@
-import 'package:aegis/core/utils/number_format.dart';
-
 /// Cost-aware decision layer.
 ///
 /// The constants below are copied from the cost cell of
@@ -23,8 +21,6 @@ import 'package:aegis/core/utils/number_format.dart';
 ///
 /// This class is the single source of truth for those numbers inside the
 /// Flutter app; nothing else may hard-code a cost value.
-library;
-
 enum CostAction { allow, verify, review }
 
 /// One rendered row of the "cost of each action" comparison.
