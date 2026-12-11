@@ -17,6 +17,8 @@ void main() {
         (tester) async {
       for (final size in const [
         Size(320, 480),
+        Size(360, 640),
+        Size(360, 800),
         Size(360, 799),
         Size(480, 900),
       ]) {
