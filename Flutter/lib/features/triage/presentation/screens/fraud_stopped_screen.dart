@@ -22,7 +22,6 @@ class FraudStoppedScreen extends StatelessWidget {
 
   final TriageCase triageCase;
 
-  /// Pre-built by the queue view model, e.g. 'Next case · 12 left'.
   final String nextCaseLabel;
   final VoidCallback? onUndo;
 
