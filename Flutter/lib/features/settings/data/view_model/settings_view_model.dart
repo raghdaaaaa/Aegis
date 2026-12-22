@@ -77,6 +77,7 @@ class SettingsViewModel extends ChangeNotifier {
       );
       notifyListeners();
     } catch (_) {
+      // Keep the dash when dashboard statistics are unavailable.
     }
   }
 
