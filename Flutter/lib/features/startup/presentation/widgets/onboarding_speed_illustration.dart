@@ -40,7 +40,6 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
     final unit = (size.height / 176).clamp(0.75, 1.25);
     final center = Offset(size.width / 2, size.height / 2);
 
-    // Subtle soft warm background shapes behind the shield.
     final warmBlobPaint = Paint()..color = AppColors.blobWarm;
     final blushBlobPaint = Paint()..color = AppColors.blobBlush;
     final creamHaloPaint = Paint()..color = AppColors.blobHalo;
@@ -61,7 +60,6 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
       creamHaloPaint,
     );
 
-    // Crest shield centered slightly to the right to balance speed lines.
     final shieldCenter = center + Offset(12 * unit, 0);
     final outerShield = _buildShieldPath(
       center: shieldCenter,
@@ -101,7 +99,6 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // Teal highlights along the shield corners & curves matching the design.
     final tealAccentPaint = Paint()
       ..color = AppColors.teal
       ..style = PaintingStyle.stroke
@@ -130,7 +127,6 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
     canvas.drawPath(bottomLeftAccent, tealAccentPaint);
     canvas.drawPath(bottomRightAccent, tealAccentPaint);
 
-    // Horizontal motion lines conveying fast low-friction checkout.
     final speedLinePaint = Paint()
       ..color = AppColors.navy
       ..style = PaintingStyle.stroke
@@ -153,7 +149,6 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
       speedLinePaint,
     );
 
-    // Payment card floating across the center of the shield.
     final cardRect = Rect.fromCenter(
       center: shieldCenter + Offset(1 * unit, 1 * unit),
       width: 78 * unit,
@@ -167,10 +162,8 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
     canvas.save();
     canvas.clipRRect(cardRRect);
 
-    // Dark card body
     canvas.drawRect(cardRect, Paint()..color = AppColors.cardInk);
 
-    // Subtle geometric teal facets on the right side of the card.
     final backFacet = Path()
       ..moveTo(cardRect.left + cardRect.width * 0.48, cardRect.bottom)
       ..lineTo(cardRect.right - 8 * unit, cardRect.top)
@@ -196,7 +189,6 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
       ..close();
     canvas.drawPath(innerTriangle, Paint()..color = AppColors.cardFacetMid);
 
-    // Card chip
     final chipRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(
         cardRect.left + 8 * unit,
@@ -208,7 +200,6 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
     );
     canvas.drawRRect(chipRect, Paint()..color = AppColors.cardChip);
 
-    // Contactless wave glyph
     final wavePaint = Paint()
       ..color = AppColors.cardChip
       ..style = PaintingStyle.stroke
@@ -226,7 +217,6 @@ class _OnboardingSpeedIllustrationPainter extends CustomPainter {
       );
     }
 
-    // Two small network circles bottom-right
     canvas.drawCircle(
       Offset(cardRect.right - 13 * unit, cardRect.bottom - 8 * unit),
       4 * unit,
