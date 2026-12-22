@@ -59,7 +59,6 @@ class AppTheme {
           borderSide: const BorderSide(color: AppColors.navy, width: 1.1),
         ),
       ),
-      // Spec: secondary buttons are white-filled with a thin border.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           backgroundColor: AppColors.white,
