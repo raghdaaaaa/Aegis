@@ -1,7 +1,3 @@
-/// Formats an integer with thousands separators for display labels.
-///
-/// Lives in core (not in presentation) so view models can build labels
-/// without widgets formatting numbers themselves.
 String formatGroupedInt(int value) {
   final digits = value.toString();
   final buffer = StringBuffer();
@@ -14,7 +10,6 @@ String formatGroupedInt(int value) {
   return buffer.toString();
 }
 
-/// Formats a dollar amount with thousands separators and no space after `$`.
 String formatMoney(double value, {int decimals = 2}) {
   final fixed = value.toStringAsFixed(decimals);
   final parts = fixed.split('.');

@@ -2,8 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import '../models/triage_models.dart';
 
-/// Holds the Case details screen state: the selected tab and the labels the
-/// header renders. Content itself comes from the supplied [TriageCase].
 class CaseDetailsViewModel extends ChangeNotifier {
   CaseDetailsViewModel({
     required this.triageCase,

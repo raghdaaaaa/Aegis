@@ -8,8 +8,6 @@ import 'package:aegis/core/widgets/app_card.dart';
 import '../../data/models/triage_models.dart';
 import 'triage_shared_widgets.dart';
 
-/// Costs tab: the CostPolicy comparison for this case plus the recommended
-/// action. Every number comes from [CostBreakdown].
 class CostsView extends StatelessWidget {
   const CostsView({
     super.key,

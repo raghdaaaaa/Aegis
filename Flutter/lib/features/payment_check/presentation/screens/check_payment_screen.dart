@@ -70,8 +70,6 @@ class _CheckPaymentScreenState extends State<CheckPaymentScreen> {
     setState(() {});
   }
 
-  /// Mirrors the ViewModel's form state into the local controllers; the text
-  /// itself is parsed and formatted by the ViewModel.
   void _syncControllers() {
     if (_amountController.text != _viewModel.amountText) {
       _amountController.text = _viewModel.amountText;

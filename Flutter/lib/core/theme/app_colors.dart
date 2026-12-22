@@ -17,16 +17,14 @@ class AppColors {
   static const white = Colors.white;
   static const transparent = Colors.transparent;
 
-  // Text and shapes drawn on the navy surface.
   static const onNavy = Color(0xFFFFFFFF);
-  static const onNavyFaint = Color(0xA6FFFFFF); // splash tagline
-  static const onNavyWhisper = Color(0x80FFFFFF); // splash loading line
-  static const onNavyRing = Color(0x0DFFFFFF); // splash orbit rings
-  static const onNavySoft = Color(0xFFB8C0D0); // small-caps label on navy
-  static const onNavyBody = Color(0xFFD8DDE7); // supporting copy on navy
-  static const onNavyMuted = Color(0xFFCED4E0); // caption on navy
+  static const onNavyFaint = Color(0xA6FFFFFF);
+  static const onNavyWhisper = Color(0x80FFFFFF);
+  static const onNavyRing = Color(0x0DFFFFFF);
+  static const onNavySoft = Color(0xFFB8C0D0);
+  static const onNavyBody = Color(0xFFD8DDE7);
+  static const onNavyMuted = Color(0xFFCED4E0);
 
-  // Onboarding illustration palette.
   static const blobWarm = Color(0xFFE7DED7);
   static const blobBlush = Color(0xFFD9C7BD);
   static const blobHalo = Color(0xFFF0ECE4);

@@ -19,8 +19,6 @@ class ActivityEmptyState extends StatelessWidget {
   final String message;
   final VoidCallback? onClear;
 
-  /// Label of the action button rendered when [onClear] is set, e.g. the
-  /// "Retry" of an error state.
   final String actionLabel;
   final double? width;
 

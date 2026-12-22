@@ -83,8 +83,6 @@ class TriageQueueViewModel extends ChangeNotifier {
     return (currentDisplayNumber / displayTotalCount).clamp(0.12, 1.0);
   }
 
-  // ---------------------------------------------------------------- labels
-
   /// 'Case 3 of 1,978' — N from the loaded queue, M from the API queue count.
   String get caseProgressLabel =>
       'Case $currentDisplayNumber of ${formatGroupedInt(displayTotalCount)}';
@@ -117,8 +115,6 @@ class TriageQueueViewModel extends ChangeNotifier {
         countByDecision(TriageDecision.otpSent) +
             countByDecision(TriageDecision.escalated),
       );
-
-  // --------------------------------------------------------------- loading
 
   /// Fetches the first page. No-op when there is no data source (tests inject
   /// a queue directly).
@@ -172,8 +168,6 @@ class TriageQueueViewModel extends ChangeNotifier {
     if (!isCompleted) return;
     await loadMore();
   }
-
-  // ------------------------------------------------------------- decisions
 
   /// Records the decision for the current case.
   /// Returns the error message (null on success) and whether the queue

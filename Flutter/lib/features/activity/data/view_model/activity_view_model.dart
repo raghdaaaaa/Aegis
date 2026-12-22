@@ -17,10 +17,8 @@ class ActivityViewModel extends ChangeNotifier {
   DemoTransactionViewModel? _transactions;
   bool _seededItems;
 
-  /// True while the bound source is loading transactions or decisions.
   bool isLoading = false;
 
-  /// Load failure of the bound source, already formatted for display.
   String? errorMessage;
 
   /// Binds the transaction + decision source this screen renders and syncs

@@ -16,10 +16,8 @@ class OtpCountdownRing extends StatelessWidget {
     this.showMinutesSuffix = false,
   });
 
-  /// Pre-formatted countdown, e.g. '4:12'.
   final String remainingLabel;
 
-  /// 0..1 fraction of the window left.
   final double progress;
   final TriageTone tone;
 
