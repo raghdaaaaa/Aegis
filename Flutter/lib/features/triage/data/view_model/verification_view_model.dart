@@ -43,8 +43,6 @@ class VerificationViewModel extends ChangeNotifier {
         .clamp(0.0, 1.0);
   }
 
-  // ---------------------------------------------------------------- labels
-
   /// '4:12' — countdown text inside the ring.
   String get remainingLabel {
     final totalSeconds = remaining.inSeconds.clamp(0, 3599);
