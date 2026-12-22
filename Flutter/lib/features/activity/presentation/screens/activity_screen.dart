@@ -55,8 +55,6 @@ class _ActivityScreenState extends State<ActivityScreen> {
     _ownsTransactionsViewModel = widget.transactionsViewModel == null;
     _transactionsViewModel =
         widget.transactionsViewModel ?? DemoTransactionViewModel();
-    // The ViewModel owns the rows, loading and error state; it listens to the
-    // transaction/decision source itself.
     _viewModel.attach(_transactionsViewModel);
     if (_ownsViewModel && _ownsTransactionsViewModel) {
       unawaited(_viewModel.load());
