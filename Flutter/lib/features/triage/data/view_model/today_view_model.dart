@@ -5,8 +5,6 @@ import '../models/triage_models.dart';
 
 enum TodayStatus { loading, loaded, error }
 
-/// Loads the /api/dashboard snapshot for the Today screen and exposes
-/// display-ready labels so widgets never format or parse anything.
 class TodayViewModel extends ChangeNotifier {
   TodayViewModel({TriageQueueDataSource? dataSource})
       : _dataSource = dataSource ?? TriageQueueDataSource(),
@@ -41,7 +39,6 @@ class TodayViewModel extends ChangeNotifier {
 
   String get otpLabel => _countLabel(_snapshot?.otpSentCount);
 
-  // ------------------------------------------------------------- display labels
 
   static const _weekdays = <String>[
     'Monday',
